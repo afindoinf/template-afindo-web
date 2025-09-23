@@ -22,6 +22,7 @@ Route::middleware(['web'])->group(function () {
 
         Route::middleware('cek.akses.user')->group(function () {
             $routes = CacheHelper::getAksesCache();
+            if ($routes) {
             foreach ($routes as $row) {
                 $method = explode("|", $row->Method ?? "auto");
                 if ($row->Url != '') {
@@ -29,7 +30,7 @@ Route::middleware(['web'])->group(function () {
                         Route::$met($row->Slug, "$row->Url");
                     }
                 }
-            }
+            }}
         });
     });
 });
