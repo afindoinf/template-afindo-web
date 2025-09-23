@@ -29,7 +29,6 @@ class CacheHelper
                 echo "Database belum di setting";
             }
             return null;
-            throw $e;
         }
     }
 }
