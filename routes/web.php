@@ -1,0 +1,45 @@
+<?php
+
+use App\Helpers\CacheHelper;
+use Buki\AutoRoute\Facades\Route;
+
+Route::middleware(['web'])->group(function () {
+    Route::get('login', 'App\Http\Controllers\Auth\LoginController@index')->name('login');
+    Route::get('lupa-password', 'App\Http\Controllers\Auth\LoginController@lupa_password')->name('lupa_password');
+    Route::post('proses_login', 'App\Http\Controllers\Auth\LoginController@proses_login')->name('proses_login');
+    Route::post('proses_lupa_password', 'App\Http\Controllers\Auth\LoginController@proses_lupa_password')->name('proses_lupa_password');
+    Route::get('logout', 'App\Http\Controllers\Auth\LoginController@logout')->name('logout');
+    Route::get('reset/{id}/{tanggal}', 'App\Http\Controllers\Auth\LoginController@reset')->name('reset');
+    Route::post('proses_reset', 'App\Http\Controllers\Auth\LoginController@proses_reset')->name('proses_reset');
+    
+    Route::middleware('auth')->group(function () {
+        Route::get('/', 'App\Http\Controllers\HomeController@index')->name('home');
+        Route::auto('home', 'App\Http\Controllers\HomeController');
+        
+        // Profile routes
+        Route::get('profile', 'App\Http\Controllers\ProfileController@index')->name('profile.edit');
+        Route::post('profile/update', 'App\Http\Controllers\ProfileController@update')->name('profile.update');
+
+        Route::middleware('cek.akses.user')->group(function () {
+            $routes = CacheHelper::getAksesCache();
+            foreach ($routes as $row) {
+                $method = explode("|", $row->Method ?? "auto");
+                if ($row->Url != '') {
+                    foreach ($method as $met) {
+                        Route::$met($row->Slug, "$row->Url");
+                    }
+                }
+            }
+        });
+    });
+});
+
+// Routes untuk dependency dropdown supplier
+Route::get('manajemen-supplier/kabupaten', 'App\Http\Controllers\Manajemen\SupplierController@getKabupaten');
+Route::get('manajemen-supplier/kecamatan', 'App\Http\Controllers\Manajemen\SupplierController@getKecamatan');
+Route::get('manajemen-supplier/desa', 'App\Http\Controllers\Manajemen\SupplierController@getDesa');
+
+// Routes untuk dependency dropdown member
+Route::get('manajemen-member/kabupaten', 'App\Http\Controllers\Manajemen\MemberController@getKabupaten');
+Route::get('manajemen-member/kecamatan', 'App\Http\Controllers\Manajemen\MemberController@getKecamatan');
+Route::get('manajemen-member/desa', 'App\Http\Controllers\Manajemen\MemberController@getDesa');
