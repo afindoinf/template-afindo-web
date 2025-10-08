@@ -40,6 +40,7 @@
 <!-- Page CSS -->
 
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/pages/app-logistics-dashboard.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/css/afindo.css') }}" />
 
 <!-- Helpers -->
 <script src="{{ asset('assets/vendor/js/helpers.js') }}"></script>
