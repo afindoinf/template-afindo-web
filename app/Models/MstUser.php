@@ -15,8 +15,8 @@ class MstUser extends MyModel
 
     protected $fillable = [
         'IDUser',
-        'NamaUser',
-        'AlamatUser',
+        'UserName',
+        'Alamat',
         'NIP',
         'Username',
         'Password',
@@ -46,5 +46,13 @@ class MstUser extends MyModel
     public function aksesLevel()
     {
         return $this->belongsTo(AksesLevel::class, 'KodeLevel', 'KodeLevel');
+    }
+
+    protected $hidden = [
+        'Password', 'remember_token',
+    ];
+    public function getAuthPassword()
+    {
+        return $this->Password;
     }
 }

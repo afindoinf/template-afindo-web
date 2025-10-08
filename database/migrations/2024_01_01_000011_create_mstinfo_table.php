@@ -13,12 +13,12 @@ return new class extends Migration
     {
         Schema::create('mstinfo', function (Blueprint $table) {
             $table->string('IDInfo', 25)->primary();
-            $table->string('JudulInfo', 100)->nullable();
+            $table->string('Judul', 100)->nullable();
             $table->text('IsiInfo')->nullable();
-            $table->string('FotoInfo', 255)->nullable();
+            $table->string('Gambar', 255)->nullable();
             $table->datetime('TglInfo')->nullable();
             $table->string('UserInfo', 50)->nullable();
-            $table->tinyInteger('IsActive')->nullable();
+            $table->tinyInteger('IsAktif')->nullable();
             $table->string('KetInfo', 255)->nullable();
             $table->string('TipeInfo', 20)->nullable();
             $table->integer('ViewCount')->nullable();

@@ -38,7 +38,7 @@ class UserController extends Controller
                 "width" => "5%"
             ],
             [
-                "data" => "NamaUser",
+                "data" => "NamaLengkap",
                 "name" => "Nama User",
                 "cetak" => true
             ],
@@ -105,7 +105,7 @@ class UserController extends Controller
         if ($cari != '') {
             $params['orLike'] = [
                 ['NoHP', $cari],
-                ['NamaUser', $cari],
+                ['NamaLengkap', $cari],
                 ['Email', $cari],
             ];
         }

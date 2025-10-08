@@ -13,7 +13,7 @@ class MyEncryptionServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton('my-encrypter', function ($app) {
-            $key = base64_decode(env('MY_ENCRYPTION_KEY'));
+            $key = base64_decode(config('my_encryption.key'));
 
             if (empty($key)) {
                 throw new \RuntimeException('Encryption key is not set or invalid.');

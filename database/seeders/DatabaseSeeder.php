@@ -233,8 +233,92 @@ class DatabaseSeeder extends Seeder
         // Create system information with sequence
         $this->seedMstInfo();
 
-        // Note: Using MstUser for application users instead of default Laravel User
+        // Create access level with sequence
+        $this->seedAksesLevel();
+
+        // Seed MstUser with admin user
+        $this->seedMstUser();
+
+        //Seed server fitur
+        $this->seedServerFitur();
+
+        //Seed fiturlevel
+        $this->seedFiturLevel();
+
     }
+
+    /**
+     * Seed AksesLevel with default roles (insert if not exist)
+     */
+    private function seedAksesLevel(): void
+    {
+        $accessLevels = [
+            [
+                'KodeLevel' => 1,
+                'NamaLevel' => 'Administrator',
+                'IsAktif' => 1
+            ],
+            [
+                'KodeLevel' => 2,
+                'NamaLevel' => 'Manager',
+                'IsAktif' => 1
+            ],
+            [
+                'KodeLevel' => 3,
+                'NamaLevel' => 'Supervisor',
+                'IsAktif' => 1
+            ],
+            [
+                'KodeLevel' => 4,
+                'NamaLevel' => 'Staff',
+                'IsAktif' => 1
+            ],
+            [
+                'KodeLevel' => 5,
+                'NamaLevel' => 'Operator',
+                'IsAktif' => 1
+            ]
+        ];
+
+        foreach ($accessLevels as $level) {
+            if (!AksesLevel::where('KodeLevel', $level['KodeLevel'])->exists()) {
+                AksesLevel::create($level);
+                $this->command->info("Created {$level['NamaLevel']} role.");
+            }
+        }
+    }
+
+    /**
+     * Seed MstUser with admin user (insert if not exist)
+     */
+    private function seedMstUser(): void
+    {
+        // Check if admin user already exists
+        if (!MstUser::where('IDUser', 'USR-2025-000001')->exists()) {
+            // Create admin user using factory with specific values
+            MstUser::factory()
+                ->state([
+                    'IDUser' => 'USR-2025-000001',
+                    'NamaLengkap' => 'Administrator',
+                    'UserName' => 'admin',
+                    'Email' => 'develop.afindo@gmail.com',
+                    'Password' => '$2y$12$tNLe1FNiA/5vIoEkWnTnDuxxsj0/m76dsgmyssHS1HdyOcKm5yvmm',
+                    'Alamat' => 'Jl. Wachid Hasyim No 137 Jombang, Jawa Timur Indonesia - 61411',
+                    'NoHP' => '085706008846',
+                    'IsAktif' => 1,
+                    'KodeLevel' => 1,
+                    'StatusUser' => 'ACTIVE',
+                    'TglDaftar' => now(),
+                ])
+                ->create();
+
+            $this->command->info('Admin user created successfully.');
+        } else {
+            $this->command->info('Admin user already exists, skipping...');
+        }
+    }
+
+
 
     /**
      * Seed MstBarang dengan sequence (insert if not exist)
@@ -243,7 +327,7 @@ class DatabaseSeeder extends Seeder
     {
         // Cek apakah sudah ada data MstBarang
         $existingCount = MstBarang::count();
-        if ($existingCount >=200) {
+        if ($existingCount >= 200) {
             $this->command->info('MstBarang data already exists, skipping...');
             return;
         }
@@ -255,7 +339,7 @@ class DatabaseSeeder extends Seeder
             ->first();
 
         $startNumber = $lastRecord ? ((int) substr($lastRecord->IDBarang, 1)) + 1 : 1;
-        $countToCreate =200 - $existingCount;
+        $countToCreate = 200 - $existingCount;
 
         MstBarang::factory()
             ->count($countToCreate)
@@ -670,7 +754,7 @@ class DatabaseSeeder extends Seeder
     {
         // Cek apakah sudah ada data PenyesuaianStok
         $existingCount = PenyesuaianStok::count();
-        if ($existingCount >=200) {
+        if ($existingCount >= 200) {
             $this->command->info('PenyesuaianStok data already exists, skipping...');
             return;
         }
@@ -907,5 +991,107 @@ class DatabaseSeeder extends Seeder
                 })
                 ->create();
         }
+    }
+
+    /**
+     * Seed ServerFitur with predefined features (insert if not exist)
+     */
+    private function seedServerFitur(): void
+    {
+        // Check if ServerFitur data already exists
+        if (ServerFitur::count() > 0) {
+            $this->command->info('ServerFitur data already exists. Skipping seeding.');
+            return;
+        }
+
+        $features = ServerFitur::factory()->definition();
+        ServerFitur::insert($features);
+
+        $totalFeatures = ServerFitur::count();
+
+        $this->command->info('ServerFitur seeded successfully with ' . $totalFeatures . ' features.');
+    }
+
+    /**
+     * Seed FiturLevel with default access permissions (insert if not exist)
+     */
+    private function seedFiturLevel(): void
+    {
+        // Check if FiturLevel data already exists
+        $existingCount = FiturLevel::count();
+        if ($existingCount > 0) {
+            $this->command->info('FiturLevel data already exists, skipping...');
+            return;
+        }
+
+        // Get all access levels and server features
+        $accessLevels = AksesLevel::where('IsAktif', 1)->get();
+        $serverFiturs = ServerFitur::where('IsAktif', 1)->get();
+
+        if ($accessLevels->isEmpty() || $serverFiturs->isEmpty()) {
+            $this->command->info('No access levels or server features found, skipping FiturLevel seeding...');
+            return;
+        }
+
+        $fiturLevelData = [];
+
+        foreach ($accessLevels as $level) {
+            foreach ($serverFiturs as $fitur) {
+                // Administrator (KodeLevel = 1) gets access to all features
+                // Other levels get limited access based on feature groups
+                $hasAccess = false;
+
+                if ($level->KodeLevel == 1) {
+                    // Administrator has access to all features
+                    $hasAccess = true;
+                } else {
+                    // Other levels have limited access
+                    switch ($fitur->KelompokFitur) {
+                        case 'Main':
+                            $hasAccess = true; // All levels can access main features
+                            break;
+                        case 'Master Data':
+                            $hasAccess = in_array($level->KodeLevel, [1, 2]); // Admin and Manager
+                            break;
+                        case 'Transaksi':
+                            $hasAccess = in_array($level->KodeLevel, [1, 2, 3]); // Admin, Manager, Staff
+                            break;
+                        case 'Laporan':
+                            $hasAccess = in_array($level->KodeLevel, [1, 2]); // Admin and Manager
+                            break;
+                        case 'System':
+                            $hasAccess = ($level->KodeLevel == 1); // Only Administrator
+                            break;
+                        default:
+                            $hasAccess = false;
+                    }
+                }
+
+                if ($hasAccess) {
+                    $fiturLevelData[] = [
+                        'KodeLevel' => $level->KodeLevel,
+                        'KodeFitur' => $fitur->KodeFitur,
+                        'ViewData' => 1,
+                        'AddData' => ($level->KodeLevel == 1) ? 1 : 0, // Only admin can add
+                        'EditData' => ($level->KodeLevel <= 2) ? 1 : 0, // Admin and manager can edit
+                        'DeleteData' => ($level->KodeLevel == 1) ? 1 : 0, // Only admin can delete
+                        'PrintData' => 1 // All levels can print
+                    ];
+                }
+            }
+        }
+
+        // Insert all FiturLevel records
+        foreach ($fiturLevelData as $data) {
+            FiturLevel::firstOrCreate(
+                [
+                    'KodeLevel' => $data['KodeLevel'],
+                    'KodeFitur' => $data['KodeFitur']
+                ],
+                $data
+            );
+        }
+
+        $this->command->info('FiturLevel seeded successfully with ' . count($fiturLevelData) . ' permission records.');
     }
 }

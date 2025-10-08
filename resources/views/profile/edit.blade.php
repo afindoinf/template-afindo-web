@@ -40,7 +40,7 @@
                                         <div class="form-group mb-3">
                                             <label class="form-label">Nama User <span class="text-danger">*</span></label>
                                             <input type="text" class="form-control" placeholder="Masukkan Nama User"
-                                                name="NamaUser" value="{{ @$data['NamaUser'] }}" required>
+                                                name="NamaLengkap" value="{{ @$data['NamaLengkap'] }}" required>
                                         </div>
                                     </div>
                                     <div class="col-md-6">

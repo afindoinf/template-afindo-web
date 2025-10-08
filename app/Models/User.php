@@ -26,7 +26,7 @@ use HasFactory, Notifiable;
 
     protected $fillable = [
         'IDUser',
-        'NamaUser',
+        'NamaLengkap',
         'AlamatUser',
         'NIP',
         'Username',

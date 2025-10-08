@@ -11,11 +11,11 @@ Route::middleware(['web'])->group(function () {
     Route::get('logout', 'App\Http\Controllers\Auth\LoginController@logout')->name('logout');
     Route::get('reset/{id}/{tanggal}', 'App\Http\Controllers\Auth\LoginController@reset')->name('reset');
     Route::post('proses_reset', 'App\Http\Controllers\Auth\LoginController@proses_reset')->name('proses_reset');
-    
+
     Route::middleware('auth')->group(function () {
         Route::get('/', 'App\Http\Controllers\HomeController@index')->name('home');
         Route::auto('home', 'App\Http\Controllers\HomeController');
-        
+
         // Profile routes
         Route::get('profile', 'App\Http\Controllers\ProfileController@index')->name('profile.edit');
         Route::post('profile/update', 'App\Http\Controllers\ProfileController@update')->name('profile.update');
@@ -23,14 +23,22 @@ Route::middleware(['web'])->group(function () {
         Route::middleware('cek.akses.user')->group(function () {
             $routes = CacheHelper::getAksesCache();
             if ($routes) {
-            foreach ($routes as $row) {
-                $method = explode("|", $row->Method ?? "auto");
-                if ($row->Url != '') {
-                    foreach ($method as $met) {
-                        Route::$met($row->Slug, "$row->Url");
+                foreach ($routes as $row) {
+                    $method = explode("|", $row->Method ?? "auto");
+                    if ($row->Url != '') {
+                        foreach ($method as $met) {
+                            if (class_exists("$row->Url")) {
+                                Route::$met($row->Slug, "$row->Url");
+                            }else{
+                                if(env('APP_DEBUG')){
+                                    return "class $row->Url<br>";
+                                }
+                                return '';
+                            }
+                        }
                     }
                 }
-            }}
+            }
         });
     });
 });

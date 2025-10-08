@@ -28,7 +28,7 @@
                                         <div class="form-group mb-3">
                                             <label class="form-label">Nama User</label>
                                             <input type="text" class="form-control" placeholder="Masukkan Nama User"
-                                                name="NamaUser" value="{{ @$data['NamaUser'] }}" autocomplete="new-password"
+                                                name="NamaLengkap" value="{{ @$data['NamaLengkap'] }}" autocomplete="new-password"
                                                 required>
                                         </div>
                                         <div class="form-group mb-3">
@@ -135,7 +135,7 @@
             $('#form-input').on('submit', function(e) {
                 e.preventDefault();
 
-                if (!validateField('input[name="NamaUser"]', 'Nama User harus diisi')) return;
+                if (!validateField('input[name="NamaLengkap"]', 'Nama User harus diisi')) return;
                 if (!validateField('input[name="NoHP"]', 'Nomor HP harus diisi')) return;
                 if (!validateField('input[name="NIP"]', 'NIP harus diisi')) return;
                 if (!validateField('select[name="KodeLevel"]', 'Level harus dipilih')) return;

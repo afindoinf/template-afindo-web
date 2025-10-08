@@ -6,19 +6,17 @@ use Illuminate\Support\Facades\Cache;
 
 class CacheHelper
 {
-    public static function refreshAksesCache()
+    public static function getAksesCacheFromDB()
     {
         $akses = new \App\Models\AksesLevel();
         $allAksesLevel = $akses->get_server_fitur();
-        Cache::forever('all_akses', $allAksesLevel);
         return $allAksesLevel;
     }
-
-    public static function getAksesCache()
+    public static function initCache()
     {
         try {
-            return Cache::rememberForever('all_akses', function () {
-                return self::refreshAksesCache();
+            Cache::rememberForever('all_akses', function () {
+                return self::getAksesCacheFromDB();
             });
         } catch (\Exception $e) {
             //jika belum setting database, maka return null
@@ -30,5 +28,35 @@ class CacheHelper
             }
             return null;
         }
+    }
+    public static function getSystemCache($cacheName = null)
+    {
+        if ($cacheName) {
+            return Cache::get($cacheName);
+        }
+        return [];
+    }
+    public static function clearSystemCache($cacheName = null)
+    {
+        if ($cacheName) {
+            Cache::forget($cacheName);
+        } else {
+            Cache::flush();
+        }
+    }
+
+    public static function getAksesCache()
+    {
+        $cache = self::getSystemCache('all_akses') ?? null;
+        if ($cache) {
+            return $cache;
+        } else {
+            self::initCache();
+            return self::getSystemCache('all_akses');
+        }
+    }
+    public static function clearAksesCache()
+    {
+        self::clearSystemCache('all_akses');
     }
 }

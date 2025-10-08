@@ -24,23 +24,37 @@ class MstUserFactory extends Factory
         $firstName = $this->faker->firstName();
         $lastName = $this->faker->lastName();
         $fullName = $firstName . ' ' . $lastName;
+        $username = strtolower($firstName . '.' . $lastName);
         
         return [
             'IDUser' => function () {
                 $model = new MstUser();
                 return $model->getKode();
             },
-            'NamaUser' => $fullName,
-            'AlamatUser' => $this->faker->address(),
-            'NIP' => $this->faker->numerify('##########'),
-            'Username' => strtolower($firstName . '.' . $lastName),
-            'Password' => Hash::make('password'),
+            'NamaLengkap' => $fullName,
+            'UserName' => $username,
+            'Password' => Hash::make('password'), // Default password is 'password'
+            'Email' => $this->faker->unique()->safeEmail(),
             'NoHP' => $this->faker->phoneNumber(),
-            'IsAktif' => $this->faker->boolean(90),
+            'Alamat' => $this->faker->address(),
+            'IsAktif' => $this->faker->boolean(90) ? 1 : 0,
             'KodeLevel' => function () {
                 return AksesLevel::inRandomOrder()->first()?->KodeLevel ?? 3;
             },
-            'Email' => $this->faker->unique()->safeEmail(),
+            'TglDaftar' => now(),
+            'StatusUser' => 'ACTIVE',
+            'FotoProfile' => null,
+            'LastLogin' => $this->faker->optional(0.7)->dateTimeBetween('-1 year', 'now'),
+            'SessionID' => $this->faker->optional(0.3)->uuid,
+            'TokenAPI' => $this->faker->optional(0.3)->md5,
+            'TglExpiredToken' => $this->faker->optional(0.3)->dateTimeBetween('now', '+1 year'),
+            'DeviceID' => $this->faker->optional(0.5)->uuid,
+            'DeviceType' => $this->faker->optional(0.5)->randomElement(['iOS', 'Android', 'Web']),
+            'AppVersion' => $this->faker->optional(0.5)->numerify('#.#.#'),
+            'OSVersion' => $this->faker->optional(0.5)->numerify('#.#.#'),
+            'IPAddress' => $this->faker->optional(0.7)->ipv4,
+            'UserAgent' => $this->faker->optional(0.7)->userAgent,
+            'KetUser' => $this->faker->optional(0.3)->sentence()
         ];
     }
 

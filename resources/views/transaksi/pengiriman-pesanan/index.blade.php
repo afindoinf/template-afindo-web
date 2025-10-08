@@ -151,7 +151,7 @@
                                                 <option value="">Pilih Kurir</option>
                                                 @foreach ($kurirList as $kurir)
                                                     <option value="{{ my_encrypt($kurir['IDUser']) }}">
-                                                        {{ $kurir['NamaUser'] }}
+                                                        {{ $kurir['NamaLengkap'] }}
                                                     </option>
                                                 @endforeach
                                             </select>

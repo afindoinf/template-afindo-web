@@ -44,7 +44,10 @@ composer install
    DB_DATABASE=nama_database
    DB_USERNAME=username_database
    DB_PASSWORD=password_database
+
+   SESSION_DRIVER=file
    ```
+   Pastikan SESSION_DRIVER disetting ke file. Untuk menghindari crash saat login (akan diperbaiki untuk versi selanjutnya)
 
 ### 4. Generate Application Key
 ```bash
@@ -55,9 +58,17 @@ php artisan key:generate
 ```bash
 php artisan migrate
 ```
-> **Penting:** Pastikan konfigurasi database di file `.env` sudah benar sebelum menjalankan migrasi.
+> **Penting:** Pastikan konfigurasi database di file `.env` sudah benar sebelum menjalankan migrasi..
 
-### 6. Jalankan Server Development
+
+### 6. Jalankan Seeding Database
+```bash
+php artisan db:seed
+```
+> **Penting:** Pastikan konfigurasi database sudah benar dan tabel di database sudah dibuat sebelum menjalankan seeding.
+
+
+### 7. Jalankan Server Development
 Anda bisa memilih salah satu cara berikut:
 
 **Menggunakan Built-in Server Laravel:**
@@ -80,7 +91,7 @@ composer run dev
 1. Pastikan semua dependensi PHP yang diperlukan sudah terinstall
 2. Periksa kembali konfigurasi database di file `.env`
 3. Pastikan database sudah dibuat di MySQL
-4. Jika menemui error permission, jalankan:
+4. Jika menemui error permission seperti pada storage dan bootstrap/cache, jalankan:
    ```bash
    chmod -R 775 storage/
    chmod -R 775 bootstrap/cache/

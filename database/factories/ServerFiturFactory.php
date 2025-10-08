@@ -19,191 +19,256 @@ class ServerFiturFactory extends Factory
      */
     public function definition(): array
     {
-        static $counter = null;
-        
-        // Initialize counter if null
-        if ($counter === null) {
-            $data = ServerFitur::select("KodeFitur AS kode")->orderByRaw("KodeFitur DESC")->first();
-            if ($data) {
-                $counter = $data->kode + 1;
-            } else {
-                $counter = 1;
-            }
-        } else {
-            $counter++;
-        }
-        
+        $manajemenFeature = ['User', 'Hak Akses', 'Tipe Produk', 'Barang', 'Informasi', 'Supplier', 'Member'];
+        $transaksiFeature = ['Penyesuaian Stok', 'Pembelian Barang', 'Penjualan Barang', 'Monitoring Pesanan', 'Penyiapan Barang', 'Pengiriman Pesanan', 'Pelunasan Hutang', 'Pelunasan Piutang', 'Verifikasi Retur Jual'];
+        $laporanFeature = ['Laporan Pembelian', 'Laporan Penjualan', 'Laporan Hutang', 'Laporan Piutang', 'Laporan Pendapatan', 'Laporan Penjualan Member', 'Laporan Stok Barang', 'Laporan Retur Jual'];
         $features = [
+            // Main Features
             [
                 'nama' => 'Dashboard',
-                'kelompok' => 'Main',
+                'kelompok' => null,
                 'icon' => 'fas fa-tachometer-alt',
                 'slug' => 'dashboard',
-                'url' => '/dashboard',
-                'method' => 'GET'
+                'url' => 'App\Http\Controllers\HomeController',
+                'method' => 'auto'
             ],
+            // Master Data Features
             [
                 'nama' => 'Manajemen User',
-                'kelompok' => 'User Management',
+                'kelompok' => 'Master Data',
                 'icon' => 'fas fa-users',
-                'slug' => 'user-management',
-                'url' => '/user',
-                'method' => 'GET'
+                'slug' => 'manajemen-user',
+                'url' => 'App\Http\Controllers\Manajemen\UserController',
+                'method' => 'auto'
+            ],
+            [
+                'nama' => 'Manajemen Hak Akses',
+                'kelompok' => 'Master Data',
+                'icon' => 'fas fa-lock',
+                'slug' => 'manajemen-hak-akses',
+                'url' => 'App\Http\Controllers\Manajemen\HakAksesController',
+                'method' => 'auto'
+            ],
+            [
+                'nama' => 'Manajemen Tipe Produk',
+                'kelompok' => 'Master Data',
+                'icon' => 'fas fa-tags',
+                'slug' => 'manajemen-tipe-produk',
+                'url' => 'App\Http\Controllers\Manajemen\TipeProdukController',
+                'method' => 'auto'
             ],
             [
                 'nama' => 'Manajemen Barang',
                 'kelompok' => 'Master Data',
                 'icon' => 'fas fa-boxes',
-                'slug' => 'barang-management',
-                'url' => '/barang',
-                'method' => 'GET'
+                'slug' => 'manajemen-barang',
+                'url' => 'App\Http\Controllers\Manajemen\BarangController',
+                'method' => 'auto'
+            ],
+            [
+                'nama' => 'Manajemen Informasi',
+                'kelompok' => 'Master Data',
+                'icon' => 'fas fa-user-friends',
+                'slug' => 'manajemen-informasi',
+                'url' => 'App\Http\Controllers\Manajemen\InformasiController',
+                'method' => 'auto'
             ],
             [
                 'nama' => 'Manajemen Supplier',
                 'kelompok' => 'Master Data',
                 'icon' => 'fas fa-truck',
-                'slug' => 'supplier-management',
-                'url' => '/supplier',
-                'method' => 'GET'
+                'slug' => 'manajemen-supplier',
+                'url' => 'App\Http\Controllers\Manajemen\SupplierController',
+                'method' => 'auto'
             ],
             [
-                'nama' => 'Manajemen Customer',
+                'nama' => 'Manajemen Member',
                 'kelompok' => 'Master Data',
                 'icon' => 'fas fa-user-friends',
-                'slug' => 'customer-management',
-                'url' => '/customer',
-                'method' => 'GET'
+                'slug' => 'manajemen-member',
+                'url' => 'App\Http\Controllers\Manajemen\MemberController',
+                'method' => 'auto'
+            ],
+            // Transaction Features
+            [
+                'nama' => 'Penyesuaian Stok',
+                'kelompok' => 'Transaksi',
+                'icon' => 'fas fa-balance-scale',
+                'slug' => 'transaksi-penyesuaian-stok',
+                'url' => 'App\Http\Controllers\Transaksi\PenyesuaianStokController',
+                'method' => 'auto'
             ],
             [
-                'nama' => 'Transaksi Pembelian',
+                'nama' => 'Pembelian Barang',
                 'kelompok' => 'Transaksi',
                 'icon' => 'fas fa-shopping-cart',
-                'slug' => 'pembelian',
-                'url' => '/pembelian',
-                'method' => 'GET'
+                'slug' => 'transaksi-pembelian',
+                'url' => 'App\Http\Controllers\Transaksi\PembelianController',
+                'method' => 'auto'
             ],
             [
-                'nama' => 'Transaksi Penjualan',
+                'nama' => 'Penjualan Barang',    
                 'kelompok' => 'Transaksi',
                 'icon' => 'fas fa-cash-register',
-                'slug' => 'penjualan',
-                'url' => '/penjualan',
-                'method' => 'GET'
+                'slug' => 'transaksi-penjualan',
+                'url' => 'App\Http\Controllers\Transaksi\PenjualanController',
+                'method' => 'auto'
             ],
             [
-                'nama' => 'Pelunasan Hutang',
+                'nama' => 'Monitoring Pesanan',    
                 'kelompok' => 'Transaksi',
                 'icon' => 'fas fa-money-bill-wave',
-                'slug' => 'pelunasan-hutang',
-                'url' => '/pelunasan-hutang',
-                'method' => 'GET'
+                'slug' => 'monitoring-pesanan',
+                'url' => 'App\Http\Controllers\Transaksi\MonitoringPesananController',
+                'method' => 'auto'
             ],
             [
-                'nama' => 'Pelunasan Piutang',
+                'nama' => 'Penyiapan Barang',    
+                'kelompok' => 'Transaksi',
+                'icon' => 'fas fa-hand-holding-usd',
+                'slug' => 'penyiapan-barang',
+                'url' => 'App\Http\Controllers\Transaksi\PenyiapanBarangController',
+                'method' => 'auto'
+            ],
+            [
+                'nama' => 'Pengiriman Pesanan',    
+                'kelompok' => 'Transaksi',
+                'icon' => 'fas fa-balance-scale',
+                'slug' => 'pengiriman-pesanan',
+                'url' => 'App\Http\Controllers\Transaksi\PengirimanPesananController',
+                'method' => 'auto'
+            ],
+            [
+                'nama' => 'Pelunasan Hutang',    
+                'kelompok' => 'Transaksi',
+                'icon' => 'fas fa-hand-holding-usd',
+                'slug' => 'pelunasan-hutang',
+                'url' => 'App\Http\Controllers\Transaksi\PelunasanHutangController',
+                'method' => 'auto'
+            ],
+            [
+                'nama' => 'Pelunasan Piutang',    
                 'kelompok' => 'Transaksi',
                 'icon' => 'fas fa-hand-holding-usd',
                 'slug' => 'pelunasan-piutang',
-                'url' => '/pelunasan-piutang',
-                'method' => 'GET'
+                'url' => 'App\Http\Controllers\Transaksi\PelunasanPiutangController',
+                'method' => 'auto'
+            ],
+            [
+                'nama' => 'Verifikasi Retur Jual',
+                'kelompok' => 'Transaksi',
+                'icon' => 'fas fa-undo',
+                'slug' => 'verifikasi-retur-jual',
+                'url' => 'App\Http\Controllers\Transaksi\ReturJualController',
+                'method' => 'auto'
+            ],
+            // Report Features
+            [
+                'nama' => 'Laporan Pembelian',
+                'kelompok' => 'Laporan',
+                'icon' => 'fas fa-chart-bar',
+                'slug' => 'laporan-pembelian',
+                'url' => 'App\Http\Controllers\Laporan\LaporanPembelianController',
+                'method' => 'auto'
             ],
             [
                 'nama' => 'Laporan Penjualan',
                 'kelompok' => 'Laporan',
                 'icon' => 'fas fa-chart-line',
                 'slug' => 'laporan-penjualan',
-                'url' => '/laporan/penjualan',
-                'method' => 'GET'
+                'url' => 'App\Http\Controllers\Laporan\LaporanPenjualanController',
+                'method' => 'auto'
             ],
             [
-                'nama' => 'Laporan Pembelian',
+                'nama' => 'Laporan Hutang',
                 'kelompok' => 'Laporan',
-                'icon' => 'fas fa-chart-bar',
-                'slug' => 'laporan-pembelian',
-                'url' => '/laporan/pembelian',
-                'method' => 'GET'
+                'icon' => 'fas fa-file-invoice-dollar',
+                'slug' => 'laporan-hutang',
+                'url' => 'App\Http\Controllers\Laporan\LaporanHutangController',
+                'method' => 'auto'
             ],
             [
-                'nama' => 'Laporan Stok',
+                'nama' => 'Laporan Piutang',
+                'kelompok' => 'Laporan',
+                'icon' => 'fas fa-file-invoice',
+                'slug' => 'laporan-piutang',
+                'url' => 'App\Http\Controllers\Laporan\LaporanPiutangController',
+                'method' => 'auto'
+            ],
+            [
+                'nama' => 'Laporan Pendapatan',
+                'kelompok' => 'Laporan',
+                'icon' => 'fas fa-coins',
+                'slug' => 'laporan-pendapatan',
+                'url' => 'App\Http\Controllers\Laporan\LaporanPendapatanController',
+                'method' => 'auto'
+            ],
+            [
+                'nama' => 'Laporan Penjualan Member',
+                'kelompok' => 'Laporan',
+                'icon' => 'fas fa-warehouse',
+                'slug' => 'laporan-penjualan-member',
+                'url' => 'App\Http\Controllers\Laporan\LaporanPenjualanMemberController',
+                'method' => 'auto'
+            ],
+            [
+                'nama' => 'Laporan Stok Barang',
                 'kelompok' => 'Laporan',
                 'icon' => 'fas fa-warehouse',
                 'slug' => 'laporan-stok',
-                'url' => '/laporan/stok',
-                'method' => 'GET'
+                'url' => 'App\Http\Controllers\Laporan\LaporanStokController',
+                'method' => 'auto'
             ],
             [
-                'nama' => 'Setting Sistem',
+                'nama' => 'Laporan Retur Jual',
+                'kelompok' => 'Laporan',
+                'icon' => 'fas fa-exchange-alt',
+                'slug' => 'laporan-retur',
+                'url' => 'App\Http\Controllers\Laporan\LaporanReturController',
+                'method' => 'auto'
+            ],
+            // System Features
+            [
+                'nama' => 'Manajemen Sistem',
                 'kelompok' => 'System',
                 'icon' => 'fas fa-cogs',
                 'slug' => 'setting-sistem',
-                'url' => '/setting',
-                'method' => 'GET'
+                'url' => 'App\Http\Controllers\SistemController',
+                'method' => 'auto'
             ],
             [
-                'nama' => 'Backup Data',
+                'nama' => 'Manajemen Backup',
                 'kelompok' => 'System',
                 'icon' => 'fas fa-database',
                 'slug' => 'backup-data',
-                'url' => '/backup',
-                'method' => 'POST'
+                'url' => 'App\Http\Controllers\BackupController',
+                'method' => 'auto'
+            ],
+            [
+                'nama' => 'Manajemen Hak Akses',
+                'kelompok' => 'System',
+                'icon' => 'fas fa-user-shield',
+                'slug' => 'akses-level',
+                'url' => 'App\Http\Controllers\HakAksesController',
+                'method' => 'auto'
             ]
         ];
         
-        $selectedFeature = $this->faker->randomElement($features);
-        
-        return [
-            'KodeFitur' => $counter,
-            'NoUrut' => $this->faker->numberBetween(1, 100),
-            'NamaFitur' => $selectedFeature['nama'],
-            'KelompokFitur' => $selectedFeature['kelompok'],
-            'IsAktif' => 1,
-            'Icon' => $selectedFeature['icon'],
-            'Slug' => $selectedFeature['slug'],
-            'Url' => $selectedFeature['url'],
-            'Method' => $selectedFeature['method'],
-        ];
-    }
-
-    /**
-     * Create specific feature groups
-     */
-    public function mainFeature(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'KelompokFitur' => 'Main',
-            'NoUrut' => $this->faker->numberBetween(1, 10),
-        ]);
-    }
-
-    public function masterData(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'KelompokFitur' => 'Master Data',
-            'NoUrut' => $this->faker->numberBetween(11, 30),
-        ]);
-    }
-
-    public function transaction(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'KelompokFitur' => 'Transaksi',
-            'NoUrut' => $this->faker->numberBetween(31, 60),
-        ]);
-    }
-
-    public function report(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'KelompokFitur' => 'Laporan',
-            'NoUrut' => $this->faker->numberBetween(61, 80),
-        ]);
-    }
-
-    public function system(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'KelompokFitur' => 'System',
-            'NoUrut' => $this->faker->numberBetween(81, 100),
-        ]);
+        $fullFeatures = [];
+        foreach ($features as $key => $feature) {
+            $fullFeatures[] = [
+                'KodeFitur' => $key + 1,
+                'NoUrut' => $key + 1,
+                'NamaFitur' => $feature['nama'],
+                'KelompokFitur' => $feature['kelompok'],
+                'IsAktif' => 1,
+                'Icon' => $feature['icon'],
+                'Slug' => $feature['slug'],
+                'Url' => $feature['url'],
+                'Method' => $feature['method'],
+            ];
+        }
+        return $fullFeatures;
     }
 
     /**

@@ -17,7 +17,7 @@ class AksesLevel extends MyModel
         "IsAktif"
     ];
 
-    public function get_fitur($kodelevel = '')
+    public function get_fitur($kodelevel = null)
     {
         $data = DB::table('fiturlevel')
         ->selectRaw('fiturlevel.KodeFitur, fiturlevel.ViewData, fiturlevel.AddData, fiturlevel.EditData, fiturlevel.EditData, fiturlevel.DeleteData, fiturlevel.PrintData, serverfitur.NamaFitur, serverfitur.KelompokFitur, serverfitur.Icon, serverfitur.Url, serverfitur.Slug, serverfitur.Method')

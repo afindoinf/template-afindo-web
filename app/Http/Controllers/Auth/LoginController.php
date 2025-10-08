@@ -92,6 +92,7 @@ class LoginController extends Controller
 
     protected function authenticated()
     {
+        cache()->flush();
         if (Auth::User()->IsAktif == 0) {
             Auth::logout();
             Session::flash('error', "Akun yang kamu gunakan sudah Tidak Aktif !");
@@ -148,7 +149,7 @@ class LoginController extends Controller
             $url = url('reset') . '/' . my_encrypt($id) . '/' . $tanggal;
 
             $details = [
-                'nama' => $user->NamaUser,
+                'nama' => $user->NamaLengkap,
                 'url' => $url,
             ];
 

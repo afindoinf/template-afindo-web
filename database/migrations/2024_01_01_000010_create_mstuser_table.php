@@ -13,14 +13,15 @@ return new class extends Migration
     {
         Schema::create('mstuser', function (Blueprint $table) {
             $table->string('IDUser', 20)->primary();
-            $table->string('NamaUser', 100)->nullable();
-            $table->string('PasswordUser', 255)->nullable();
-            $table->string('EmailUser', 100)->nullable();
-            $table->string('TelpUser', 20)->nullable();
-            $table->string('AlamatUser', 255)->nullable();
-            $table->string('FotoUser', 255)->nullable();
+            $table->string('NamaLengkap', 100)->nullable();
+            $table->string('UserName', 100)->nullable();
+            $table->string('Password', 255)->nullable();
+            $table->string('Email', 100)->nullable();
+            $table->string('NoHP', 20)->nullable();
+            $table->string('Alamat', 255)->nullable();
+            $table->string('FotoProfile', 255)->nullable();
             $table->integer('KodeLevel')->nullable();
-            $table->tinyInteger('IsActive')->nullable();
+            $table->tinyInteger('IsAktif')->nullable();
             $table->datetime('LastLogin')->nullable();
             $table->string('SessionID', 255)->nullable();
             $table->string('TokenAPI', 255)->nullable();
