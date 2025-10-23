@@ -8,9 +8,6 @@
     @stack('styles')
     @yield('styles')
 </head>
-<!-- END: Head-->
-
-<!-- BEGIN: Body-->
 
 <body>
     <div class="layout-wrapper layout-content-navbar">

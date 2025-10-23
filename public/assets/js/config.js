@@ -87,20 +87,14 @@ TemplateCustomizer.LANGUAGES.fr = { ... };
  * defaultShowDropdownOnHover : true, false (for horizontal layout only)
  */
 
-// Clear any existing style preference to ensure dark theme is default
-if (typeof Storage !== 'undefined') {
-  // Remove existing style preference from localStorage to force default dark theme
-  localStorage.removeItem('templateCustomizer-' + templateName + '--Style');
-}
-
 if (typeof TemplateCustomizer !== 'undefined') {
   window.templateCustomizer = new TemplateCustomizer({
     cssPath: assetsPath + 'vendor/css' + (rtlSupport ? '/rtl' : '') + '/',
     themesPath: assetsPath + 'vendor/css' + (rtlSupport ? '/rtl' : '') + '/',
-    displayCustomizer: false,
+    displayCustomizer: true,
     lang: localStorage.getItem('templateCustomizer-' + templateName + '--Lang') || 'en', // Set default language here
     // defaultTheme: 2,
-    defaultStyle: 'dark',
+    // defaultStyle: 'system',
     // defaultTextDir: 'rtl',
     // defaultContentLayout: 'wide',
     // defaultHeaderType: 'static',

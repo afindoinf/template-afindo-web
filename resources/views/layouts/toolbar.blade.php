@@ -11,7 +11,7 @@
             <div class="navbar-nav align-items-center">
                 <div class="nav-item navbar-search-wrapper mb-0">
                     <span class="nav-item nav-link px-0">
-                        <h4 class="d-none d-md-inline-block mt-4">{{ $menu ?? '' }}</h4>
+                        <h4 class="d-none d-md-inline-block mt-3">{{ $menu ?? '' }}</h4>
                     </span>
                 </div>
             </div>

@@ -7,7 +7,7 @@
 <meta name="keywords" content="">
 <meta name="author" content="AFINDO">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<title>{{ $title ? $title . ' - ' : '' }}PBF</title>
+<title>{{ $title ? $title . ' - ' : '' }} {{ env('APP_NAME') }}</title>
 <!-- Favicon -->
 <link rel="icon" type="image/x-icon" href="{{ asset('assets/img/logo/logo-mini.png') }}" />
 
@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rtl/core.css') }}" class="template-customizer-core-css" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rtl/theme-default.css') }}"
     class="template-customizer-theme-css" />
-<link rel="stylesheet" href="{{ asset('assets/css/demo.css') }}" />
+{{-- <link rel="stylesheet" href="{{ asset('assets/css/demo.css') }}" /> --}}
 
 <!-- Vendors CSS -->
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') }}" />
@@ -53,6 +53,7 @@
 <script src="{{ asset('assets/js/global-functions.js') }}"></script>
 <!-- Custom Filter Section -->
 <style>
+    /* #e3e7ed */
     /* CSS untuk logo normal dan mini */
     .layout-menu-collapsed .layout-menu .app-brand-img {
         display: none !important;

@@ -53,11 +53,11 @@ if (document.getElementById('layout-menu')) {
             String(window.Helpers.isCollapsed())
           );
           // Update customizer checkbox state on click of menu toggler
-          /* let layoutCollapsedCustomizerOptions = document.querySelector('.template-customizer-layouts-options');
+          let layoutCollapsedCustomizerOptions = document.querySelector('.template-customizer-layouts-options');
           if (layoutCollapsedCustomizerOptions) {
             let layoutCollapsedVal = window.Helpers.isCollapsed() ? 'collapsed' : 'expanded';
             layoutCollapsedCustomizerOptions.querySelector(`input[value="${layoutCollapsedVal}"]`).click();
-          } */
+          }
         } catch (e) {}
       }
     });
@@ -125,7 +125,7 @@ if (document.getElementById('layout-menu')) {
   // Get style from local storage or use 'system' as default
   let storedStyle =
     localStorage.getItem('templateCustomizer-' + templateName + '--Style') || //if no template style then use Customizer style
-    (window.templateCustomizer?.settings?.defaultStyle ?? 'dark'); //!if there is no Customizer then use default style as light
+    (window.templateCustomizer?.settings?.defaultStyle ?? 'light'); //!if there is no Customizer then use default style as light
 
   // Set style on click of style switcher item if template customizer is enabled
   if (window.templateCustomizer && styleSwitcher) {
