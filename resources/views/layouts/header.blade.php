@@ -40,7 +40,6 @@
 <!-- Page CSS -->
 
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/pages/app-logistics-dashboard.css') }}" />
-<link rel="stylesheet" href="{{ asset('assets/css/afindo.css') }}" />
 
 <!-- Helpers -->
 <script src="{{ asset('assets/vendor/js/helpers.js') }}"></script>
@@ -51,7 +50,14 @@
 <script src="{{ asset('assets/js/config.js') }}"></script>
 <!-- Global Functions -->
 <script src="{{ asset('assets/js/global-functions.js') }}"></script>
-<!-- Custom Filter Section -->
+
+<!-- Vite -->
+{{-- @vite(['resources/css/app.css', 'resources/js/app.js']) --}}
+
+<!-- Custom Style -->
+<link rel="stylesheet" href="{{ asset('assets/css/afindo.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/css/custom.css') }}" />
+
 <style>
     /* #e3e7ed */
     /* CSS untuk logo normal dan mini */

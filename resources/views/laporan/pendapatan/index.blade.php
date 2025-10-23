@@ -79,7 +79,7 @@
         <div class="row">
             <div class="col-12">
                 <div class="card">
-                    <div class="card-content collapse show">
+                    <div class="card-content ">
                         <div class="card-body card-dashboard">
                             <div class="custom-filter-half">
                                 <div class="filter-container-half">
