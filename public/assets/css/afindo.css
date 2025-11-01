@@ -7,6 +7,9 @@
     --btn-transition: all 0.2s ease-in-out;
     --btn-focus-ring: 0 0 0 3px rgba(57, 117, 147, 0.25);
     --btn-disabled-opacity: 0.6;
+
+    --bs-primary: var(--color-primary-500);
+
 }
 
 /* Primary */
@@ -145,12 +148,187 @@
 }
 
 /* ======================
+   Border Utilities
+   ====================== */
+
+/* Border Width */
+.border-0 {
+    border-width: 0;
+}
+
+.border {
+    border-width: 1px;
+}
+
+.border-1 {
+    border-width: 1px;
+}
+
+.border-2 {
+    border-width: 2px;
+}
+
+.border-4 {
+    border-width: 4px;
+}
+
+.border-8 {
+    border-width: 8px;
+}
+
+/* Border Style */
+.border-solid {
+    border-style: solid;
+}
+
+.border-dashed {
+    border-style: dashed;
+}
+
+.border-dotted {
+    border-style: dotted;
+}
+
+.border-double {
+    border-style: double;
+}
+
+.border-none {
+    border-style: none;
+}
+
+/* Border Colors - Using existing color variables */
+.border-primary {
+    border-color: var(--color-primary-500);
+}
+
+.border-neutral {
+    border-color: var(--color-neutral-300);
+}
+
+.border-info {
+    border-color: var(--color-info-500);
+}
+
+.border-warning {
+    border-color: var(--color-warning-500);
+}
+
+.border-danger {
+    border-color: var(--color-danger-500);
+}
+
+.border-success {
+    border-color: var(--color-success-500);
+}
+
+/* Border Radius */
+.rounded-none {
+    border-radius: var(--rounded-none);
+}
+
+.rounded-sm {
+    border-radius: var(--rounded-sm);
+}
+
+.rounded {
+    border-radius: var(--rounded);
+}
+
+.rounded-md {
+    border-radius: var(--rounded-md);
+}
+
+.rounded-lg {
+    border-radius: var(--rounded-lg);
+}
+
+.rounded-xl {
+    border-radius: var(--rounded-xl);
+}
+
+.rounded-2xl {
+    border-radius: var(--rounded-2xl);
+}
+
+.rounded-3xl {
+    border-radius: var(--rounded-3xl);
+}
+
+.rounded-full {
+    border-radius: var(--rounded-full);
+}
+
+/* Individual Border Radius */
+.rounded-t-none {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+.rounded-r-none {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.rounded-b-none {
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.rounded-l-none {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+/* Hover States */
+.hover\:border-primary:hover {
+    border-color: var(--color-primary-600);
+}
+
+.hover\:border-neutral:hover {
+    border-color: var(--color-neutral-400);
+}
+
+.hover\:border-info:hover {
+    border-color: var(--color-info-600);
+}
+
+.hover\:border-warning:hover {
+    border-color: var(--color-warning-600);
+}
+
+.hover\:border-danger:hover {
+    border-color: var(--color-danger-600);
+}
+
+.hover\:border-success:hover {
+    border-color: var(--color-success-600);
+}
+
+/* Focus States */
+.focus\:ring-2:focus {
+    --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+    --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+    box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+}
+
+.focus\:ring-primary:focus {
+    --tw-ring-opacity: 1;
+    --tw-ring-color: rgba(90, 141, 238, var(--tw-ring-opacity));
+}
+
+/* ======================
    Button Utilities
    ====================== */
 
 /* Base Button */
+.btn {
+    border-radius: var(--rounded-button);
+    padding: 0.5rem 0.8rem;
+}
+
 .btn-sm {
-    padding: 0.25rem 0.75rem;
+    padding: 0.35rem 0.75rem;
     font-size: 0.875rem;
 }
 
@@ -167,8 +345,8 @@
 }
 
 .btn-primary:hover {
-    background-color: var(--color-primary-400)!important;
-    border-color: var(--color-primary-400)!important;
+    background-color: var(--color-primary-400) !important;
+    border-color: var(--color-primary-400) !important;
 }
 
 .btn-outline {
@@ -178,7 +356,7 @@
 }
 
 .btn-outline:hover {
-    background-color: var(--color-primary-50)!important;
+    background-color: var(--color-primary-50) !important;
 }
 
 .btn-ghost {
@@ -187,7 +365,7 @@
 }
 
 .btn-ghost:hover {
-    background-color: var(--color-primary-50)!important;
+    background-color: var(--color-primary-50) !important;
 }
 
 /* Button States */
@@ -223,7 +401,7 @@
 }
 
 .btn-danger:hover {
-    background-color: var(--color-danger-600)!important;
+    background-color: var(--color-danger-600) !important;
 }
 
 /* Success button variant */
@@ -233,7 +411,7 @@
 }
 
 .btn-success:hover {
-    background-color: var(--color-success-600)!important;
+    background-color: var(--color-success-600) !important;
 }
 
 /* Button group */
@@ -272,19 +450,51 @@
 }
 
 @keyframes spin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
-.menu .app-brand{
+/* card */
+.card {
+    border-radius: var(--rounded-card);
+}
+
+/* general */
+.menu .app-brand {
     height: 64px;
 }
-.page-item.active .page-link, .page-item.active .page-link:hover, .page-item.active .page-link:focus, .pagination li.active > a:not(.page-link), .pagination li.active > a:not(.page-link):hover, .pagination li.active > a:not(.page-link):focus{
+
+.filter-button-container {
+    display: flex;
+    align-items: flex-end;
+    min-width: 80px;
+}
+.filter-button-container button{
+    min-width: 80px;
+}
+
+
+/* light */
+.page-item.active .page-link,
+.page-item.active .page-link:hover,
+.page-item.active .page-link:focus,
+.pagination li.active>a:not(.page-link),
+.pagination li.active>a:not(.page-link):hover,
+.pagination li.active>a:not(.page-link):focus {
     background-color: var(--color-primary-500);
     border-color: var(--color-primary-500);
     color: white;
 }
-.bg-menu-theme .menu-item.active > .menu-link:not(.menu-toggle){
+
+.bg-menu-theme .menu-item.active>.menu-link:not(.menu-toggle) {
     background-color: var(--color-primary-100);
     color: var(--color-primary-500);
 }
-    
+
+
+/* DARK */
+.dark-style .bg-menu-theme .menu-item.active>.menu-link:not(.menu-toggle) {
+    background-color: var(--color-primary-500);
+    color: var(--color-primary-50);
+}

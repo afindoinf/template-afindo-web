@@ -8,7 +8,7 @@
     @if ($value != null && $value != "")
         <div class="button-box mt-2">
             <button type="button" class="btn btn-danger btn-sm" onclick="deleteImage('{{ $id }}')">
-                <i class="fa fa-trash"></i> Hapus Gambar
+                <i class="fa fa-trash"></i>&nbsp;Hapus Gambar
             </button>
         </div>
     @endif

@@ -143,7 +143,6 @@
 
     .filter-container {
         display: flex;
-        flex-direction: column;
         align-items: flex-end;
         gap: 15px;
     }
@@ -166,12 +165,6 @@
         font-weight: 600;
         margin-bottom: 5px;
         font-size: 0.857rem;
-    }
-
-    .filter-button-container {
-        display: flex;
-        align-items: flex-end;
-        min-width: 150px;
     }
 
     .btn-filter {

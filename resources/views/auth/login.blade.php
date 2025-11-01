@@ -98,6 +98,10 @@
                 transform: translateY(0);
             }
         }
+
+        .login-message h2 {
+            font-size: 22px;
+        }
     </style>
 
     <!-- Helpers -->
@@ -118,15 +122,19 @@
                 <div class="card">
                     <div class="card-body">
                         <!-- Logo -->
-                        <div class="app-brand justify-content-center mb-4">
+                        <div class="app-brand justify-content-center mb-4.5">
                             <a href="{{ url('') }}" class="app-brand-link gap-2">
                                 <span class="app-brand-logo demo">
-                                    <img src="{{ asset('assets/img/logo/_logo.png') }}" alt="branding logo"
-                                        class="img-fluid" style="max-width: 200px; height: auto; object-fit: contain;">
+                                    <img src="https://afindo-inf.com/public/images/logo.png" alt="branding logo"
+                                        class="img-fluid" style="max-width: 140px; height: auto; object-fit: contain;">
                                 </span>
                             </a>
                         </div>
                         <!-- /Logo -->
+                        <div class="login-message">
+                            <h2 class="mb-2">Welcome to {{ env('APP_NAME') }}</h2>
+                            <p class="mb-3">Please sign in to your account and start your journey with us</p>
+                        </div>
 
                         <form id="formAuthentication" class="mb-3" method="post" novalidate>
                             @csrf
@@ -138,8 +146,10 @@
                             <div class="mb-3 form-password-toggle">
                                 <div class="d-flex justify-content-between">
                                     <label class="form-label" for="user-password">Password</label>
+                                    <a href="{{ route('lupa_password') }}">
+                                        <small>Lupa Password?</small>
+                                    </a>
                                 </div>
-
                                 <div class="input-group input-group-merge">
                                     <input type="password" id="user-password" class="form-control" name="password"
                                         placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;"
@@ -148,15 +158,15 @@
                                         <i class="bx bx-hide" id="password-icon"></i>
                                     </span>
                                 </div>
-                                <a href="{{ route('lupa_password') }}">
-                                    <small>Lupa Password?</small>
-                                </a>
                             </div>
 
-                            <div class="mb-3">
+                            <div class="mb-3 mt-4">
                                 <button class="btn btn-primary d-grid w-100" type="submit" id="login-btn">
                                     <span class="btn-text">Sign in</span>
                                 </button>
+                            </div>
+                            <div class="mb-3">
+                                <p>New in {{ env('APP_NAME') }}? <a href="">Create an account</a></p>
                             </div>
                         </form>
 

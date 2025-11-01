@@ -13,6 +13,8 @@
 <script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
 <script src="{{ asset('assets/vendor/js/menu.js') }}"></script>
 <script src="{{ asset('assets/js/main.js') }}"></script>
+<script src="{{ asset('assets/js/afindo.js') }}"></script>
+
 <!-- END: Theme JS-->
 <script>
     function validateField(selector, message) {

@@ -78,28 +78,47 @@
         <div class="row">
             <div class="col-12">
                 <div class="card">
-                    <div class="card-content ">
-                        <div class="card-body card-dashboard">
-                            <div class="custom-filter-half">
-                                <div class="filter-container-half">
-                                    <div class="filter-row-half">
-                                        <div class="filter-item-half">
-                                            <div class="filter-label-half">Pencarian</div>
-                                            <div class="input-group input-group-merge">
-                                                <input type="text" class="form-control message-input" id="filter-search"
-                                                    placeholder="Cari ID informasi, judul informasi, dll...">
-                                                <span class="message-actions input-group-text">
-                                                    <i class='bx bx-search'></i>
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        <div class="filter-button-container-half">
-                                            <button type="button" class="btn btn-primary btn-filter" id="btn-apply-filter">
-                                                <i class="feather icon-search"></i> Cari
-                                            </button>
+                    <div class="card-content">
+                        <div class="card-body">
+                            <div class="filter-container mb-4">
+                                <div class="filter-input-container row w-100">
+                                    <div class="col-md-4 filter-group">
+                                        <label>Pencarian</label>
+                                        <div class="input-group input-group-merge">
+                                            <input type="text" class="form-control message-input" id="filter-search"
+                                                placeholder="Cari ID informasi, judul informasi, dll...">
+                                            <span class="message-actions input-group-text">
+                                                <i class='bx bx-search'></i>
+                                            </span>
                                         </div>
                                     </div>
+                                     <div class="col-md-4 filter-group">
+                                        <label>Pencarian</label>
+                                        <div class="input-group input-group-merge">
+                                            <input type="text" class="form-control message-input" id="filter-search"
+                                                placeholder="Cari ID informasi, judul informasi, dll...">
+                                            <span class="message-actions input-group-text">
+                                                <i class='bx bx-search'></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                     <div class="col-md-4 filter-group">
+                                        <label>Pencarian</label>
+                                        <div class="input-group input-group-merge">
+                                            <input type="text" class="form-control message-input" id="filter-search"
+                                                placeholder="Cari ID informasi, judul informasi, dll...">
+                                            <span class="message-actions input-group-text">
+                                                <i class='bx bx-search'></i>
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <div class="filter-button-container">
+                                    <button type="button" class="btn btn-primary btn-filter" id="btn-apply-filter">
+                                        <i class="feather icon-search"></i> Cari
+                                    </button>
                                 </div>
                             </div>
                             <!-- DataTable Component -->

@@ -12,7 +12,7 @@
 <body>
     <div class="layout-wrapper layout-content-navbar">
         <div class="layout-container">
-            @include('layouts.menu_baru')
+            @include('layouts.menu')
             <div class="layout-page">
                 @include('layouts.toolbar')
                 <div class="content-wrapper">
