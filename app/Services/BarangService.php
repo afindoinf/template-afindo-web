@@ -95,10 +95,10 @@ class BarangService
                 return optional($row->mstProdukTipe)->NamaProdukTipe;
             })
             ->addColumn('HargaBeli', function ($row) {
-                return optional($row->defaultHarga)->HargaBeli;
+                return formatRupiah(optional($row->defaultHarga)->HargaBeli);
             })
             ->addColumn('HargaJual', function ($row) {
-                return optional($row->defaultHarga)->HargaJual;
+                return formatRupiah(optional($row->defaultHarga)->HargaJual);
             });
         if (isset($params['pre_datatable']) && is_callable($params['pre_datatable'])) {
             $datatable = $params['pre_datatable']($datatable);

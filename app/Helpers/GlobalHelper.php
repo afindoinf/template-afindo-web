@@ -90,6 +90,28 @@ if (! function_exists('formatDecimal')) {
     }
 }
 
+if (! function_exists('formatRupiah')) {
+    function formatRupiah($number, $decimals = 2)
+    {
+        return formatDecimal($number, $decimals);
+    }
+}
+
+if (! function_exists('unformatRupiah')) {
+    function unformatRupiah($value)
+    {
+        if ($value === null || $value === '') {
+            return 0;
+        }
+
+        $cleaned = str_replace('.', '', (string) $value);
+        $cleaned = str_replace(',', '.', $cleaned);
+        $cleaned = preg_replace('/[^0-9\.\-]/', '', $cleaned);
+
+        return is_numeric($cleaned) ? (float) $cleaned : 0;
+    }
+}
+
 if (! function_exists('formatPercentage')) {
     /**
      * Format number as percentage

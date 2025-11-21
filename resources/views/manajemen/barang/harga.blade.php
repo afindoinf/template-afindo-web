@@ -13,12 +13,12 @@
             width: 1%;
             white-space: nowrap;
         }
-        
+
         .select2-container {
             min-width: 150px;
             width: auto !important;
         }
-        
+
         .select2-selection {
             width: auto !important;
         }
@@ -89,17 +89,22 @@
                                                         <span class="text-muted">1 (Default)</span>
                                                     </td>
                                                     <td class="text-center">
-                                                        <input type="text" name="HargaBeli[]" class="form-control currency-input" data-decimal="true" data-decimals="2"
+                                                        <input type="text" name="HargaBeli[]"
+                                                            class="form-control currency-input" data-decimal="true"
+                                                            data-decimals="2"
                                                             value="{{ isset($hargasatuan[0]) ? formatCurrency($hargasatuan[0]->HargaBeli) : '' }}"
                                                             required autocomplete="off">
                                                     </td>
                                                     <td class="text-center">
-                                                        <input type="text" name="HargaJual[]" class="form-control currency-input" data-decimal="true" data-decimals="2"
+                                                        <input type="text" name="HargaJual[]"
+                                                            class="form-control currency-input" data-decimal="true"
+                                                            data-decimals="2"
                                                             value="{{ isset($hargasatuan[0]) ? formatCurrency($hargasatuan[0]->HargaJual) : '' }}"
                                                             required autocomplete="off">
                                                     </td>
                                                     <td class="text-center">
-                                                        <input type="number" name="ProsenMargin[]" class="form-control prosen-margin"
+                                                        <input type="number" name="ProsenMargin[]"
+                                                            class="form-control prosen-margin"
                                                             value="{{ isset($hargasatuan[0]) ? $hargasatuan[0]->ProsenMargin : '' }}"
                                                             step="0.01" min="0" readonly>
                                                     </td>
@@ -155,13 +160,17 @@
                                                             </td>
                                                             <td class="text-center">
                                                                 <input type="text" name="HargaBeli[]"
-                                                                    class="form-control currency-input" data-decimal="true" data-decimals="2"
-                                                                    value="{{ formatCurrency($itemsatuan->HargaBeli) }}" autocomplete="off">
+                                                                    class="form-control currency-input"
+                                                                    data-decimal="true" data-decimals="2"
+                                                                    value="{{ formatCurrency($itemsatuan->HargaBeli) }}"
+                                                                    autocomplete="off">
                                                             </td>
                                                             <td class="text-center">
                                                                 <input type="text" name="HargaJual[]"
-                                                                    class="form-control currency-input" data-decimal="true" data-decimals="2"
-                                                                    value="{{ formatCurrency($itemsatuan->HargaJual) }}" autocomplete="off">
+                                                                    class="form-control currency-input"
+                                                                    data-decimal="true" data-decimals="2"
+                                                                    value="{{ formatCurrency($itemsatuan->HargaJual) }}"
+                                                                    autocomplete="off">
                                                             </td>
                                                             <td class="text-center">
                                                                 <input type="number" name="ProsenMargin[]"
@@ -173,11 +182,11 @@
                                                                 <a style="padding:3px;" class="text-primary"
                                                                     href="{{ url('manajemen-barang/diskon/' . my_encrypt($data['IDBarang']) . '/' . my_encrypt($itemsatuan->IDSatuan)) }}"><i
                                                                         class="bx bx-cog"></i> </a>
-                                                                @if($itemsatuan->transaction_count == 0)
-                                                                <a href="#" class="text-danger hapus-row"
-                                                                    style="font-size: 18px;">
-                                                                    <i class="bx bx-trash"></i>
-                                                                </a>
+                                                                @if ($itemsatuan->transaction_count == 0)
+                                                                    <a href="#" class="text-danger hapus-row"
+                                                                        style="font-size: 18px;">
+                                                                        <i class="bx bx-trash"></i>
+                                                                    </a>
                                                                 @endif
                                                             </td>
                                                         </tr>
@@ -200,12 +209,14 @@
                                                             value="1" step="0.01" min="0.01">
                                                     </td>
                                                     <td class="text-center">
-                                                        <input type="text" name="HargaBeli[]" class="form-control currency-input" data-decimal="true" data-decimals="2"
-                                                            value="" autocomplete="off">
+                                                        <input type="text" name="HargaBeli[]"
+                                                            class="form-control currency-input" data-decimal="true"
+                                                            data-decimals="2" value="" autocomplete="off">
                                                     </td>
                                                     <td class="text-center">
-                                                        <input type="text" name="HargaJual[]" class="form-control currency-input" data-decimal="true" data-decimals="2"
-                                                            value="" autocomplete="off">
+                                                        <input type="text" name="HargaJual[]"
+                                                            class="form-control currency-input" data-decimal="true"
+                                                            data-decimals="2" value="" autocomplete="off">
                                                     </td>
                                                     <td class="text-center">
                                                         <input type="number" name="ProsenMargin[]" class="form-control"
@@ -280,8 +291,10 @@
                 const prosenMarginData = [];
 
                 const defaultSatuan = $('select[name="IDSatuan[]"]').first().val();
-                const defaultHargaBeli = window.parseFormattedDecimal($('input[name="HargaBeli[]"]').first().val());
-                const defaultHargaJual = window.parseFormattedDecimal($('input[name="HargaJual[]"]').first().val());
+                const defaultHargaBeli = window.unformatRupiah($('input[name="HargaBeli[]"]').first()
+                    .val());
+                const defaultHargaJual = window.unformatRupiah($('input[name="HargaJual[]"]').first()
+                    .val());
                 const defaultProsenMargin = $('input[name="ProsenMargin[]"]').first().val();
 
                 if (defaultSatuan && defaultHargaBeli && defaultHargaJual) {
@@ -295,8 +308,8 @@
 
                 $('select[name="IDSatuan[]"]').slice(1).each(function(index) {
                     const satuan = $(this).val();
-                    const hargaBeli = window.parseFormattedDecimal($('input[name="HargaBeli[]"]').eq(index + 1).val());
-                    const hargaJual = window.parseFormattedDecimal($('input[name="HargaJual[]"]').eq(index + 1).val());
+                    const hargaBeli = window.unformatRupiah($('input[name="HargaBeli[]"]').eq(index + 1).val());
+                    const hargaJual = window.unformatRupiah($('input[name="HargaJual[]"]').eq(index + 1).val());
                     const konversi = $('input[name="Konversi[]"]').eq(index + 1).val();
                     const prosenMargin = $('input[name="ProsenMargin[]"]').eq(index + 1).val();
 
@@ -378,10 +391,14 @@
                             <input type="number" name="Konversi[]" class="form-control" value="1" step="0.01" min="0.01">
                         </td>
                         <td class="text-center">
-                            <input type="number" name="HargaBeli[]" class="form-control" value="">
+                            <input type="text" name="HargaBeli[]"
+                                class="form-control currency-input" data-decimal="true" data-decimals="2"
+                                value="" autocomplete="off">
                         </td>
                         <td class="text-center">
-                            <input type="number" name="HargaJual[]" class="form-control" value="">
+                            <input type="text" name="HargaJual[]"
+                                class="form-control currency-input" data-decimal="true" data-decimals="2"
+                                value="" autocomplete="off">
                         </td>
                         <td class="text-center">
                             <input type="number" name="ProsenMargin[]" class="form-control prosen-margin" value="" step="0.01" min="0" readonly>
@@ -458,9 +475,9 @@
 
             // Function to calculate margin percentage
             function calculateMargin(row) {
-                const hargaBeli = parseFloat(window.parseFormattedDecimal(row.find('input[name="HargaBeli[]"]').val())) || 0;
-                const hargaJual = parseFloat(window.parseFormattedDecimal(row.find('input[name="HargaJual[]"]').val())) || 0;
-                
+                const hargaBeli = parseFloat(window.unformatRupiah(row.find('input[name="HargaBeli[]"]').val())) || 0;
+                const hargaJual = parseFloat(window.unformatRupiah(row.find('input[name="HargaJual[]"]').val())) || 0;
+
                 if (hargaBeli > 0 && hargaJual > 0) {
                     const margin = ((hargaJual - hargaBeli) / hargaBeli) * 100;
                     row.find('input[name="ProsenMargin[]"]').val(margin.toFixed(2));

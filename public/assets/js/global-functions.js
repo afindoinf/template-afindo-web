@@ -114,6 +114,33 @@ function parseFormattedDecimal(formatted) {
     return isNaN(n) ? 0 : n;
 }
 
+/**
+ * Format value as Rupiah string with thousand separator '.' and decimal ','
+ * @param {number|string} value
+ * @param {number} decimals
+ * @returns {string}
+ */
+function formatRupiah(value, decimals = 2) {
+    if (value === null || value === undefined || value === '') return '';
+    let num = value;
+    if (typeof num !== 'number') {
+        const cleaned = String(num).replace(/\./g, '').replace(/,/g, '.').replace(/[^0-9\.\-]/g, '');
+        num = parseFloat(cleaned);
+    }
+    if (isNaN(num)) return '';
+    return formatCurrencyWithDecimal(num, decimals);
+}
+
+/**
+ * Unformat Rupiah string back to numeric value
+ * @param {string|number} value
+ * @returns {number}
+ */
+function unformatRupiah(value) {
+    if (typeof value === 'number') return value;
+    return parseFormattedDecimal(value);
+}
+
 // Make functions available globally
 window.displayNominal = displayNominal;
 window.formatNumber = formatNumber;
@@ -123,3 +150,5 @@ window.formatCurrencyWithDecimal = formatCurrencyWithDecimal;
 window.initCurrencyInputs = initCurrencyInputs;
 window.getCurrencyValue = getCurrencyValue;
 window.parseFormattedDecimal = parseFormattedDecimal;
+window.formatRupiah = formatRupiah;
+window.unformatRupiah = unformatRupiah;
