@@ -7,13 +7,21 @@ use Illuminate\View\Component;
 class DataTable extends Component
 {
     public $config;
+
     public $ajaxUrl;
+
     public $title;
+
     public $columns = [];
+
     public $paginate = true;
+
     public $addRow = false;
+
     public $buttons = [];
+
     public $tableId;
+
     public $checkboxCondition;
 
     public function __construct(
@@ -37,7 +45,7 @@ class DataTable extends Component
         foreach ($columns as $i => &$column) {
 
             if (isset($column['name']) && $column['name'] != 'checkbox') {
-                if (isset($column['name']) && !isset($column['title'])) {
+                if (isset($column['name']) && ! isset($column['title'])) {
                     $column['title'] = $column['name'];
                     $column['name'] = $column['data'];
                 }
@@ -55,19 +63,20 @@ class DataTable extends Component
             // Remove the original 'class' property to avoid conflicts
             unset($column['class']);
         }
+
         return $columns;
     }
 
     public function getExportableColumns()
     {
-        return array_keys(array_filter($this->columns, fn($column) => isset($column['cetak']) && $column['cetak'] === true));
+        return array_keys(array_filter($this->columns, fn ($column) => isset($column['cetak']) && $column['cetak'] === true));
     }
 
     public function render()
     {
         return view('components.data-table-clean', [
             'exportableColumns' => $this->getExportableColumns(),
-            'checkboxCondition' => $this->checkboxCondition
+            'checkboxCondition' => $this->checkboxCondition,
         ]);
     }
 }

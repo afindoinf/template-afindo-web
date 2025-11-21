@@ -2,22 +2,25 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\MyModel;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MstKabupaten extends MyModel
 {
     use HasFactory;
 
     public $timestamps = false;
+
     protected $table = 'mstkabupaten';
+
     protected $primaryKey = ['IDKab', 'IDProv'];
+
     public $incrementing = false;
 
     protected $fillable = [
         'IDKab',
         'NamaKab',
-        'IDProv'
+        'IDProv',
     ];
 
     public function mstProvinsi()

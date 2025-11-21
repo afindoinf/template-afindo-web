@@ -3,22 +3,26 @@
 namespace App\Exports;
 
 use App\Models\Transaksi;
+use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use Maatwebsite\Excel\Concerns\WithTitle;
-use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Stevebauman\Purify\Facades\Purify;
-use Illuminate\Support\Facades\DB;
 
-class LaporanPiutangExport implements FromCollection, WithHeadings, WithMapping, WithStyles, WithTitle, WithColumnWidths
+class LaporanPiutangExport implements FromCollection, WithColumnWidths, WithHeadings, WithMapping, WithStyles, WithTitle
 {
     protected $params;
+
     protected $tglawal;
+
     protected $tglakhir;
+
     protected $customer;
+
     protected $status;
 
     public function __construct($params)
@@ -27,11 +31,11 @@ class LaporanPiutangExport implements FromCollection, WithHeadings, WithMapping,
 
         $tgl = isset($params['tanggal']) ? Purify::clean($params['tanggal']) : '';
         if ($tgl != '') {
-            $tgl = explode(" - ", $tgl);
+            $tgl = explode(' - ', $tgl);
             $this->tglawal = date('Y-m-d', strtotime($tgl[0]));
             $this->tglakhir = date('Y-m-d', strtotime($tgl[1]));
         } else {
-            $this->tglawal = date("Y-m-d", strtotime('-1 month'));
+            $this->tglawal = date('Y-m-d', strtotime('-1 month'));
             $this->tglakhir = date('Y-m-d');
         }
 
@@ -56,20 +60,21 @@ class LaporanPiutangExport implements FromCollection, WithHeadings, WithMapping,
             $where[] = ['transaksi.StatusFaktur', '=', $this->status];
         }
 
-        $transaksi = new Transaksi();
+        $transaksi = new Transaksi;
+
         return collect($transaksi->getRows([
             'where' => $where,
             'join' => [
                 [
                     'table' => 'mstperson',
                     'on' => ['mstperson.IDPerson', 'transaksi.IDPerson'],
-                    'param' => 'left'
+                    'param' => 'left',
                 ],
                 [
                     'table' => 'transaksi AS t1',
                     'on' => ['transaksi.NoTrans', 't1.NoReferensi'],
-                    'param' => 'left'
-                ]
+                    'param' => 'left',
+                ],
             ],
             'select' => [
                 'transaksi.NoTrans',
@@ -123,9 +128,9 @@ class LaporanPiutangExport implements FromCollection, WithHeadings, WithMapping,
                 'transaksi.FileFakturPajak',
                 'transaksi.AlasanRetur',
                 'mstperson.NamaUsaha',
-                'IF(transaksi.MetodeBayar = "COD", transaksi.TanggalTrans, t1.TanggalTrans) AS TglBayar'
+                'IF(transaksi.MetodeBayar = "COD", transaksi.TanggalTrans, t1.TanggalTrans) AS TglBayar',
             ],
-            'order_by' => 'transaksi.TanggalTrans'
+            'order_by' => 'transaksi.TanggalTrans',
         ])['data']);
     }
 
@@ -141,13 +146,14 @@ class LaporanPiutangExport implements FromCollection, WithHeadings, WithMapping,
             'Tgl. Jatuh Tempo',
             'Tgl. Bayar',
             'Total Piutang',
-            'Status Piutang'
+            'Status Piutang',
         ];
     }
 
     public function map($row): array
     {
         static $no = 1;
+
         return [
             $no++,
             date('d-m-Y', strtotime($row['TanggalTrans'])),
@@ -158,7 +164,7 @@ class LaporanPiutangExport implements FromCollection, WithHeadings, WithMapping,
             date('d-m-Y', strtotime($row['TglJatuhTempo'])),
             $row['TglBayar'] ? date('d-m-Y', strtotime($row['TglBayar'])) : '',
             displayNominal($row['TotalTagihan']),
-            $row['StatusFaktur'] ?? 'BELUM LUNAS'
+            $row['StatusFaktur'] ?? 'BELUM LUNAS',
         ];
     }
 

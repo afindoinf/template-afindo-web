@@ -6,10 +6,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -17,7 +18,9 @@ use HasFactory, Notifiable;
      * @var array<int, string>
      */
     protected $table = 'mstuser';
+
     protected $primaryKey = 'IDUser'; // or null
+
     public $timestamps = false;
 
     public $incrementing = false;
@@ -33,7 +36,7 @@ use HasFactory, Notifiable;
         'NoHP',
         'IsAktif',
         'KodeLevel',
-        'Email'
+        'Email',
     ];
 
     /**
@@ -43,8 +46,9 @@ use HasFactory, Notifiable;
      */
     protected $hidden = [
         'Password',
-        //'remember_token',
+        // 'remember_token',
     ];
+
     public function getAuthPassword()
     {
         return $this->Password;

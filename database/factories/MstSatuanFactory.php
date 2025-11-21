@@ -20,7 +20,7 @@ class MstSatuanFactory extends Factory
     public function definition(): array
     {
         static $usedCodes = [];
-        
+
         $units = [
             ['nama' => 'Botol', 'kode' => 'BTL'],
             ['nama' => 'Tube', 'kode' => 'TUBE'],
@@ -37,28 +37,29 @@ class MstSatuanFactory extends Factory
             ['nama' => 'Gram', 'kode' => 'GR'],
             ['nama' => 'Kilogram', 'kode' => 'KG'],
             ['nama' => 'Liter', 'kode' => 'LTR'],
-            ['nama' => 'Mililiter', 'kode' => 'ML']
+            ['nama' => 'Mililiter', 'kode' => 'ML'],
         ];
-        
+
         // Filter out already used codes
-        $availableUnits = array_filter($units, function($unit) use ($usedCodes) {
-            return !in_array($unit['kode'], $usedCodes);
+        $availableUnits = array_filter($units, function ($unit) use ($usedCodes) {
+            return ! in_array($unit['kode'], $usedCodes);
         });
-        
+
         // If no available units, generate a random one
         if (empty($availableUnits)) {
-            $randomCode = 'UNIT' . $this->faker->unique()->numberBetween(1000, 9999);
+            $randomCode = 'UNIT'.$this->faker->unique()->numberBetween(1000, 9999);
+
             return [
                 'IDSatuan' => $randomCode,
-                'NamaSatuan' => 'Unit ' . $randomCode,
+                'NamaSatuan' => 'Unit '.$randomCode,
                 'KodeSatuan' => $randomCode,
                 'IsAktif' => 1,
             ];
         }
-        
+
         $selectedUnit = $this->faker->randomElement($availableUnits);
         $usedCodes[] = $selectedUnit['kode'];
-        
+
         return [
             'IDSatuan' => $selectedUnit['kode'],
             'NamaSatuan' => $selectedUnit['nama'],

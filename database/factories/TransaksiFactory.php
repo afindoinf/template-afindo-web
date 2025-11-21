@@ -22,14 +22,15 @@ class TransaksiFactory extends Factory
         $tanggalTrans = $this->faker->dateTimeBetween('-1 year', 'now');
         $umurTempo = $this->faker->numberBetween(0, 30);
         $tglJatuhTempo = (clone $tanggalTrans)->modify("+{$umurTempo} days");
-        
+
         $totalTagihan = $this->faker->numberBetween(100000, 5000000);
         $ppnProsen = $this->faker->randomElement([0, 11]); // 0% or 11% PPN
         $ppnNominal = $totalTagihan * $ppnProsen / 100;
-        
+
         return [
             'NoTrans' => function () {
-                $model = new Transaksi();
+                $model = new Transaksi;
+
                 return $model->getKodeTrans();
             },
             'TanggalTrans' => $tanggalTrans,
@@ -110,7 +111,7 @@ class TransaksiFactory extends Factory
                     // KodeManual for return sales will be set manually in seeder
                     break;
             }
-            
+
             $transaksi->save();
         });
     }

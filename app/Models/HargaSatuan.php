@@ -2,34 +2,39 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\MyModel;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Thiagoprz\CompositeKey\HasCompositeKey;
 
 class HargaSatuan extends MyModel
 {
+    use HasCompositeKey;
     use HasFactory;
 
     public $timestamps = false;
+
     protected $table = 'hargasatuan';
-    protected $primaryKey = ['IDSatuan', 'IDBarang'];
+
+    protected $primaryKey = ['IDBarang', 'IDSatuan'];
+
     public $incrementing = false;
 
     protected $fillable = [
-        'IDSatuan',
         'IDBarang',
-        'HargaJual',
+        'IDSatuan',
         'HargaBeli',
+        'LastHargaBeli',
+        'HargaJual',
         'Konversi',
         'IsDefault',
-        'NamaSatuan',
-        'NilaiHPP',
-        'LastHargaBeli',
-        'ProsenMargin'
+        'ProsenMargin',
     ];
 
-    public function getHargaSatuan($IDBarang)
+    public function mstBarang()
     {
-        return $this->where('IDBarang', $IDBarang)->orderBy('IsDefault', 'desc')->get();
+        return $this->belongsTo(MstBarang::class, 'IDBarang', 'IDBarang');
     }
 
     public function mstSatuan()
@@ -37,20 +42,51 @@ class HargaSatuan extends MyModel
         return $this->belongsTo(MstSatuan::class, 'IDSatuan', 'IDSatuan');
     }
 
-    public function mstBarang()
+    #[Scope]
+    protected function ofBarang(Builder $query, string $idBarang): void
     {
-        return $this->belongsTo(MstBarang::class, 'IDBarang', 'IDBarang');
+        $query->where('hargasatuan.IDBarang', $idBarang);
     }
 
-    public function diskonBarang()
+    #[Scope]
+    protected function ofSatuan(Builder $query, string $idSatuan): void
     {
-        return $this->hasMany(DiskonBarang::class, 'IDSatuan', 'IDSatuan')
-            ->where('diskonbarang.IDBarang', '=', $this->attributes['IDBarang'] ?? null);
+        $query->where('hargasatuan.IDSatuan', $idSatuan);
     }
 
-    public function itemTransaksi()
+    #[Scope]
+    protected function defaultOnly(Builder $query): void
     {
-        return $this->hasMany(ItemTransaksi::class, 'IDSatuan', 'IDSatuan')
-            ->where('IDBarang', $this->IDBarang);
+        $query->where('hargasatuan.IsDefault', 1);
+    }
+
+    #[Scope]
+    protected function defaultFirst(Builder $query): void
+    {
+        $query->orderByRaw('CASE WHEN IsDefault = 1 THEN 0 ELSE 1 END');
+    }
+
+    #[Scope]
+    protected function hargaBeliRange(Builder $query, ?float $min = null, ?float $max = null): void
+    {
+        if ($min !== null) {
+            $query->where('hargasatuan.HargaBeli', '>=', $min);
+        }
+
+        if ($max !== null) {
+            $query->where('hargasatuan.HargaBeli', '<=', $max);
+        }
+    }
+
+    #[Scope]
+    protected function hargaJualRange(Builder $query, ?float $min = null, ?float $max = null): void
+    {
+        if ($min !== null) {
+            $query->where('hargasatuan.HargaJual', '>=', $min);
+        }
+
+        if ($max !== null) {
+            $query->where('hargasatuan.HargaJual', '<=', $max);
+        }
     }
 }

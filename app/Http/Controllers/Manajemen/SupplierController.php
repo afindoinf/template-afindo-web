@@ -2,28 +2,30 @@
 
 namespace App\Http\Controllers\Manajemen;
 
-use App\Models\MstPerson;
-use App\Models\MstProvinsi;
+use App\Http\Controllers\Controller;
+use App\Models\MstDesa;
 use App\Models\MstKabupaten;
 use App\Models\MstKecamatan;
-use App\Models\MstDesa;
+use App\Models\MstPerson;
+use App\Models\MstProvinsi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\View;
 use Stevebauman\Purify\Facades\Purify;
 
 class SupplierController extends Controller
 {
     private $menu = 'Manajemen Supplier';
+
     private $supplier;
+
     private $akses;
 
     public function __construct()
     {
         View::share('menu', $this->menu);
         View::share('title', $this->menu);
-        $this->supplier = new MstPerson();
+        $this->supplier = new MstPerson;
         $this->akses = $this->getAkses();
     }
 
@@ -31,70 +33,70 @@ class SupplierController extends Controller
     {
         $columns = [
             [
-                "data" => "DT_RowIndex",
-                "orderable" => false,
-                "searchable" => false,
-                "name" => "No",
-                "class" => "text-center",
-                "cetak" => true,
-                "width" => "5%"
+                'data' => 'DT_RowIndex',
+                'orderable' => false,
+                'searchable' => false,
+                'name' => 'No',
+                'class' => 'text-center',
+                'cetak' => true,
+                'width' => '5%',
             ],
             [
-                "data" => "NamaUsaha",
-                "name" => "Nama Usaha",
-                "cetak" => true
+                'data' => 'NamaUsaha',
+                'name' => 'Nama Usaha',
+                'cetak' => true,
             ],
             [
-                "data" => "NamaPIC",
-                "name" => "Nama PIC",
-                "cetak" => true
+                'data' => 'NamaPIC',
+                'name' => 'Nama PIC',
+                'cetak' => true,
             ],
             [
-                "data" => "NoHP",
-                "name" => "No HP",
-                "cetak" => true
+                'data' => 'NoHP',
+                'name' => 'No HP',
+                'cetak' => true,
             ],
             [
-                "data" => "Email",
-                "name" => "Email",
-                "cetak" => true
+                'data' => 'Email',
+                'name' => 'Email',
+                'cetak' => true,
             ],
             [
-                "orderable" => false,
-                "class" => "text-center",
-                "data" => "action",
-                "name" => "#",
-                "cetak" => false,
-                "width" => "13%"
+                'orderable' => false,
+                'class' => 'text-center',
+                'data' => 'action',
+                'name' => '#',
+                'cetak' => false,
+                'width' => '13%',
             ],
         ];
 
         $buttons = [];
         if ($this->akses->AddData) {
             $buttons[] = [
-                "type" => "add",
-                "label" => "Tambah Data",
-                "url" => url('manajemen-supplier/create'),
+                'type' => 'add',
+                'label' => 'Tambah Data',
+                'url' => url('manajemen-supplier/create'),
             ];
         }
         if ($this->akses->DeleteData) {
             $buttons[] = [
-                "type" => "delete",
+                'type' => 'delete',
                 'param' => ['id'],
                 'url' => url('manajemen-supplier/delete'),
             ];
         }
 
         $config = [
-            "ajaxUrl" => url('manajemen-supplier/listdata'),
-            "columns" => $columns,
-            "buttons" => $buttons,
-            "title" => "Manajemen Supplier"
+            'ajaxUrl' => url('manajemen-supplier/listdata'),
+            'columns' => $columns,
+            'buttons' => $buttons,
+            'title' => 'Manajemen Supplier',
         ];
 
         return view('manajemen.supplier.index', [
             'config' => $config,
-            'title' => 'Manajemen Supplier'
+            'title' => 'Manajemen Supplier',
         ]);
     }
 
@@ -109,7 +111,7 @@ class SupplierController extends Controller
                 ['NamaUsaha', $cari],
                 ['NamaPIC', $cari],
                 ['NoHP', $cari],
-                ['Email', $cari]
+                ['Email', $cari],
             ];
         }
 
@@ -120,14 +122,15 @@ class SupplierController extends Controller
                 ->addColumn('action', function ($row) {
                     $button = '';
                     if ($this->akses->EditData) {
-                        $button .= '<a style="padding:5px;" class="text-primary" href="' . url('manajemen-supplier/create/' . my_encrypt($row->IDPerson)) . '"><i class="bx bx-edit"></i> </a>';
+                        $button .= '<a style="padding:5px;" class="text-primary" href="'.url('manajemen-supplier/create/'.my_encrypt($row->IDPerson)).'"><i class="bx bx-edit"></i> </a>';
                     }
+
                     return $button;
                 })
                 ->setRowData([
                     'data-id' => function ($row) {
                         return my_encrypt($row->IDPerson);
-                    }
+                    },
                 ])
                 ->rawColumns(['action']);
         };
@@ -144,8 +147,8 @@ class SupplierController extends Controller
             $IDPerson = Purify::clean(my_decrypt($kode));
             $x['data'] = $this->supplier->getRow([
                 'where' => [
-                    'IDPerson' => $IDPerson
-                ]
+                    'IDPerson' => $IDPerson,
+                ],
             ])['data'];
         }
 
@@ -167,17 +170,17 @@ class SupplierController extends Controller
             }
 
             // Handle TglRegistrasi field
-            if (isset($insertdata['TglRegistrasi']) && !empty($insertdata['TglRegistrasi'])) {
+            if (isset($insertdata['TglRegistrasi']) && ! empty($insertdata['TglRegistrasi'])) {
                 // Convert date format if needed (from Y-m-d to database format)
                 $insertdata['TglRegistrasi'] = date('Y-m-d', strtotime($insertdata['TglRegistrasi']));
             }
 
-            if (!$edit) {
+            if (! $edit) {
                 $pesan = 'menambah data';
                 $insertdata['IDPerson'] = $IDPerson;
                 $insertdata['IsSupplier'] = 1;
                 // Use form date if provided, otherwise use current date
-                if (!isset($insertdata['TglRegistrasi']) || empty($insertdata['TglRegistrasi'])) {
+                if (! isset($insertdata['TglRegistrasi']) || empty($insertdata['TglRegistrasi'])) {
                     $insertdata['TglRegistrasi'] = now();
                 }
                 $result = $this->supplier->insertData($insertdata);
@@ -189,12 +192,14 @@ class SupplierController extends Controller
 
             if ($result !== false) {
                 DB::commit();
+
                 return response()->json(['status' => true, 'message' => "Berhasil $pesan"], 200);
             } else {
                 return response()->json(['status' => false, 'message' => "Mohon maaf gagal $pesan"], 200);
             }
         } catch (\Exception $e) {
             DB::rollBack();
+
             return response()->json(['status' => false, 'message' => $e->getMessage()], 200);
         }
     }
@@ -207,31 +212,33 @@ class SupplierController extends Controller
 
             $IDPerson = isset($deleteParams['id']) ? Purify::clean(my_decrypt($deleteParams['id'])) : null;
 
-            if (!$IDPerson) {
+            if (! $IDPerson) {
                 return response()->json([
                     'status' => false,
-                    'message' => 'Mohon maaf data tidak ditemukan.'
+                    'message' => 'Mohon maaf data tidak ditemukan.',
                 ]);
             }
 
             $result = $this->supplier->deleteData(['IDPerson' => $IDPerson]);
             if ($result) {
                 DB::commit();
+
                 return response()->json([
                     'status' => true,
-                    'message' => 'Berhasil menghapus data.'
+                    'message' => 'Berhasil menghapus data.',
                 ]);
             } else {
                 return response()->json([
                     'status' => false,
-                    'message' => 'Mohon maaf gagal menghapus data.'
+                    'message' => 'Mohon maaf gagal menghapus data.',
                 ]);
             }
         } catch (\Exception $e) {
             DB::rollBack();
+
             return response()->json([
                 'status' => false,
-                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
             ]);
         }
     }
@@ -240,6 +247,7 @@ class SupplierController extends Controller
     {
         $idProv = $request->id_prov;
         $kabupaten = MstKabupaten::where('IDProv', $idProv)->get();
+
         return response()->json($kabupaten);
     }
 
@@ -248,6 +256,7 @@ class SupplierController extends Controller
         $idKab = $request->id_kab;
         $idProv = $request->id_prov;
         $kecamatan = MstKecamatan::where('IDKab', $idKab)->where('IDProv', $idProv)->get();
+
         return response()->json($kecamatan);
     }
 
@@ -257,6 +266,7 @@ class SupplierController extends Controller
         $idKab = $request->id_kab;
         $idProv = $request->id_prov;
         $desa = MstDesa::where('IDKec', $idKec)->where('IDKab', $idKab)->where('IDProv', $idProv)->get();
+
         return response()->json($desa);
     }
 }

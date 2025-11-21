@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\PenyesuaianStok;
 use App\Models\MstBarang;
 use App\Models\MstSatuan;
+use App\Models\PenyesuaianStok;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -24,10 +24,11 @@ class PenyesuaianStokFactory extends Factory
         $stokLama = $this->faker->numberBetween(0, 1000);
         $adjustment = $this->faker->numberBetween(-100, 200);
         $stokBaru = max(0, $stokLama + $adjustment);
-        
+
         return [
             'NoPenyesuaian' => function () {
-                $model = new PenyesuaianStok();
+                $model = new PenyesuaianStok;
+
                 return $model->getKodeTrans();
             },
             'IDBarang' => function () {
@@ -45,8 +46,6 @@ class PenyesuaianStokFactory extends Factory
         ];
     }
 
-
-
     /**
      * Create stock increase adjustment
      */
@@ -55,7 +54,7 @@ class PenyesuaianStokFactory extends Factory
         return $this->state(function (array $attributes) {
             $stokLama = $this->faker->numberBetween(0, 500);
             $increase = $this->faker->numberBetween(50, 300);
-            
+
             return [
                 'StokLama' => $stokLama,
                 'Stok' => $stokLama + $increase,
@@ -71,7 +70,7 @@ class PenyesuaianStokFactory extends Factory
         return $this->state(function (array $attributes) {
             $stokLama = $this->faker->numberBetween(100, 1000);
             $decrease = $this->faker->numberBetween(10, min(100, $stokLama));
-            
+
             return [
                 'StokLama' => $stokLama,
                 'Stok' => $stokLama - $decrease,
@@ -86,7 +85,7 @@ class PenyesuaianStokFactory extends Factory
     {
         return $this->state(function (array $attributes) {
             $stokLama = $this->faker->numberBetween(1, 100);
-            
+
             return [
                 'StokLama' => $stokLama,
                 'Stok' => 0,
@@ -122,7 +121,7 @@ class PenyesuaianStokFactory extends Factory
     {
         return $this->state(function (array $attributes) {
             $stokLama = $this->faker->numberBetween(10, 100);
-            
+
             return [
                 'TglExp' => $this->faker->dateTimeBetween('-6 months', '-1 month'),
                 'StokLama' => $stokLama,

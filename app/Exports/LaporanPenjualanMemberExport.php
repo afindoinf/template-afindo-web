@@ -4,14 +4,14 @@ namespace App\Exports;
 
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
-use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Stevebauman\Purify\Facades\Purify;
 
-class LaporanPenjualanMemberExport implements FromCollection, WithHeadings, WithMapping, WithColumnWidths, WithStyles
+class LaporanPenjualanMemberExport implements FromCollection, WithColumnWidths, WithHeadings, WithMapping, WithStyles
 {
     protected $params;
 
@@ -24,11 +24,11 @@ class LaporanPenjualanMemberExport implements FromCollection, WithHeadings, With
     {
         $tgl = isset($this->params['tanggal']) ? Purify::clean($this->params['tanggal']) : '';
         if ($tgl != '') {
-            $tgl = explode(" - ", $tgl);
+            $tgl = explode(' - ', $tgl);
             $tglawal = date('Y-m-d', strtotime($tgl[0]));
             $tglakhir = date('Y-m-d', strtotime($tgl[1]));
         } else {
-            $tglawal = date("Y-m-d", strtotime('-1 month'));
+            $tglawal = date('Y-m-d', strtotime('-1 month'));
             $tglakhir = date('Y-m-d');
         }
 
@@ -64,18 +64,19 @@ class LaporanPenjualanMemberExport implements FromCollection, WithHeadings, With
             'No',
             'Nama Member',
             'Jumlah Transaksi',
-            'Total Penjualan'
+            'Total Penjualan',
         ];
     }
 
     public function map($row): array
     {
         static $no = 1;
+
         return [
             $no++,
             $row->NamaUsaha,
             number_format($row->JumlahTransaksi, 0, ',', '.'),
-            displayNominal($row->TotalPenjualan)
+            displayNominal($row->TotalPenjualan),
         ];
     }
 
@@ -85,7 +86,7 @@ class LaporanPenjualanMemberExport implements FromCollection, WithHeadings, With
             'A' => 8,
             'B' => 30,
             'C' => 20,
-            'D' => 25
+            'D' => 25,
         ];
     }
 
@@ -95,7 +96,7 @@ class LaporanPenjualanMemberExport implements FromCollection, WithHeadings, With
             1 => ['font' => ['bold' => true]],
             'A:A' => ['alignment' => ['horizontal' => 'center']],
             'C:C' => ['alignment' => ['horizontal' => 'center']],
-            'D:D' => ['alignment' => ['horizontal' => 'right']]
+            'D:D' => ['alignment' => ['horizontal' => 'right']],
         ];
     }
 }

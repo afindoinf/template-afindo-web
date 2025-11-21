@@ -11,10 +11,10 @@ class CekAksesUser
     public function handle(Request $request, Closure $next)
     {
         $aksesUser = session()->get('akses_user');
-        if (!$aksesUser) {
+        if (! $aksesUser) {
             return response()->json([
                 'success' => false,
-                'message' => 'Session tidak ditemukan atau expired'
+                'message' => 'Session tidak ditemukan atau expired',
             ], 403);
         }
 
@@ -25,12 +25,13 @@ class CekAksesUser
                 return true;
             }
 
-            $pattern = '/^' . preg_quote($akses->Slug, '/') . '\/.*$/';
+            $pattern = '/^'.preg_quote($akses->Slug, '/').'\/.*$/';
+
             return preg_match($pattern, $currentUrl);
         });
 
-        if (!$hasAccess) {
-            Log::info('Access denied for URL: ' . $currentUrl);
+        if (! $hasAccess) {
+            Log::info('Access denied for URL: '.$currentUrl);
             Log::info('Available routes: ', $aksesUser->pluck('Slug')->toArray());
 
             abort(403);

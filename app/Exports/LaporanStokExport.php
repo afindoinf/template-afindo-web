@@ -2,21 +2,22 @@
 
 namespace App\Exports;
 
-use App\Models\ItemTransaksi;
 use App\Models\PenyesuaianStok;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
-use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Stevebauman\Purify\Facades\Purify;
 
-class LaporanStokExport implements FromCollection, WithHeadings, WithMapping, WithColumnWidths, WithStyles
+class LaporanStokExport implements FromCollection, WithColumnWidths, WithHeadings, WithMapping, WithStyles
 {
     protected $params;
+
     protected $cari;
+
     protected $IDProdukTipe;
 
     public function __construct($params = [])
@@ -46,8 +47,8 @@ class LaporanStokExport implements FromCollection, WithHeadings, WithMapping, Wi
         if ($cari != '') {
             $query->where(function ($q) use ($cari) {
                 $q->where('mstbarang.NamaBarang', 'LIKE', "%$cari%")
-                  ->orWhere('itemtransaksi.KodeBatch', 'LIKE', "%$cari%")
-                  ->orWhere('itemtransaksi.IDSatuan', 'LIKE', "%$cari%");
+                    ->orWhere('itemtransaksi.KodeBatch', 'LIKE', "%$cari%")
+                    ->orWhere('itemtransaksi.IDSatuan', 'LIKE', "%$cari%");
             });
         }
 
@@ -58,7 +59,7 @@ class LaporanStokExport implements FromCollection, WithHeadings, WithMapping, Wi
         $data = $query->get();
 
         // Calculate stock for each item
-        $penyesuaianStok = new PenyesuaianStok();
+        $penyesuaianStok = new PenyesuaianStok;
         foreach ($data as $item) {
             $stokTersedia = $penyesuaianStok->hitungStok(
                 $item->IDBarang,
@@ -84,7 +85,7 @@ class LaporanStokExport implements FromCollection, WithHeadings, WithMapping, Wi
             'Tgl Expired',
             'Stok',
             'Harga Beli',
-            'Harga Jual'
+            'Harga Jual',
         ];
     }
 
@@ -103,7 +104,7 @@ class LaporanStokExport implements FromCollection, WithHeadings, WithMapping, Wi
             $row->TglExp ? date('d/m/Y', strtotime($row->TglExp)) : '-',
             number_format($row->Stok, 0, ',', '.'),
             $row->HargaBeli ? number_format($row->HargaBeli, 0, ',', '.') : '-',
-            $row->HargaJual ? number_format($row->HargaJual, 0, ',', '.') : '-'
+            $row->HargaJual ? number_format($row->HargaJual, 0, ',', '.') : '-',
         ];
     }
 
@@ -120,7 +121,7 @@ class LaporanStokExport implements FromCollection, WithHeadings, WithMapping, Wi
             'H' => 12,  // Tgl Expired
             'I' => 12,  // Stok
             'J' => 15,  // Harga Beli
-            'K' => 15   // Harga Jual
+            'K' => 15,   // Harga Jual
         ];
     }
 
@@ -135,7 +136,7 @@ class LaporanStokExport implements FromCollection, WithHeadings, WithMapping, Wi
             'H:H' => ['alignment' => ['horizontal' => 'center']],  // Tgl Expired
             'I:I' => ['alignment' => ['horizontal' => 'center']],  // Stok
             'J:J' => ['alignment' => ['horizontal' => 'right']],   // Harga Beli
-            'K:K' => ['alignment' => ['horizontal' => 'right']]    // Harga Jual
+            'K:K' => ['alignment' => ['horizontal' => 'right']],    // Harga Jual
         ];
     }
 }

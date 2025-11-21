@@ -24,15 +24,16 @@ Route::middleware(['web'])->group(function () {
             $routes = CacheHelper::getAksesCache();
             if ($routes) {
                 foreach ($routes as $row) {
-                    $method = explode("|", $row->Method ?? "auto");
+                    $method = explode('|', $row->Method ?? 'auto');
                     if ($row->Url != '') {
                         foreach ($method as $met) {
                             if (class_exists("$row->Url")) {
                                 Route::$met($row->Slug, "$row->Url");
-                            }else{
-                                if(env('APP_DEBUG')){
+                            } else {
+                                if (env('APP_DEBUG')) {
                                     return "class $row->Url<br>";
                                 }
+
                                 return '';
                             }
                         }

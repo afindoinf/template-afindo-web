@@ -2,17 +2,23 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\MyModel;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MstBarang extends MyModel
 {
     use HasFactory;
 
     public $timestamps = false;
+
     protected $table = 'mstbarang';
+
     protected $primaryKey = 'IDBarang';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = [
@@ -31,7 +37,7 @@ class MstBarang extends MyModel
         'Manufacture',
         'NIE',
         'StatusRetur',
-        'IsAktif'
+        'IsAktif',
     ];
 
     public function mstProdukTipe()
@@ -44,13 +50,40 @@ class MstBarang extends MyModel
         return $this->hasMany(HargaSatuan::class, 'IDBarang', 'IDBarang');
     }
 
-    public function getKode()
+    public function defaultHarga()
+    {
+        return $this->hasOne(HargaSatuan::class, 'IDBarang', 'IDBarang')
+            ->where('IsDefault', 1);
+    }
+
+    #[Scope]
+    protected function active(Builder $query): void
+    {
+        $query->where('mstbarang.IsAktif', 1);
+    }
+
+    #[Scope]
+    protected function withTipe(Builder $query): void
+    {
+        $query->with('mstProdukTipe');
+    }
+
+    #[Scope]
+    protected function withDefaultHarga(Builder $query): void
+    {
+        $query->with('defaultHarga');
+    }
+
+    /**
+     * Contoh Format: YY-SXXXX (contoh: 25-S0001)
+     */
+    public function getKode(): string
     {
         $currentYear = date('y');
-        $prefix = $currentYear . '-S';
+        $prefix = $currentYear.'-S';
 
-        $lastRecord = $this->where('IDBarang', 'like', $prefix . '%')
-            ->orderByRaw("IDBarang DESC")
+        $lastRecord = $this->where('IDBarang', 'like', $prefix.'%')
+            ->orderByRaw('IDBarang DESC')
             ->first();
 
         if ($lastRecord) {
@@ -60,6 +93,6 @@ class MstBarang extends MyModel
             $newNumber = 1;
         }
 
-        return $prefix . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
+        return $prefix.str_pad($newNumber, 4, '0', STR_PAD_LEFT);
     }
 }

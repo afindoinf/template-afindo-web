@@ -25,7 +25,7 @@ class ItemTransaksiFactory extends Factory
         $diskonNominal = $hargaNormal * $diskonProsen / 100;
         $hargaJadi = $hargaNormal - $diskonNominal;
         $total = $qty * $hargaJadi;
-        
+
         return [
             'NoUrut' => 1, // Will be set when creating
             'QtyDebet' => $qty,
@@ -53,6 +53,7 @@ class ItemTransaksiFactory extends Factory
     {
         return $this->state(function (array $attributes) use ($qty) {
             $hargaJadi = $attributes['HargaJadi'] ?? 10000;
+
             return [
                 'QtyDebet' => $qty,
                 'Total' => $qty * $hargaJadi,
@@ -70,7 +71,7 @@ class ItemTransaksiFactory extends Factory
             $diskonProsen = $attributes['DiskonProsen'] ?? 0;
             $diskonNominal = $price * $diskonProsen / 100;
             $hargaJadi = $price - $diskonNominal;
-            
+
             return [
                 'HargaNormal' => $price,
                 'HargaJadi' => $hargaJadi,
@@ -91,7 +92,7 @@ class ItemTransaksiFactory extends Factory
             $qty = $attributes['QtyDebet'] ?? 1;
             $diskonNominal = $hargaNormal * $discountPercent / 100;
             $hargaJadi = $hargaNormal - $diskonNominal;
-            
+
             return [
                 'DiskonProsen' => $discountPercent,
                 'DiskonNominal' => $diskonNominal,

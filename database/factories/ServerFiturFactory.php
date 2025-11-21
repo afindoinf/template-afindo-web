@@ -30,7 +30,7 @@ class ServerFiturFactory extends Factory
                 'icon' => 'fas fa-tachometer-alt',
                 'slug' => 'dashboard',
                 'url' => 'App\Http\Controllers\HomeController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             // Master Data Features
             [
@@ -39,7 +39,7 @@ class ServerFiturFactory extends Factory
                 'icon' => 'fas fa-users',
                 'slug' => 'manajemen-user',
                 'url' => 'App\Http\Controllers\Manajemen\UserController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
                 'nama' => 'Manajemen Hak Akses',
@@ -47,7 +47,7 @@ class ServerFiturFactory extends Factory
                 'icon' => 'fas fa-lock',
                 'slug' => 'manajemen-hak-akses',
                 'url' => 'App\Http\Controllers\Manajemen\HakAksesController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
                 'nama' => 'Manajemen Tipe Produk',
@@ -55,7 +55,7 @@ class ServerFiturFactory extends Factory
                 'icon' => 'fas fa-tags',
                 'slug' => 'manajemen-tipe-produk',
                 'url' => 'App\Http\Controllers\Manajemen\TipeProdukController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
                 'nama' => 'Manajemen Barang',
@@ -63,7 +63,7 @@ class ServerFiturFactory extends Factory
                 'icon' => 'fas fa-boxes',
                 'slug' => 'manajemen-barang',
                 'url' => 'App\Http\Controllers\Manajemen\BarangController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
                 'nama' => 'Manajemen Informasi',
@@ -71,7 +71,7 @@ class ServerFiturFactory extends Factory
                 'icon' => 'fas fa-user-friends',
                 'slug' => 'manajemen-informasi',
                 'url' => 'App\Http\Controllers\Manajemen\InformasiController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
                 'nama' => 'Manajemen Supplier',
@@ -79,7 +79,7 @@ class ServerFiturFactory extends Factory
                 'icon' => 'fas fa-truck',
                 'slug' => 'manajemen-supplier',
                 'url' => 'App\Http\Controllers\Manajemen\SupplierController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
                 'nama' => 'Manajemen Member',
@@ -87,7 +87,7 @@ class ServerFiturFactory extends Factory
                 'icon' => 'fas fa-user-friends',
                 'slug' => 'manajemen-member',
                 'url' => 'App\Http\Controllers\Manajemen\MemberController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             // Transaction Features
             [
@@ -96,7 +96,7 @@ class ServerFiturFactory extends Factory
                 'icon' => 'fas fa-balance-scale',
                 'slug' => 'transaksi-penyesuaian-stok',
                 'url' => 'App\Http\Controllers\Transaksi\PenyesuaianStokController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
                 'nama' => 'Pembelian Barang',
@@ -104,55 +104,55 @@ class ServerFiturFactory extends Factory
                 'icon' => 'fas fa-shopping-cart',
                 'slug' => 'transaksi-pembelian',
                 'url' => 'App\Http\Controllers\Transaksi\PembelianController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
-                'nama' => 'Penjualan Barang',    
+                'nama' => 'Penjualan Barang',
                 'kelompok' => 'Transaksi',
                 'icon' => 'fas fa-cash-register',
                 'slug' => 'transaksi-penjualan',
                 'url' => 'App\Http\Controllers\Transaksi\PenjualanController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
-                'nama' => 'Monitoring Pesanan',    
+                'nama' => 'Monitoring Pesanan',
                 'kelompok' => 'Transaksi',
                 'icon' => 'fas fa-money-bill-wave',
                 'slug' => 'monitoring-pesanan',
                 'url' => 'App\Http\Controllers\Transaksi\MonitoringPesananController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
-                'nama' => 'Penyiapan Barang',    
+                'nama' => 'Penyiapan Barang',
                 'kelompok' => 'Transaksi',
                 'icon' => 'fas fa-hand-holding-usd',
                 'slug' => 'penyiapan-barang',
                 'url' => 'App\Http\Controllers\Transaksi\PenyiapanBarangController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
-                'nama' => 'Pengiriman Pesanan',    
+                'nama' => 'Pengiriman Pesanan',
                 'kelompok' => 'Transaksi',
                 'icon' => 'fas fa-balance-scale',
                 'slug' => 'pengiriman-pesanan',
                 'url' => 'App\Http\Controllers\Transaksi\PengirimanPesananController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
-                'nama' => 'Pelunasan Hutang',    
+                'nama' => 'Pelunasan Hutang',
                 'kelompok' => 'Transaksi',
                 'icon' => 'fas fa-hand-holding-usd',
                 'slug' => 'pelunasan-hutang',
                 'url' => 'App\Http\Controllers\Transaksi\PelunasanHutangController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
-                'nama' => 'Pelunasan Piutang',    
+                'nama' => 'Pelunasan Piutang',
                 'kelompok' => 'Transaksi',
                 'icon' => 'fas fa-hand-holding-usd',
                 'slug' => 'pelunasan-piutang',
                 'url' => 'App\Http\Controllers\Transaksi\PelunasanPiutangController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
                 'nama' => 'Verifikasi Retur Jual',
@@ -160,7 +160,7 @@ class ServerFiturFactory extends Factory
                 'icon' => 'fas fa-undo',
                 'slug' => 'verifikasi-retur-jual',
                 'url' => 'App\Http\Controllers\Transaksi\ReturJualController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             // Report Features
             [
@@ -169,7 +169,7 @@ class ServerFiturFactory extends Factory
                 'icon' => 'fas fa-chart-bar',
                 'slug' => 'laporan-pembelian',
                 'url' => 'App\Http\Controllers\Laporan\LaporanPembelianController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
                 'nama' => 'Laporan Penjualan',
@@ -177,7 +177,7 @@ class ServerFiturFactory extends Factory
                 'icon' => 'fas fa-chart-line',
                 'slug' => 'laporan-penjualan',
                 'url' => 'App\Http\Controllers\Laporan\LaporanPenjualanController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
                 'nama' => 'Laporan Hutang',
@@ -185,7 +185,7 @@ class ServerFiturFactory extends Factory
                 'icon' => 'fas fa-file-invoice-dollar',
                 'slug' => 'laporan-hutang',
                 'url' => 'App\Http\Controllers\Laporan\LaporanHutangController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
                 'nama' => 'Laporan Piutang',
@@ -193,7 +193,7 @@ class ServerFiturFactory extends Factory
                 'icon' => 'fas fa-file-invoice',
                 'slug' => 'laporan-piutang',
                 'url' => 'App\Http\Controllers\Laporan\LaporanPiutangController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
                 'nama' => 'Laporan Pendapatan',
@@ -201,7 +201,7 @@ class ServerFiturFactory extends Factory
                 'icon' => 'fas fa-coins',
                 'slug' => 'laporan-pendapatan',
                 'url' => 'App\Http\Controllers\Laporan\LaporanPendapatanController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
                 'nama' => 'Laporan Penjualan Member',
@@ -209,7 +209,7 @@ class ServerFiturFactory extends Factory
                 'icon' => 'fas fa-warehouse',
                 'slug' => 'laporan-penjualan-member',
                 'url' => 'App\Http\Controllers\Laporan\LaporanPenjualanMemberController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
                 'nama' => 'Laporan Stok Barang',
@@ -217,7 +217,7 @@ class ServerFiturFactory extends Factory
                 'icon' => 'fas fa-warehouse',
                 'slug' => 'laporan-stok',
                 'url' => 'App\Http\Controllers\Laporan\LaporanStokController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
                 'nama' => 'Laporan Retur Jual',
@@ -225,7 +225,7 @@ class ServerFiturFactory extends Factory
                 'icon' => 'fas fa-exchange-alt',
                 'slug' => 'laporan-retur',
                 'url' => 'App\Http\Controllers\Laporan\LaporanReturController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             // System Features
             [
@@ -234,7 +234,7 @@ class ServerFiturFactory extends Factory
                 'icon' => 'fas fa-cogs',
                 'slug' => 'setting-sistem',
                 'url' => 'App\Http\Controllers\SistemController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
                 'nama' => 'Manajemen Backup',
@@ -242,7 +242,7 @@ class ServerFiturFactory extends Factory
                 'icon' => 'fas fa-database',
                 'slug' => 'backup-data',
                 'url' => 'App\Http\Controllers\BackupController',
-                'method' => 'auto'
+                'method' => 'auto',
             ],
             [
                 'nama' => 'Manajemen Hak Akses',
@@ -250,10 +250,10 @@ class ServerFiturFactory extends Factory
                 'icon' => 'fas fa-user-shield',
                 'slug' => 'akses-level',
                 'url' => 'App\Http\Controllers\HakAksesController',
-                'method' => 'auto'
-            ]
+                'method' => 'auto',
+            ],
         ];
-        
+
         $fullFeatures = [];
         foreach ($features as $key => $feature) {
             $fullFeatures[] = [
@@ -268,6 +268,7 @@ class ServerFiturFactory extends Factory
                 'Method' => $feature['method'],
             ];
         }
+
         return $fullFeatures;
     }
 

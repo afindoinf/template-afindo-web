@@ -22,15 +22,15 @@ class HargaSatuanFactory extends Factory
         $hargaBeli = $this->faker->numberBetween(5000, 100000);
         $margin = $this->faker->numberBetween(20, 50); // 20-50% margin
         $hargaJual = $hargaBeli + ($hargaBeli * $margin / 100);
-        
+
         $satuanOptions = [
             ['id' => 'PCS', 'nama' => 'Pieces', 'konversi' => 1],
             ['id' => 'STRIP', 'nama' => 'Strip', 'konversi' => 10],
             ['id' => 'BOX', 'nama' => 'Box', 'konversi' => 100],
         ];
-        
+
         $satuan = $this->faker->randomElement($satuanOptions);
-        
+
         return [
             'IDSatuan' => $satuan['id'],
             'IDBarang' => null, // Will be set when creating
@@ -65,7 +65,7 @@ class HargaSatuanFactory extends Factory
         return $this->state(function (array $attributes) {
             $basePriceJual = $attributes['HargaJual'] ?? 10000;
             $basePriceBeli = $attributes['HargaBeli'] ?? 8000;
-            
+
             return [
                 'IDSatuan' => 'STRIP',
                 'NamaSatuan' => 'Strip',
@@ -87,7 +87,7 @@ class HargaSatuanFactory extends Factory
         return $this->state(function (array $attributes) {
             $basePriceJual = $attributes['HargaJual'] ?? 10000;
             $basePriceBeli = $attributes['HargaBeli'] ?? 8000;
-            
+
             return [
                 'IDSatuan' => 'BOX',
                 'NamaSatuan' => 'Box',

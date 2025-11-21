@@ -15,7 +15,7 @@ return new class extends Migration
             $table->string('IDKab', 5);
             $table->string('IDProv', 5);
             $table->string('NamaKab', 50)->nullable();
-            
+
             $table->primary(['IDKab', 'IDProv']);
             $table->foreign('IDProv')->references('IDProv')->on('mstprovinsi');
         });

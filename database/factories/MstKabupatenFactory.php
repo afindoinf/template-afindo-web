@@ -3,7 +3,6 @@
 namespace Database\Factories;
 
 use App\Models\MstKabupaten;
-use App\Models\MstProvinsi;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -89,15 +88,15 @@ class MstKabupatenFactory extends Factory
                 ['id' => '77', 'nama' => 'Kota Madiun'],
                 ['id' => '78', 'nama' => 'Kota Surabaya'],
                 ['id' => '79', 'nama' => 'Kota Batu'],
-            ]
+            ],
         ];
-        
+
         // Get available provinces or use default
         $availableProvinces = array_keys($kabupatenData);
         $selectedProvince = $this->faker->randomElement($availableProvinces);
         $kabupatenList = $kabupatenData[$selectedProvince];
         $selectedKabupaten = $this->faker->randomElement($kabupatenList);
-        
+
         return [
             'IDKab' => $selectedKabupaten['id'],
             'NamaKab' => $selectedKabupaten['nama'],
@@ -131,10 +130,10 @@ class MstKabupatenFactory extends Factory
                     ['id' => '76', 'nama' => 'Kota Depok'],
                 ],
             ];
-            
+
             $kabupatenList = $kabupatenData[$provinceId] ?? $kabupatenData['32'];
             $selectedKabupaten = $this->faker->randomElement($kabupatenList);
-            
+
             return [
                 'IDKab' => $selectedKabupaten['id'],
                 'NamaKab' => $selectedKabupaten['nama'],

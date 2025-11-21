@@ -20,10 +20,10 @@ class ServerSistemFactory extends Factory
     public function definition(): array
     {
         static $counter = null;
-        
+
         // Initialize counter if null
         if ($counter === null) {
-            $data = ServerSistem::select("NoSetting AS id")->orderByRaw("CAST(SUBSTRING(NoSetting, 4) AS UNSIGNED) DESC")->first();
+            $data = ServerSistem::select('NoSetting AS id')->orderByRaw('CAST(SUBSTRING(NoSetting, 4) AS UNSIGNED) DESC')->first();
             if ($data) {
                 $lastNumber = (int) substr($data->id, 3);
                 $counter = $lastNumber + 1;
@@ -33,7 +33,7 @@ class ServerSistemFactory extends Factory
         } else {
             $counter++;
         }
-        
+
         $systemSettings = [
             ['nama' => 'Nama Apotek', 'value1' => 'Apotek Sehat Sejahtera', 'value2' => null, 'value3' => null],
             ['nama' => 'Alamat Apotek', 'value1' => 'Jl. Kesehatan No. 123', 'value2' => 'Jakarta Pusat', 'value3' => '10110'],
@@ -51,9 +51,9 @@ class ServerSistemFactory extends Factory
             ['nama' => 'Notifikasi Expired', 'value1' => '1', 'value2' => '30', 'value3' => 'hari'],
             ['nama' => 'Auto Generate Kode', 'value1' => '1', 'value2' => null, 'value3' => null],
         ];
-        
+
         $setting = $this->faker->randomElement($systemSettings);
-        
+
         return [
             'NoSetting' => $counter,
             'NamaSetting' => $setting['nama'],

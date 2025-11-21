@@ -2,28 +2,28 @@
 
 namespace App\Http\Controllers\Auth;
 
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\Mail\SendMail;
+use App\Models\AksesLevel;
+use App\Models\User;
+use App\Providers\RouteServiceProvider;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
-use App\Mail\SendMail;
-use Stevebauman\Purify\Facades\Purify;
-use App\Models\User;
 use Illuminate\Support\Facades\Session;
-use App\Models\AksesLevel;
-use App\Providers\RouteServiceProvider;
-use Illuminate\Support\Facades\Cache;
+use Stevebauman\Purify\Facades\Purify;
 
 class LoginController extends Controller
 {
-
     /**
      * Where to redirect users after login.
      *
      * @var string
      */
     protected $redirectTo = RouteServiceProvider::HOME;
+
     private $akses;
 
     /**
@@ -34,12 +34,13 @@ class LoginController extends Controller
     public function __construct()
     {
         $this->middleware('guest')->except('logout');
-        $this->akses = new AksesLevel();
+        $this->akses = new AksesLevel;
     }
 
     public function index()
     {
         $x = [];
+
         return view('auth.login', $x);
     }
 
@@ -52,21 +53,21 @@ class LoginController extends Controller
 
         $credentials = [
             'UserName' => Purify::clean($request->input('UserName')),
-            'password' => $request->input('password')
+            'password' => $request->input('password'),
         ];
         $user = User::with('aksesLevel')->where('UserName', $credentials['UserName'])->first();
 
-        if (!$user) {
+        if (! $user) {
             return response()->json([
                 'success' => false,
-                'message' => 'User tidak ditemukan.'
+                'message' => 'User tidak ditemukan.',
             ]);
         }
 
-        if (!Hash::check($credentials['password'], $user->Password, [])) {
+        if (! Hash::check($credentials['password'], $user->Password, [])) {
             return response()->json([
                 'success' => false,
-                'message' => 'User tidak ditemukan.'
+                'message' => 'User tidak ditemukan.',
             ]);
         }
 
@@ -80,13 +81,13 @@ class LoginController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Login successful',
-                'redirect' => route('home')
+                'redirect' => route('home'),
             ]);
         }
 
         return response()->json([
             'success' => false,
-            'message' => 'Login details are not valid'
+            'message' => 'Login details are not valid',
         ]);
     }
 
@@ -95,7 +96,8 @@ class LoginController extends Controller
         cache()->flush();
         if (Auth::User()->IsAktif == 0) {
             Auth::logout();
-            Session::flash('error', "Akun yang kamu gunakan sudah Tidak Aktif !");
+            Session::flash('error', 'Akun yang kamu gunakan sudah Tidak Aktif !');
+
             return redirect('login');
         }
     }
@@ -114,6 +116,7 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
         Cache::forget('all_akses');
+
         return redirect('/');
     }
 
@@ -125,7 +128,7 @@ class LoginController extends Controller
     public function proses_lupa_password(Request $request)
     {
         $request->validate([
-            'email' => 'required|email|max:255'
+            'email' => 'required|email|max:255',
         ]);
 
         // Sanitasi input setelah validasi
@@ -133,10 +136,10 @@ class LoginController extends Controller
 
         $user = User::where([
             ['Email', $email],
-            ['IsAktif', 1]
+            ['IsAktif', 1],
         ])->first();
 
-        if (!$user) {
+        if (! $user) {
             return response()->json([
                 'status' => false,
                 'message' => 'Email tidak ditemukan dalam sistem',
@@ -144,9 +147,9 @@ class LoginController extends Controller
         }
 
         try {
-            $tanggal = md5(date("Y-m-d"));
+            $tanggal = md5(date('Y-m-d'));
             $id = $user->IDUser;
-            $url = url('reset') . '/' . my_encrypt($id) . '/' . $tanggal;
+            $url = url('reset').'/'.my_encrypt($id).'/'.$tanggal;
 
             $details = [
                 'nama' => $user->NamaLengkap,
@@ -162,7 +165,7 @@ class LoginController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
-                'message' => 'Terjadi kesalahan saat mengirim email. Silakan coba lagi.' . $e->getMessage(),
+                'message' => 'Terjadi kesalahan saat mengirim email. Silakan coba lagi.'.$e->getMessage(),
             ]);
         }
     }
@@ -176,11 +179,11 @@ class LoginController extends Controller
         $id = Purify::clean($id);
         $tanggal = Purify::clean($tanggal);
 
-        if (!preg_match('/^[a-f0-9]{32}$/', $tanggal)) {
+        if (! preg_match('/^[a-f0-9]{32}$/', $tanggal)) {
             abort(404);
         }
 
-        if (!preg_match('/^[A-Za-z0-9+\/]+=*$/', $id)) {
+        if (! preg_match('/^[A-Za-z0-9+\/]+=*$/', $id)) {
             abort(404);
         }
 
@@ -194,7 +197,7 @@ class LoginController extends Controller
         }
 
         $x = [];
-        $token = $tanggal == md5(date("Y-m-d")) ? 'berlaku' : 'expired';
+        $token = $tanggal == md5(date('Y-m-d')) ? 'berlaku' : 'expired';
         $x['token'] = $token;
         $x['user'] = $id;
 
@@ -206,7 +209,7 @@ class LoginController extends Controller
         $request->validate([
             'user' => 'required|string',
             'newpassword' => 'required|min:6|max:50',
-            'confirmpassword' => 'required|same:newpassword'
+            'confirmpassword' => 'required|same:newpassword',
         ]);
 
         try {
@@ -218,7 +221,7 @@ class LoginController extends Controller
 
             $result = User::where([
                 ['IDUser', $user],
-                ['IsAktif', 1]
+                ['IsAktif', 1],
             ])->update(['Password' => $pass_baru]);
 
             if ($result) {

@@ -2,16 +2,19 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\MyModel;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class ServerSistem extends MyModel
 {
     use HasFactory;
 
     public $timestamps = false;
+
     protected $table = 'serversistem';
+
     protected $primaryKey = 'NoSetting';
+
     public $incrementing = false;
 
     protected $fillable = [
@@ -19,7 +22,7 @@ class ServerSistem extends MyModel
         'NamaSetting',
         'Value1',
         'Value2',
-        'Value3'
+        'Value3',
     ];
 
     public function getNoSetting()
@@ -29,19 +32,19 @@ class ServerSistem extends MyModel
 
     public static function getKopCetak()
     {
-        return (new static())->getRows([
+        return (new static)->getRows([
             'where' => [
-                ['Value3', 'perusahaan']
-            ]
+                ['Value3', 'perusahaan'],
+            ],
         ], true)['data'];
     }
 
     public static function getBank()
     {
-        return (new static())->getRows([
+        return (new static)->getRows([
             'where' => [
-                ['Value3', 'bank']
-            ]
+                ['Value3', 'bank'],
+            ],
         ], true)['data'];
     }
 }

@@ -28,7 +28,7 @@ return new class extends Migration
             $table->string('NIE', 20)->nullable();
             $table->string('StatusRetur', 50)->default('PRODUCT CAN BE RETURNED');
             $table->tinyInteger('IsAktif')->default(1);
-            
+
             // Keep existing columns that might be used elsewhere
             $table->string('KetBarang', 255)->nullable();
             $table->string('MerkBarang', 50)->nullable();
@@ -52,7 +52,7 @@ return new class extends Migration
             $table->tinyInteger('IsAlkes')->default(0);
             $table->tinyInteger('IsKosmetik')->default(0);
             $table->tinyInteger('IsLainnya')->default(0);
-            
+
             $table->foreign('IDProdukTipe')->references('IDProdukTipe')->on('mstproduktipe');
         });
     }

@@ -2,8 +2,8 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
 use App\Services\MyEncrypter;
+use Illuminate\Support\ServiceProvider;
 
 class MyEncryptionServiceProvider extends ServiceProvider
 {
@@ -18,6 +18,7 @@ class MyEncryptionServiceProvider extends ServiceProvider
             if (empty($key)) {
                 throw new \RuntimeException('Encryption key is not set or invalid.');
             }
+
             return new MyEncrypter($key);
         });
     }

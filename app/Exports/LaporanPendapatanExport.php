@@ -4,14 +4,14 @@ namespace App\Exports;
 
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
-use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Stevebauman\Purify\Facades\Purify;
 
-class LaporanPendapatanExport implements FromCollection, WithHeadings, WithMapping, WithColumnWidths, WithStyles
+class LaporanPendapatanExport implements FromCollection, WithColumnWidths, WithHeadings, WithMapping, WithStyles
 {
     protected $params;
 
@@ -24,11 +24,11 @@ class LaporanPendapatanExport implements FromCollection, WithHeadings, WithMappi
     {
         $tgl = isset($this->params['tanggal']) ? Purify::clean($this->params['tanggal']) : '';
         if ($tgl != '') {
-            $tgl = explode(" - ", $tgl);
+            $tgl = explode(' - ', $tgl);
             $tglawal = date('Y-m-d', strtotime($tgl[0]));
             $tglakhir = date('Y-m-d', strtotime($tgl[1]));
         } else {
-            $tglawal = date("Y-m-d", strtotime('-1 month'));
+            $tglawal = date('Y-m-d', strtotime('-1 month'));
             $tglakhir = date('Y-m-d');
         }
 
@@ -54,18 +54,19 @@ class LaporanPendapatanExport implements FromCollection, WithHeadings, WithMappi
             'No',
             'Tanggal',
             'Jumlah Transaksi',
-            'Total Pendapatan'
+            'Total Pendapatan',
         ];
     }
 
     public function map($row): array
     {
         static $no = 1;
+
         return [
             $no++,
             date('d-m-Y', strtotime($row->TanggalTrans)),
             number_format($row->JumlahTransaksi, 0, ',', '.'),
-            displayNominal($row->TotalPendapatan)
+            displayNominal($row->TotalPendapatan),
         ];
     }
 

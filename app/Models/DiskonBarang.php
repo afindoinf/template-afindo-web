@@ -2,16 +2,19 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\MyModel;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class DiskonBarang extends MyModel
 {
     use HasFactory;
 
     public $timestamps = false;
+
     protected $table = 'diskonbarang';
+
     protected $primaryKey = ['NoUrut', 'IDSatuan', 'IDBarang'];
+
     public $incrementing = false;
 
     protected $fillable = [
@@ -21,7 +24,7 @@ class DiskonBarang extends MyModel
         'IDSatuan',
         'IDBarang',
         'JumlahBawah',
-        'IsSeterusnya'
+        'IsSeterusnya',
     ];
 
     public function hargaSatuan()

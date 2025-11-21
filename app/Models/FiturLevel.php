@@ -2,16 +2,19 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\MyModel;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class FiturLevel extends MyModel
 {
     use HasFactory;
 
     public $timestamps = false;
+
     protected $table = 'fiturlevel';
+
     protected $primaryKey = ['KodeLevel', 'KodeFitur'];
+
     public $incrementing = false;
 
     protected $fillable = [
@@ -21,7 +24,7 @@ class FiturLevel extends MyModel
         'AddData',
         'EditData',
         'DeleteData',
-        'PrintData'
+        'PrintData',
     ];
 
     public function aksesLevel()

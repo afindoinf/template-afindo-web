@@ -2,30 +2,33 @@
 
 namespace App\Http\Controllers\Laporan;
 
-use App\Models\Transaksi;
-use App\Models\MstPerson;
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\View;
-use Stevebauman\Purify\Facades\Purify;
-use Barryvdh\DomPDF\Facade\Pdf;
-use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\LaporanPembelianExport;
+use App\Http\Controllers\Controller;
+use App\Models\MstPerson;
+use App\Models\Transaksi;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Stevebauman\Purify\Facades\Purify;
 
 class LaporanPembelianController extends Controller
 {
     private $menu = 'Laporan Pembelian';
+
     private $transaksi;
+
     private $person;
+
     private $akses;
 
     public function __construct()
     {
         View::share('menu', $this->menu);
         View::share('title', $this->menu);
-        $this->transaksi = new Transaksi();
-        $this->person = new MstPerson();
+        $this->transaksi = new Transaksi;
+        $this->person = new MstPerson;
         $this->akses = $this->getAkses();
     }
 
@@ -33,99 +36,99 @@ class LaporanPembelianController extends Controller
     {
         $columns = [
             [
-                "data" => "DT_RowIndex",
-                "orderable" => false,
-                "searchable" => false,
-                "name" => "No",
-                "class" => "text-center",
-                "cetak" => true,
-                "width" => "5%"
+                'data' => 'DT_RowIndex',
+                'orderable' => false,
+                'searchable' => false,
+                'name' => 'No',
+                'class' => 'text-center',
+                'cetak' => true,
+                'width' => '5%',
             ],
             [
-                "data" => "TanggalTrans",
-                "name" => "Tanggal Transaksi",
-                "cetak" => true
+                'data' => 'TanggalTrans',
+                'name' => 'Tanggal Transaksi',
+                'cetak' => true,
             ],
             [
-                "data" => "KodeManual",
-                "name" => "No. Transaksi",
-                "cetak" => true
+                'data' => 'KodeManual',
+                'name' => 'No. Transaksi',
+                'cetak' => true,
             ],
             [
-                "data" => "NoFaktur",
-                "name" => "No. Faktur Supplier",
-                "cetak" => true
+                'data' => 'NoFaktur',
+                'name' => 'No. Faktur Supplier',
+                'cetak' => true,
             ],
             [
-                "data" => "NamaUsaha",
-                "name" => "Nama Supplier",
-                "cetak" => true
+                'data' => 'NamaUsaha',
+                'name' => 'Nama Supplier',
+                'cetak' => true,
             ],
             [
-                "data" => "UmurTempo",
-                "name" => "Umur Tempo Kredit",
-                "class" => "text-center",
-                "cetak" => true
+                'data' => 'UmurTempo',
+                'name' => 'Umur Tempo Kredit',
+                'class' => 'text-center',
+                'cetak' => true,
             ],
             [
-                "data" => "TglJatuhTempo",
-                "name" => "Tgl. Jatuh Tempo",
-                "cetak" => true
+                'data' => 'TglJatuhTempo',
+                'name' => 'Tgl. Jatuh Tempo',
+                'cetak' => true,
             ],
             [
-                "data" => "TglBayar",
-                "name" => "Tgl. Bayar",
-                "cetak" => true
+                'data' => 'TglBayar',
+                'name' => 'Tgl. Bayar',
+                'cetak' => true,
             ],
             [
-                "data" => "TotalTagihan",
-                "name" => "Total Belanja",
-                "class" => "text-right",
-                "cetak" => true
+                'data' => 'TotalTagihan',
+                'name' => 'Total Belanja',
+                'class' => 'text-right',
+                'cetak' => true,
             ],
             [
-                "data" => "StatusFaktur",
-                "name" => "Status Faktur",
-                "class" => "text-center",
-                "cetak" => true
-            ]
+                'data' => 'StatusFaktur',
+                'name' => 'Status Faktur',
+                'class' => 'text-center',
+                'cetak' => true,
+            ],
         ];
 
         $buttons = [];
         if ($this->akses->PrintData) {
             $buttons[] = [
-                "type" => "pdf",
-                "label" => "Cetak PDF",
-                "url" => url('laporan-pembelian/cetak-pdf'),
+                'type' => 'pdf',
+                'label' => 'Cetak PDF',
+                'url' => url('laporan-pembelian/cetak-pdf'),
             ];
             $buttons[] = [
-                "type" => "excel",
-                "label" => "Export Excel",
-                "url" => url('laporan-pembelian/export-excel'),
+                'type' => 'excel',
+                'label' => 'Export Excel',
+                'url' => url('laporan-pembelian/export-excel'),
             ];
         }
 
         $config = [
-            "ajaxUrl" => url('laporan-pembelian/listdata'),
-            "columns" => $columns,
-            "buttons" => $buttons,
-            "title" => "Laporan Pembelian"
+            'ajaxUrl' => url('laporan-pembelian/listdata'),
+            'columns' => $columns,
+            'buttons' => $buttons,
+            'title' => 'Laporan Pembelian',
         ];
 
         $personList = $this->person->getRows([
             'select' => [
                 'IDPerson',
-                'NamaUsaha'
+                'NamaUsaha',
             ],
             'where' => [
                 ['IsSupplier', '=', 1],
-            ]
+            ],
         ])['data'];
 
         return view('laporan.pembelian.index', [
             'config' => $config,
             'title' => 'Laporan Pembelian',
-            'personList' => $personList
+            'personList' => $personList,
         ]);
     }
 
@@ -136,11 +139,11 @@ class LaporanPembelianController extends Controller
         $tgl = Purify::clean($params['tanggal']) ?? '';
         unset($params['tanggal']);
         if ($tgl != '') {
-            $tgl = explode(" - ", $tgl);
+            $tgl = explode(' - ', $tgl);
             $tglawal = date('Y-m-d', strtotime($tgl[0]));
             $tglakhir = date('Y-m-d', strtotime($tgl[1]));
         } else {
-            $tglawal = date("Y-m-d", strtotime('-1 month'));
+            $tglawal = date('Y-m-d', strtotime('-1 month'));
             $tglakhir = date('Y-m-d');
         }
 
@@ -167,13 +170,13 @@ class LaporanPembelianController extends Controller
             [
                 'table' => 'mstperson',
                 'on' => ['mstperson.IDPerson', 'transaksi.IDPerson'],
-                'param' => 'left'
+                'param' => 'left',
             ],
             [
                 'table' => 'transaksi AS t1',
                 'on' => ['transaksi.NoTrans', 't1.NoReferensi'],
-                'param' => 'left'
-            ]
+                'param' => 'left',
+            ],
         ];
 
         $params['select'] = [
@@ -228,7 +231,7 @@ class LaporanPembelianController extends Controller
             'transaksi.FileFakturPajak',
             'transaksi.AlasanRetur',
             'mstperson.NamaUsaha',
-            'IF(transaksi.MetodeBayar = "COD", transaksi.TanggalTrans, t1.TanggalTrans) AS TglBayar'
+            'IF(transaksi.MetodeBayar = "COD", transaksi.TanggalTrans, t1.TanggalTrans) AS TglBayar',
         ];
 
         $params['pre_datatable'] = function ($datatable) {
@@ -260,11 +263,11 @@ class LaporanPembelianController extends Controller
 
         $tgl = isset($params['tanggal']) ? Purify::clean($params['tanggal']) : '';
         if ($tgl != '') {
-            $tgl = explode(" - ", $tgl);
+            $tgl = explode(' - ', $tgl);
             $tglawal = date('Y-m-d', strtotime($tgl[0]));
             $tglakhir = date('Y-m-d', strtotime($tgl[1]));
         } else {
-            $tglawal = date("Y-m-d", strtotime('-1 month'));
+            $tglawal = date('Y-m-d', strtotime('-1 month'));
             $tglakhir = date('Y-m-d');
         }
 
@@ -291,14 +294,14 @@ class LaporanPembelianController extends Controller
                 [
                     'table' => 'mstperson',
                     'on' => ['mstperson.IDPerson', 'transaksi.IDPerson'],
-                    'param' => 'left'
+                    'param' => 'left',
                 ],
 
                 [
                     'table' => 'transaksi AS t1',
                     'on' => ['transaksi.NoTrans', 't1.NoReferensi'],
-                    'param' => 'left'
-                ]
+                    'param' => 'left',
+                ],
             ],
             'select' => [
                 'transaksi.NoTrans',
@@ -352,25 +355,25 @@ class LaporanPembelianController extends Controller
                 'transaksi.FileFakturPajak',
                 'transaksi.AlasanRetur',
                 'mstperson.NamaUsaha',
-                'IF(transaksi.MetodeBayar = "COD", transaksi.TanggalTrans, t1.TanggalTrans) AS TglBayar'
+                'IF(transaksi.MetodeBayar = "COD", transaksi.TanggalTrans, t1.TanggalTrans) AS TglBayar',
             ],
-            'order_by' => 'transaksi.TanggalTrans'
+            'order_by' => 'transaksi.TanggalTrans',
         ])['data'];
 
         $pdf = Pdf::loadView('laporan.pembelian.cetak-pdf', [
             'data' => $data,
-            'periode' => date('d-m-Y', strtotime($tglawal)) . ' s/d ' . date('d-m-Y', strtotime($tglakhir))
+            'periode' => date('d-m-Y', strtotime($tglawal)).' s/d '.date('d-m-Y', strtotime($tglakhir)),
         ]);
 
         $pdf->setPaper('A4', 'landscape');
 
-        return $pdf->stream('laporan-pembelian-' . date('Y-m-d') . '.pdf');
+        return $pdf->stream('laporan-pembelian-'.date('Y-m-d').'.pdf');
     }
 
     public function getExportExcel(Request $request)
     {
         $params = $request->all();
 
-        return Excel::download(new LaporanPembelianExport($params), 'laporan-pembelian-' . date('Y-m-d') . '.xlsx');
+        return Excel::download(new LaporanPembelianExport($params), 'laporan-pembelian-'.date('Y-m-d').'.xlsx');
     }
 }

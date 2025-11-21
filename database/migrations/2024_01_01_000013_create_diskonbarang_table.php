@@ -19,10 +19,10 @@ return new class extends Migration
             $table->string('IDBarang', 20);
             $table->integer('JumlahBawah')->nullable();
             $table->tinyInteger('IsSeterusnya')->nullable();
-            
+
             // Composite primary key
             $table->primary(['NoUrut', 'IDSatuan', 'IDBarang']);
-            
+
             // Foreign key constraints
             $table->foreign('IDBarang')->references('IDBarang')->on('mstbarang');
             $table->foreign('IDSatuan')->references('IDSatuan')->on('mstsatuan');

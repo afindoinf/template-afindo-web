@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\MstUser;
 use App\Models\AksesLevel;
+use App\Models\MstUser;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 
@@ -23,12 +23,13 @@ class MstUserFactory extends Factory
     {
         $firstName = $this->faker->firstName();
         $lastName = $this->faker->lastName();
-        $fullName = $firstName . ' ' . $lastName;
-        $username = strtolower($firstName . '.' . $lastName);
-        
+        $fullName = $firstName.' '.$lastName;
+        $username = strtolower($firstName.'.'.$lastName);
+
         return [
             'IDUser' => function () {
-                $model = new MstUser();
+                $model = new MstUser;
+
                 return $model->getKode();
             },
             'NamaLengkap' => $fullName,
@@ -54,11 +55,9 @@ class MstUserFactory extends Factory
             'OSVersion' => $this->faker->optional(0.5)->numerify('#.#.#'),
             'IPAddress' => $this->faker->optional(0.7)->ipv4,
             'UserAgent' => $this->faker->optional(0.7)->userAgent,
-            'KetUser' => $this->faker->optional(0.3)->sentence()
+            'KetUser' => $this->faker->optional(0.3)->sentence(),
         ];
     }
-
-
 
     /**
      * Create active user

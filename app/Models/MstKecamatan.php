@@ -2,23 +2,26 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\MyModel;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MstKecamatan extends MyModel
 {
     use HasFactory;
 
     public $timestamps = false;
+
     protected $table = 'mstkecamatan';
+
     protected $primaryKey = ['IDKec', 'IDKab', 'IDProv'];
+
     public $incrementing = false;
 
     protected $fillable = [
         'IDKec',
         'NamaKec',
         'IDKab',
-        'IDProv'
+        'IDProv',
     ];
 
     public function mstKabupaten()

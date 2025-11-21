@@ -34,12 +34,13 @@ class MstInfoFactory extends Factory
             'Manfaat Vitamin D',
             'Pencegahan Flu dan Batuk',
             'Perawatan Kulit Sehat',
-            'Nutrisi untuk Ibu Hamil'
+            'Nutrisi untuk Ibu Hamil',
         ];
-        
+
         return [
             'IDInfo' => function () {
-                $model = new MstInfo();
+                $model = new MstInfo;
+
                 return $model->getKode();
             },
             'Judul' => $this->faker->randomElement($infoTitles),
@@ -47,8 +48,6 @@ class MstInfoFactory extends Factory
             'Gambar' => $this->faker->optional(0.7)->imageUrl(400, 300, 'medical', true, 'info'),
         ];
     }
-
-
 
     /**
      * Create active info

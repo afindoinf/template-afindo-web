@@ -19,10 +19,10 @@ return new class extends Migration
             $table->tinyInteger('EditData')->nullable();
             $table->tinyInteger('DeleteData')->nullable();
             $table->tinyInteger('PrintData')->nullable();
-            
+
             // Composite primary key
             $table->primary(['KodeLevel', 'KodeFitur']);
-            
+
             // Foreign key constraint
             $table->foreign('KodeLevel')->references('KodeLevel')->on('akseslevel');
         });

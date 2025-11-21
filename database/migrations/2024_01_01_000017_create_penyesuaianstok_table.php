@@ -21,7 +21,7 @@ return new class extends Migration
             $table->dateTime('TglPenyesuaian')->nullable();
             $table->integer('Stok')->nullable();
             $table->integer('StokLama')->nullable();
-            
+
             // Foreign key constraints
             $table->foreign('IDBarang')->references('IDBarang')->on('mstbarang');
             $table->foreign('IDSatuan')->references('IDSatuan')->on('mstsatuan');

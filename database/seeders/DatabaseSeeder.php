@@ -2,22 +2,21 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use App\Models\MstSatuan;
-use App\Models\MstProdukTipe;
 use App\Models\AksesLevel;
-use App\Models\ServerFitur;
-use App\Models\FiturLevel;
-use App\Models\MstUser;
-use App\Models\MstPerson;
-use App\Models\MstBarang;
-use App\Models\HargaSatuan;
 use App\Models\DiskonBarang;
-use App\Models\Transaksi;
+use App\Models\FiturLevel;
+use App\Models\HargaSatuan;
 use App\Models\ItemTransaksi;
+use App\Models\MstBarang;
 use App\Models\MstInfo;
-use App\Models\ServerSistem;
+use App\Models\MstPerson;
+use App\Models\MstProdukTipe;
+use App\Models\MstSatuan;
+use App\Models\MstUser;
 use App\Models\PenyesuaianStok;
+use App\Models\ServerFitur;
+use App\Models\Transaksi;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -52,7 +51,7 @@ class DatabaseSeeder extends Seeder
             $this->command->info('Database seeding completed successfully!');
         } catch (\Exception $e) {
             DB::rollback();
-            $this->command->error('Error seeding database: ' . $e->getMessage());
+            $this->command->error('Error seeding database: '.$e->getMessage());
             throw $e;
         }
     }
@@ -91,7 +90,7 @@ class DatabaseSeeder extends Seeder
             ['IDSatuan' => 'TETES', 'NamaSatuan' => 'TETES', 'KodeSatuan' => 'GTT', 'IsAktif' => 1],
             ['IDSatuan' => 'TUBE', 'NamaSatuan' => 'TUBE', 'KodeSatuan' => 'TUBE', 'IsAktif' => 1],
             ['IDSatuan' => 'UNIT', 'NamaSatuan' => 'UNIT', 'KodeSatuan' => 'IU', 'IsAktif' => 1],
-            ['IDSatuan' => 'VIAL', 'NamaSatuan' => 'VIAL', 'KodeSatuan' => 'VIAL', 'IsAktif' => 1]
+            ['IDSatuan' => 'VIAL', 'NamaSatuan' => 'VIAL', 'KodeSatuan' => 'VIAL', 'IsAktif' => 1],
         ];
 
         foreach ($satuanData as $satuan) {
@@ -109,7 +108,7 @@ class DatabaseSeeder extends Seeder
             ['IDProdukTipe' => 'TIP-2025-000002', 'NamaProdukTipe' => 'Obat Obat Tertentu / OOT', 'IsAktif' => 1],
             ['IDProdukTipe' => 'TIP-2025-000003', 'NamaProdukTipe' => 'Prekursor Farmasi', 'IsAktif' => 1],
             ['IDProdukTipe' => 'TIP-2025-000004', 'NamaProdukTipe' => 'Psikotropika', 'IsAktif' => 1],
-            ['IDProdukTipe' => 'TIP-2025-000006', 'NamaProdukTipe' => 'Narkotika', 'IsAktif' => 1]
+            ['IDProdukTipe' => 'TIP-2025-000006', 'NamaProdukTipe' => 'Narkotika', 'IsAktif' => 1],
         ];
 
         foreach ($produkTipeData as $produkTipe) {
@@ -132,7 +131,7 @@ class DatabaseSeeder extends Seeder
             ['IDPerson' => 'SP0001', 'NamaUsaha' => 'PharmaLink Nusantara', 'NoHP' => '089612345678', 'Alamat' => 'Jombang', 'IDDesa' => '3517082017', 'IDKec' => '351708', 'IDKab' => '3517', 'IDProv' => '35', 'TglRegistrasi' => '2025-07-09 12:59:29', 'Email' => 'farhan@testing.com', 'Password' => null, 'KoorLat' => null, 'KoorLong' => null, 'NamaPIC' => 'Farhan', 'IsSupplier' => 1, 'TglVerifikasi' => null, 'IsVerified' => null, 'NPWP' => null, 'FileNPWP' => null, 'KTP' => null, 'FileKTP' => null, 'SIA' => null, 'FileSIA' => null, 'SIPA' => null, 'FileSIPA' => null, 'CDOB' => null, 'FileCDOB' => null, 'Spesimen' => null, 'FileSpesimen' => null],
             ['IDPerson' => 'SP0002', 'NamaUsaha' => 'Medisource Globalindo', 'NoHP' => '083890123457', 'Alamat' => 'Jombang', 'IDDesa' => '3517082017', 'IDKec' => '351708', 'IDKab' => '3517', 'IDProv' => '35', 'TglRegistrasi' => '2025-07-09 13:02:42', 'Email' => 'budi@testing.com', 'Password' => null, 'KoorLat' => null, 'KoorLong' => null, 'NamaPIC' => 'Budi', 'IsSupplier' => 1, 'TglVerifikasi' => null, 'IsVerified' => null, 'NPWP' => null, 'FileNPWP' => null, 'KTP' => null, 'FileKTP' => null, 'SIA' => null, 'FileSIA' => null, 'SIPA' => null, 'FileSIPA' => null, 'CDOB' => null, 'FileCDOB' => null, 'Spesimen' => null, 'FileSpesimen' => null],
             ['IDPerson' => 'SP0003', 'NamaUsaha' => 'PT. Citra Farma Logistik', 'NoHP' => '088123456789', 'Alamat' => 'Jombang', 'IDDesa' => '3517082017', 'IDKec' => '351708', 'IDKab' => '3517', 'IDProv' => '35', 'TglRegistrasi' => '2025-07-15 00:00:00', 'Email' => 'nurul@testing.com', 'Password' => null, 'KoorLat' => null, 'KoorLong' => null, 'NamaPIC' => 'Nurul', 'IsSupplier' => 1, 'TglVerifikasi' => null, 'IsVerified' => null, 'NPWP' => null, 'FileNPWP' => null, 'KTP' => null, 'FileKTP' => null, 'SIA' => null, 'FileSIA' => null, 'SIPA' => null, 'FileSIPA' => null, 'CDOB' => null, 'FileCDOB' => null, 'Spesimen' => null, 'FileSpesimen' => null],
-            ['IDPerson' => 'SP0004', 'NamaUsaha' => 'PharmaNusa Medika', 'NoHP' => '087899098321', 'Alamat' => 'Jombang', 'IDDesa' => '3517082017', 'IDKec' => '351708', 'IDKab' => '3517', 'IDProv' => '35', 'TglRegistrasi' => '2025-07-17 00:00:00', 'Email' => 'bima@testing.com', 'Password' => null, 'KoorLat' => null, 'KoorLong' => null, 'NamaPIC' => 'Bima', 'IsSupplier' => 1, 'TglVerifikasi' => null, 'IsVerified' => null, 'NPWP' => null, 'FileNPWP' => null, 'KTP' => null, 'FileKTP' => null, 'SIA' => null, 'FileSIA' => null, 'SIPA' => null, 'FileSIPA' => null, 'CDOB' => null, 'FileCDOB' => null, 'Spesimen' => null, 'FileSpesimen' => null]
+            ['IDPerson' => 'SP0004', 'NamaUsaha' => 'PharmaNusa Medika', 'NoHP' => '087899098321', 'Alamat' => 'Jombang', 'IDDesa' => '3517082017', 'IDKec' => '351708', 'IDKab' => '3517', 'IDProv' => '35', 'TglRegistrasi' => '2025-07-17 00:00:00', 'Email' => 'bima@testing.com', 'Password' => null, 'KoorLat' => null, 'KoorLong' => null, 'NamaPIC' => 'Bima', 'IsSupplier' => 1, 'TglVerifikasi' => null, 'IsVerified' => null, 'NPWP' => null, 'FileNPWP' => null, 'KTP' => null, 'FileKTP' => null, 'SIA' => null, 'FileSIA' => null, 'SIPA' => null, 'FileSIPA' => null, 'CDOB' => null, 'FileCDOB' => null, 'Spesimen' => null, 'FileSpesimen' => null],
         ];
 
         foreach ($personData as $person) {
@@ -152,7 +151,7 @@ class DatabaseSeeder extends Seeder
             $existingPCS = HargaSatuan::where('IDBarang', $product->IDBarang)
                 ->where('IDSatuan', 'PCS')
                 ->first();
-            if (!$existingPCS) {
+            if (! $existingPCS) {
                 HargaSatuan::factory()->default()->create([
                     'IDBarang' => $product->IDBarang,
                 ]);
@@ -162,7 +161,7 @@ class DatabaseSeeder extends Seeder
             $existingStrip = HargaSatuan::where('IDBarang', $product->IDBarang)
                 ->where('IDSatuan', 'STRIP')
                 ->first();
-            if (!$existingStrip && fake()->boolean(70)) {
+            if (! $existingStrip && fake()->boolean(70)) {
                 HargaSatuan::factory()->strip()->create([
                     'IDBarang' => $product->IDBarang,
                 ]);
@@ -172,7 +171,7 @@ class DatabaseSeeder extends Seeder
             $existingBox = HargaSatuan::where('IDBarang', $product->IDBarang)
                 ->where('IDSatuan', 'BOX')
                 ->first();
-            if (!$existingBox && fake()->boolean(40)) {
+            if (! $existingBox && fake()->boolean(40)) {
                 HargaSatuan::factory()->box()->create([
                     'IDBarang' => $product->IDBarang,
                 ]);
@@ -239,10 +238,10 @@ class DatabaseSeeder extends Seeder
         // Seed MstUser with admin user
         $this->seedMstUser();
 
-        //Seed server fitur
+        // Seed server fitur
         $this->seedServerFitur();
 
-        //Seed fiturlevel
+        // Seed fiturlevel
         $this->seedFiturLevel();
 
     }
@@ -256,32 +255,32 @@ class DatabaseSeeder extends Seeder
             [
                 'KodeLevel' => 1,
                 'NamaLevel' => 'Administrator',
-                'IsAktif' => 1
+                'IsAktif' => 1,
             ],
             [
                 'KodeLevel' => 2,
                 'NamaLevel' => 'Manager',
-                'IsAktif' => 1
+                'IsAktif' => 1,
             ],
             [
                 'KodeLevel' => 3,
                 'NamaLevel' => 'Supervisor',
-                'IsAktif' => 1
+                'IsAktif' => 1,
             ],
             [
                 'KodeLevel' => 4,
                 'NamaLevel' => 'Staff',
-                'IsAktif' => 1
+                'IsAktif' => 1,
             ],
             [
                 'KodeLevel' => 5,
                 'NamaLevel' => 'Operator',
-                'IsAktif' => 1
-            ]
+                'IsAktif' => 1,
+            ],
         ];
 
         foreach ($accessLevels as $level) {
-            if (!AksesLevel::where('KodeLevel', $level['KodeLevel'])->exists()) {
+            if (! AksesLevel::where('KodeLevel', $level['KodeLevel'])->exists()) {
                 AksesLevel::create($level);
                 $this->command->info("Created {$level['NamaLevel']} role.");
             }
@@ -294,7 +293,7 @@ class DatabaseSeeder extends Seeder
     private function seedMstUser(): void
     {
         // Check if admin user already exists
-        if (!MstUser::where('IDUser', 'USR-2025-000001')->exists()) {
+        if (! MstUser::where('IDUser', 'USR-2025-000001')->exists()) {
             // Create admin user using factory with specific values
             MstUser::factory()
                 ->state([
@@ -318,8 +317,6 @@ class DatabaseSeeder extends Seeder
         }
     }
 
-
-
     /**
      * Seed MstBarang dengan sequence (insert if not exist)
      */
@@ -329,13 +326,14 @@ class DatabaseSeeder extends Seeder
         $existingCount = MstBarang::count();
         if ($existingCount >= 200) {
             $this->command->info('MstBarang data already exists, skipping...');
+
             return;
         }
 
         // Dapatkan nomor terakhir dari IDBarang
         $prefix = 'S';
-        $lastRecord = MstBarang::where('IDBarang', 'like', $prefix . '%')
-            ->orderByRaw("CAST(SUBSTRING(IDBarang, 2) AS UNSIGNED) DESC")
+        $lastRecord = MstBarang::where('IDBarang', 'like', $prefix.'%')
+            ->orderByRaw('CAST(SUBSTRING(IDBarang, 2) AS UNSIGNED) DESC')
             ->first();
 
         $startNumber = $lastRecord ? ((int) substr($lastRecord->IDBarang, 1)) + 1 : 1;
@@ -345,8 +343,9 @@ class DatabaseSeeder extends Seeder
             ->count($countToCreate)
             ->sequence(function ($sequence) use ($prefix, $startNumber) {
                 $currentNumber = $startNumber + $sequence->index;
+
                 return [
-                    'IDBarang' => $prefix . str_pad($currentNumber, 4, '0', STR_PAD_LEFT)
+                    'IDBarang' => $prefix.str_pad($currentNumber, 4, '0', STR_PAD_LEFT),
                 ];
             })
             ->create();
@@ -361,13 +360,14 @@ class DatabaseSeeder extends Seeder
         $existingCount = Transaksi::where('JenisTrans', 'PEMBELIAN')->count();
         if ($existingCount >= 200) {
             $this->command->info('Transaksi Pembelian data already exists, skipping...');
+
             return;
         }
 
         // Dapatkan nomor terakhir dari KodeManual untuk PEMBELIAN
         $monthYear = date('my');
         $lastRecord = Transaksi::where('JenisTrans', 'PEMBELIAN')
-            ->where('KodeManual', 'like', '%/BL/S/' . $monthYear)
+            ->where('KodeManual', 'like', '%/BL/S/'.$monthYear)
             ->orderBy('KodeManual', 'desc')
             ->first();
 
@@ -385,7 +385,7 @@ class DatabaseSeeder extends Seeder
 
         foreach ($suppliersToProcess as $index => $supplier) {
             $currentNumber = $startNumber + $index;
-            $kodeManual = str_pad($currentNumber, 5, '0', STR_PAD_LEFT) . '/BL/S/' . $monthYear;
+            $kodeManual = str_pad($currentNumber, 5, '0', STR_PAD_LEFT).'/BL/S/'.$monthYear;
 
             // Cek apakah transaksi dengan KodeManual ini sudah ada
             $existingTransaction = Transaksi::where('KodeManual', $kodeManual)->first();
@@ -402,7 +402,7 @@ class DatabaseSeeder extends Seeder
                 'KodeManual' => $kodeManual,
                 'IDPerson' => $supplier->IDPerson,
                 'TanggalTrans' => $tanggalTrans,
-                'NoFaktur' => 'FKT-' . fake()->numerify('####') . '-' . fake()->bothify('????'),
+                'NoFaktur' => 'FKT-'.fake()->numerify('####').'-'.fake()->bothify('????'),
                 'UmurTempo' => $umurTempo,
                 'TglJatuhTempo' => $tglJatuhTempo,
                 'StatusTrans' => 'SELESAI',
@@ -418,7 +418,7 @@ class DatabaseSeeder extends Seeder
 
             foreach ($selectedProducts as $itemIndex => $product) {
                 $hargaSatuan = $product->hargaSatuan->where('IsDefault', 1)->first();
-                if (!$hargaSatuan) {
+                if (! $hargaSatuan) {
                     $hargaSatuan = $product->hargaSatuan->first();
                 }
 
@@ -473,13 +473,14 @@ class DatabaseSeeder extends Seeder
         $existingCount = Transaksi::where('JenisTrans', 'PENJUALAN')->count();
         if ($existingCount >= 200) {
             $this->command->info('Transaksi Penjualan data already exists, skipping...');
+
             return;
         }
 
         // Dapatkan nomor terakhir dari KodeManual untuk PENJUALAN
         $monthYear = date('my');
         $lastRecord = Transaksi::where('JenisTrans', 'PENJUALAN')
-            ->where('KodeManual', 'like', '%/JL/S/' . $monthYear)
+            ->where('KodeManual', 'like', '%/JL/S/'.$monthYear)
             ->orderBy('KodeManual', 'desc')
             ->first();
 
@@ -497,7 +498,7 @@ class DatabaseSeeder extends Seeder
 
         foreach ($customersToProcess as $index => $customer) {
             $currentNumber = $startNumber + $index;
-            $kodeManual = str_pad($currentNumber, 5, '0', STR_PAD_LEFT) . '/JL/S/' . $monthYear;
+            $kodeManual = str_pad($currentNumber, 5, '0', STR_PAD_LEFT).'/JL/S/'.$monthYear;
 
             // Cek apakah transaksi dengan KodeManual ini sudah ada
             $existingTransaction = Transaksi::where('KodeManual', $kodeManual)->first();
@@ -517,7 +518,7 @@ class DatabaseSeeder extends Seeder
                 'KodeManual' => $kodeManual,
                 'IDPerson' => $customer->IDPerson,
                 'TanggalTrans' => $tanggalTrans,
-                'NoFakturPajak' => 'FP-' . fake()->numerify('####') . '-' . fake()->bothify('????'),
+                'NoFakturPajak' => 'FP-'.fake()->numerify('####').'-'.fake()->bothify('????'),
                 'MetodeBayar' => $metodeBayar,
                 'UmurTempo' => $umurTempo,
                 'TglJatuhTempo' => $tglJatuhTempo,
@@ -534,7 +535,7 @@ class DatabaseSeeder extends Seeder
 
             foreach ($selectedProducts as $itemIndex => $product) {
                 $hargaSatuan = $product->hargaSatuan->where('IsDefault', 1)->first();
-                if (!$hargaSatuan) {
+                if (! $hargaSatuan) {
                     $hargaSatuan = $product->hargaSatuan->first();
                 }
 
@@ -592,6 +593,7 @@ class DatabaseSeeder extends Seeder
         $existingCount = Transaksi::where('JenisTrans', 'BAYAR HUTANG')->count();
         if ($existingCount >= 50) {
             $this->command->info('Transaksi Bayar Hutang data already exists, skipping...');
+
             return;
         }
 
@@ -602,6 +604,7 @@ class DatabaseSeeder extends Seeder
 
         if ($unpaidPurchases->isEmpty()) {
             $this->command->info('No unpaid purchases found for debt payment...');
+
             return;
         }
 
@@ -612,7 +615,7 @@ class DatabaseSeeder extends Seeder
         // Dapatkan nomor terakhir dari KodeManual untuk BAYAR HUTANG
         $monthYear = date('my');
         $lastRecord = Transaksi::where('JenisTrans', 'BAYAR HUTANG')
-            ->where('KodeManual', 'like', '%/BH/S/' . $monthYear)
+            ->where('KodeManual', 'like', '%/BH/S/'.$monthYear)
             ->orderBy('KodeManual', 'desc')
             ->first();
 
@@ -627,7 +630,7 @@ class DatabaseSeeder extends Seeder
 
         foreach ($purchasesToPay as $index => $purchase) {
             $currentNumber = $startNumber + $index;
-            $kodeManual = str_pad($currentNumber, 5, '0', STR_PAD_LEFT) . '/BH/S/' . $monthYear;
+            $kodeManual = str_pad($currentNumber, 5, '0', STR_PAD_LEFT).'/BH/S/'.$monthYear;
 
             // Cek apakah transaksi dengan KodeManual ini sudah ada
             $existingTransaction = Transaksi::where('KodeManual', $kodeManual)->first();
@@ -640,7 +643,7 @@ class DatabaseSeeder extends Seeder
 
             // Generate realistic payment data
             $jenisBayar = fake()->randomElement(['TUNAI', 'TRANSFER']);
-            $buktiBayar = ($jenisBayar == 'TRANSFER') ? 'bukti_' . time() . '_' . fake()->uuid() . '.jpg' : null;
+            $buktiBayar = ($jenisBayar == 'TRANSFER') ? 'bukti_'.time().'_'.fake()->uuid().'.jpg' : null;
 
             $payment = Transaksi::factory()->bayarHutang()->create([
                 'KodeManual' => $kodeManual,
@@ -674,6 +677,7 @@ class DatabaseSeeder extends Seeder
         $existingCount = Transaksi::where('JenisTrans', 'TERIMA PIUTANG')->count();
         if ($existingCount >= 50) {
             $this->command->info('Transaksi Terima Piutang data already exists, skipping...');
+
             return;
         }
 
@@ -684,6 +688,7 @@ class DatabaseSeeder extends Seeder
 
         if ($unpaidSales->isEmpty()) {
             $this->command->info('No unpaid sales found for receivable payment...');
+
             return;
         }
 
@@ -694,7 +699,7 @@ class DatabaseSeeder extends Seeder
         // Dapatkan nomor terakhir dari KodeManual untuk TERIMA PIUTANG
         $monthYear = date('my');
         $lastRecord = Transaksi::where('JenisTrans', 'TERIMA PIUTANG')
-            ->where('KodeManual', 'like', '%/TP/S/' . $monthYear)
+            ->where('KodeManual', 'like', '%/TP/S/'.$monthYear)
             ->orderBy('KodeManual', 'desc')
             ->first();
 
@@ -709,7 +714,7 @@ class DatabaseSeeder extends Seeder
 
         foreach ($salesToPay as $index => $sale) {
             $currentNumber = $startNumber + $index;
-            $kodeManual = str_pad($currentNumber, 5, '0', STR_PAD_LEFT) . '/TP/S/' . $monthYear;
+            $kodeManual = str_pad($currentNumber, 5, '0', STR_PAD_LEFT).'/TP/S/'.$monthYear;
 
             // Cek apakah transaksi dengan KodeManual ini sudah ada
             $existingTransaction = Transaksi::where('KodeManual', $kodeManual)->first();
@@ -722,7 +727,7 @@ class DatabaseSeeder extends Seeder
 
             // Generate realistic payment data
             $jenisBayar = fake()->randomElement(['TUNAI', 'TRANSFER']);
-            $buktiBayar = ($jenisBayar == 'TRANSFER') ? 'bukti_' . time() . '_' . fake()->uuid() . '.jpg' : null;
+            $buktiBayar = ($jenisBayar == 'TRANSFER') ? 'bukti_'.time().'_'.fake()->uuid().'.jpg' : null;
 
             $payment = Transaksi::factory()->terimaPiutang()->create([
                 'KodeManual' => $kodeManual,
@@ -756,14 +761,15 @@ class DatabaseSeeder extends Seeder
         $existingCount = PenyesuaianStok::count();
         if ($existingCount >= 200) {
             $this->command->info('PenyesuaianStok data already exists, skipping...');
+
             return;
         }
 
         // Dapatkan nomor terakhir dari NoPenyesuaian
         $monthYear = date('my');
-        $prefix = 'STK-' . $monthYear;
-        $lastRecord = PenyesuaianStok::where('NoPenyesuaian', 'like', $prefix . '%')
-            ->orderByRaw("CAST(SUBSTRING(NoPenyesuaian, " . (strlen($prefix) + 2) . ") AS UNSIGNED) DESC")
+        $prefix = 'STK-'.$monthYear;
+        $lastRecord = PenyesuaianStok::where('NoPenyesuaian', 'like', $prefix.'%')
+            ->orderByRaw('CAST(SUBSTRING(NoPenyesuaian, '.(strlen($prefix) + 2).') AS UNSIGNED) DESC')
             ->first();
 
         $startNumber = 1;
@@ -779,7 +785,7 @@ class DatabaseSeeder extends Seeder
             $harga = $product->hargaSatuan->first();
             if ($harga) {
                 $currentNumber = $startNumber + $index;
-                $noPenyesuaian = $prefix . '-' . str_pad($currentNumber, 4, '0', STR_PAD_LEFT);
+                $noPenyesuaian = $prefix.'-'.str_pad($currentNumber, 4, '0', STR_PAD_LEFT);
 
                 // Cek apakah penyesuaian dengan NoPenyesuaian ini sudah ada
                 $existingPenyesuaian = PenyesuaianStok::where('NoPenyesuaian', $noPenyesuaian)->first();
@@ -818,6 +824,7 @@ class DatabaseSeeder extends Seeder
         $existingCount = Transaksi::where('JenisTrans', 'RETUR JUAL')->count();
         if ($existingCount >= 30) {
             $this->command->info('Transaksi Retur Jual data already exists, skipping...');
+
             return;
         }
 
@@ -829,6 +836,7 @@ class DatabaseSeeder extends Seeder
 
         if ($paidSales->isEmpty()) {
             $this->command->info('No paid sales found for return...');
+
             return;
         }
 
@@ -839,7 +847,7 @@ class DatabaseSeeder extends Seeder
         // Dapatkan nomor terakhir dari KodeManual untuk RETUR JUAL
         $monthYear = date('my');
         $lastRecord = Transaksi::where('JenisTrans', 'RETUR JUAL')
-            ->where('KodeManual', 'like', '%/RJ/S/' . $monthYear)
+            ->where('KodeManual', 'like', '%/RJ/S/'.$monthYear)
             ->orderBy('KodeManual', 'desc')
             ->first();
 
@@ -854,7 +862,7 @@ class DatabaseSeeder extends Seeder
 
         foreach ($salesToReturn as $index => $sale) {
             $currentNumber = $startNumber + $index;
-            $kodeManual = str_pad($currentNumber, 5, '0', STR_PAD_LEFT) . '/RJ/S/' . $monthYear;
+            $kodeManual = str_pad($currentNumber, 5, '0', STR_PAD_LEFT).'/RJ/S/'.$monthYear;
 
             // Cek apakah transaksi dengan KodeManual ini sudah ada
             $existingTransaction = Transaksi::where('KodeManual', $kodeManual)->first();
@@ -871,8 +879,8 @@ class DatabaseSeeder extends Seeder
             $tglVerify = $isVerified ? $returnDate : null;
 
             // Generate unique NoTrans for return
-            $datePrefix = 'TR' . date('ymd');
-            $lastNoTrans = Transaksi::where('NoTrans', 'like', $datePrefix . '%')
+            $datePrefix = 'TR'.date('ymd');
+            $lastNoTrans = Transaksi::where('NoTrans', 'like', $datePrefix.'%')
                 ->orderBy('NoTrans', 'desc')
                 ->first();
 
@@ -882,7 +890,7 @@ class DatabaseSeeder extends Seeder
                 $nextNumber = $lastNumber + 1;
             }
 
-            $noTransReturn = $datePrefix . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+            $noTransReturn = $datePrefix.str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
 
             $return = Transaksi::create([
                 'NoTrans' => $noTransReturn,
@@ -946,13 +954,14 @@ class DatabaseSeeder extends Seeder
         $existingCount = MstInfo::count();
         if ($existingCount >= 7) {
             $this->command->info('MstInfo data already exists, skipping...');
+
             return;
         }
 
         // Dapatkan nomor terakhir dari IDInfo sesuai format INF-YYYYMMDD-XXXX
-        $tahun = date("Ymd");
-        $lastRecord = MstInfo::where('IDInfo', 'like', '%' . $tahun . '%')
-            ->orderByRaw("RIGHT(IDInfo, 4) DESC")
+        $tahun = date('Ymd');
+        $lastRecord = MstInfo::where('IDInfo', 'like', '%'.$tahun.'%')
+            ->orderByRaw('RIGHT(IDInfo, 4) DESC')
             ->first();
 
         $startNumber = 1;
@@ -970,8 +979,9 @@ class DatabaseSeeder extends Seeder
                 ->count($activeCount)
                 ->sequence(function ($sequence) use ($tahun, $startNumber) {
                     $currentNumber = $startNumber + $sequence->index;
+
                     return [
-                        'IDInfo' => 'INF-' . $tahun . '-' . str_pad($currentNumber, 4, '0', STR_PAD_LEFT)
+                        'IDInfo' => 'INF-'.$tahun.'-'.str_pad($currentNumber, 4, '0', STR_PAD_LEFT),
                     ];
                 })
                 ->create();
@@ -985,8 +995,9 @@ class DatabaseSeeder extends Seeder
                 ->count($inactiveCount)
                 ->sequence(function ($sequence) use ($tahun, $inactiveStartNumber) {
                     $currentNumber = $inactiveStartNumber + $sequence->index;
+
                     return [
-                        'IDInfo' => 'INF-' . $tahun . '-' . str_pad($currentNumber, 4, '0', STR_PAD_LEFT)
+                        'IDInfo' => 'INF-'.$tahun.'-'.str_pad($currentNumber, 4, '0', STR_PAD_LEFT),
                     ];
                 })
                 ->create();
@@ -1001,6 +1012,7 @@ class DatabaseSeeder extends Seeder
         // Check if ServerFitur data already exists
         if (ServerFitur::count() > 0) {
             $this->command->info('ServerFitur data already exists. Skipping seeding.');
+
             return;
         }
 
@@ -1009,7 +1021,7 @@ class DatabaseSeeder extends Seeder
 
         $totalFeatures = ServerFitur::count();
 
-        $this->command->info('ServerFitur seeded successfully with ' . $totalFeatures . ' features.');
+        $this->command->info('ServerFitur seeded successfully with '.$totalFeatures.' features.');
     }
 
     /**
@@ -1021,6 +1033,7 @@ class DatabaseSeeder extends Seeder
         $existingCount = FiturLevel::count();
         if ($existingCount > 0) {
             $this->command->info('FiturLevel data already exists, skipping...');
+
             return;
         }
 
@@ -1030,6 +1043,7 @@ class DatabaseSeeder extends Seeder
 
         if ($accessLevels->isEmpty() || $serverFiturs->isEmpty()) {
             $this->command->info('No access levels or server features found, skipping FiturLevel seeding...');
+
             return;
         }
 
@@ -1075,7 +1089,7 @@ class DatabaseSeeder extends Seeder
                         'AddData' => ($level->KodeLevel == 1) ? 1 : 0, // Only admin can add
                         'EditData' => ($level->KodeLevel <= 2) ? 1 : 0, // Admin and manager can edit
                         'DeleteData' => ($level->KodeLevel == 1) ? 1 : 0, // Only admin can delete
-                        'PrintData' => 1 // All levels can print
+                        'PrintData' => 1, // All levels can print
                     ];
                 }
             }
@@ -1086,12 +1100,12 @@ class DatabaseSeeder extends Seeder
             FiturLevel::firstOrCreate(
                 [
                     'KodeLevel' => $data['KodeLevel'],
-                    'KodeFitur' => $data['KodeFitur']
+                    'KodeFitur' => $data['KodeFitur'],
                 ],
                 $data
             );
         }
 
-        $this->command->info('FiturLevel seeded successfully with ' . count($fiturLevelData) . ' permission records.');
+        $this->command->info('FiturLevel seeded successfully with '.count($fiturLevelData).' permission records.');
     }
 }

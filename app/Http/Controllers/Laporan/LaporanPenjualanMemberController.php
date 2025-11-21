@@ -2,30 +2,33 @@
 
 namespace App\Http\Controllers\Laporan;
 
-use App\Models\Transaksi;
-use App\Models\MstPerson;
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\View;
-use Stevebauman\Purify\Facades\Purify;
-use Illuminate\Support\Facades\DB;
-use Barryvdh\DomPDF\Facade\Pdf;
-use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\LaporanPenjualanMemberExport;
+use App\Http\Controllers\Controller;
+use App\Models\MstPerson;
+use App\Models\Transaksi;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Stevebauman\Purify\Facades\Purify;
 
 class LaporanPenjualanMemberController extends Controller
 {
     private $menu = 'Laporan Penjualan Member';
+
     private $transaksi;
+
     private $person;
+
     private $akses;
 
     public function __construct()
     {
         View::share('menu', $this->menu);
         View::share('title', $this->menu);
-        $this->transaksi = new Transaksi();
-        $this->person = new MstPerson();
+        $this->transaksi = new Transaksi;
+        $this->person = new MstPerson;
         $this->akses = $this->getAkses();
     }
 
@@ -33,70 +36,70 @@ class LaporanPenjualanMemberController extends Controller
     {
         $columns = [
             [
-                "data" => "DT_RowIndex",
-                "orderable" => false,
-                "searchable" => false,
-                "name" => "No",
-                "class" => "text-center",
-                "cetak" => true,
-                "width" => "5%"
+                'data' => 'DT_RowIndex',
+                'orderable' => false,
+                'searchable' => false,
+                'name' => 'No',
+                'class' => 'text-center',
+                'cetak' => true,
+                'width' => '5%',
             ],
             [
-                "data" => "NamaUsaha",
-                "name" => "Nama Member",
-                "cetak" => true
+                'data' => 'NamaUsaha',
+                'name' => 'Nama Member',
+                'cetak' => true,
             ],
             [
-                "data" => "JumlahTransaksi",
-                "name" => "Jumlah Transaksi",
-                "class" => "text-center",
-                "cetak" => true
+                'data' => 'JumlahTransaksi',
+                'name' => 'Jumlah Transaksi',
+                'class' => 'text-center',
+                'cetak' => true,
             ],
             [
-                "data" => "TotalPenjualan",
-                "name" => "Total Penjualan",
-                "class" => "text-right",
-                "cetak" => true
-            ]
+                'data' => 'TotalPenjualan',
+                'name' => 'Total Penjualan',
+                'class' => 'text-right',
+                'cetak' => true,
+            ],
         ];
 
         $buttons = [];
         if ($this->akses->PrintData) {
             $buttons[] = [
-                "type" => "pdf",
-                "label" => "Cetak PDF",
-                "url" => url('laporan-penjualan-member/cetak-pdf'),
+                'type' => 'pdf',
+                'label' => 'Cetak PDF',
+                'url' => url('laporan-penjualan-member/cetak-pdf'),
             ];
             $buttons[] = [
-                "type" => "excel",
-                "label" => "Export Excel",
-                "url" => url('laporan-penjualan-member/export-excel'),
+                'type' => 'excel',
+                'label' => 'Export Excel',
+                'url' => url('laporan-penjualan-member/export-excel'),
             ];
         }
 
         $config = [
-            "ajaxUrl" => url('laporan-penjualan-member/listdata'),
-            "columns" => $columns,
-            "buttons" => $buttons,
-            "title" => "Laporan Penjualan Per Member"
+            'ajaxUrl' => url('laporan-penjualan-member/listdata'),
+            'columns' => $columns,
+            'buttons' => $buttons,
+            'title' => 'Laporan Penjualan Per Member',
         ];
 
         // Get member list untuk filter
         $memberList = $this->person->getRows([
             'select' => [
                 'IDPerson',
-                'NamaUsaha'
+                'NamaUsaha',
             ],
             'where' => [
-                'IsSupplier' => 0
+                'IsSupplier' => 0,
             ],
-            'order' => 'NamaUsaha ASC'
+            'order' => 'NamaUsaha ASC',
         ])['data'];
 
         return view('laporan.penjualan-member.index', [
             'config' => $config,
             'title' => 'Laporan Penjualan Member',
-            'memberList' => $memberList
+            'memberList' => $memberList,
         ]);
     }
 
@@ -106,11 +109,11 @@ class LaporanPenjualanMemberController extends Controller
 
         $tgl = Purify::clean($params['tanggal']) ?? '';
         if ($tgl != '') {
-            $tgl = explode(" - ", $tgl);
+            $tgl = explode(' - ', $tgl);
             $tglawal = date('Y-m-d', strtotime($tgl[0]));
             $tglakhir = date('Y-m-d', strtotime($tgl[1]));
         } else {
-            $tglawal = date("Y-m-d", strtotime('-1 month'));
+            $tglawal = date('Y-m-d', strtotime('-1 month'));
             $tglakhir = date('Y-m-d');
         }
 
@@ -148,7 +151,7 @@ class LaporanPenjualanMemberController extends Controller
                 'DT_RowIndex' => $no++,
                 'NamaUsaha' => $row->NamaUsaha,
                 'JumlahTransaksi' => number_format($row->JumlahTransaksi, 0, ',', '.'),
-                'TotalPenjualan' => displayNominal($row->TotalPenjualan)
+                'TotalPenjualan' => displayNominal($row->TotalPenjualan),
             ];
         }
 
@@ -156,7 +159,7 @@ class LaporanPenjualanMemberController extends Controller
             'draw' => intval($request->input('draw')),
             'recordsTotal' => count($formattedData),
             'recordsFiltered' => count($formattedData),
-            'data' => $formattedData
+            'data' => $formattedData,
         ]);
     }
 
@@ -166,11 +169,11 @@ class LaporanPenjualanMemberController extends Controller
 
         $tgl = isset($params['tanggal']) ? Purify::clean($params['tanggal']) : '';
         if ($tgl != '') {
-            $tgl = explode(" - ", $tgl);
+            $tgl = explode(' - ', $tgl);
             $tglawal = date('Y-m-d', strtotime($tgl[0]));
             $tglakhir = date('Y-m-d', strtotime($tgl[1]));
         } else {
-            $tglawal = date("Y-m-d", strtotime('-1 month'));
+            $tglawal = date('Y-m-d', strtotime('-1 month'));
             $tglakhir = date('Y-m-d');
         }
 
@@ -182,14 +185,14 @@ class LaporanPenjualanMemberController extends Controller
                 [
                     'table' => 'mstperson',
                     'on' => ['transaksi.IDPerson', 'mstperson.IDPerson'],
-                    'param' => 'inner'
-                ]
+                    'param' => 'inner',
+                ],
             ],
             'select' => [
                 'mstperson.IDPerson',
                 'mstperson.NamaUsaha',
                 'COUNT(*) as JumlahTransaksi',
-                'SUM(transaksi.TotalTagihan) as TotalPenjualan'
+                'SUM(transaksi.TotalTagihan) as TotalPenjualan',
             ],
             'where' => [
                 [DB::raw('DATE(transaksi.TanggalTrans)'), '>=', $tglawal],
@@ -197,10 +200,10 @@ class LaporanPenjualanMemberController extends Controller
                 ['transaksi.JenisTrans', '=', 'PENJUALAN'],
                 ['transaksi.StatusTrans', '=', 'SELESAI'],
                 ['transaksi.IsBayar', '=', 1],
-                ['mstperson.IsSupplier', '=', 0]
+                ['mstperson.IsSupplier', '=', 0],
             ],
             'groupBy' => ['mstperson.IDPerson', 'mstperson.NamaUsaha'],
-            'order_by' => ['mstperson.NamaUsaha', 'asc']
+            'order_by' => ['mstperson.NamaUsaha', 'asc'],
         ];
 
         // Filter member jika dipilih
@@ -217,26 +220,26 @@ class LaporanPenjualanMemberController extends Controller
         if ($member != '') {
             $memberData = $this->person->getRows([
                 'select' => ['NamaUsaha'],
-                'where' => ['IDPerson' => $member]
+                'where' => ['IDPerson' => $member],
             ]);
             $memberName = isset($memberData['data']) && count($memberData['data']) > 0 ? $memberData['data'][0]['NamaUsaha'] : '';
         }
 
         $pdf = Pdf::loadView('laporan.penjualan-member.cetak-pdf', [
             'data' => $data,
-            'periode' => date('d-m-Y', strtotime($tglawal)) . ' s/d ' . date('d-m-Y', strtotime($tglakhir)),
-            'memberFilter' => $memberName
+            'periode' => date('d-m-Y', strtotime($tglawal)).' s/d '.date('d-m-Y', strtotime($tglakhir)),
+            'memberFilter' => $memberName,
         ]);
 
         $pdf->setPaper('A4', 'portrait');
 
-        return $pdf->stream('laporan-penjualan-member-' . date('Y-m-d') . '.pdf');
+        return $pdf->stream('laporan-penjualan-member-'.date('Y-m-d').'.pdf');
     }
 
     public function getExportExcel(Request $request)
     {
         $params = $request->all();
 
-        return Excel::download(new LaporanPenjualanMemberExport($params), 'laporan-penjualan-member-' . date('Y-m-d') . '.xlsx');
+        return Excel::download(new LaporanPenjualanMemberExport($params), 'laporan-penjualan-member-'.date('Y-m-d').'.xlsx');
     }
 }

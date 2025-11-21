@@ -89,14 +89,14 @@
                                                         <span class="text-muted">1 (Default)</span>
                                                     </td>
                                                     <td class="text-center">
-                                                        <input type="number" name="HargaBeli[]" class="form-control"
-                                                            value="{{ isset($hargasatuan[0]) ? $hargasatuan[0]->HargaBeli : '' }}"
-                                                            required>
+                                                        <input type="text" name="HargaBeli[]" class="form-control currency-input" data-decimal="true" data-decimals="2"
+                                                            value="{{ isset($hargasatuan[0]) ? formatCurrency($hargasatuan[0]->HargaBeli) : '' }}"
+                                                            required autocomplete="off">
                                                     </td>
                                                     <td class="text-center">
-                                                        <input type="number" name="HargaJual[]" class="form-control"
-                                                            value="{{ isset($hargasatuan[0]) ? $hargasatuan[0]->HargaJual : '' }}"
-                                                            required>
+                                                        <input type="text" name="HargaJual[]" class="form-control currency-input" data-decimal="true" data-decimals="2"
+                                                            value="{{ isset($hargasatuan[0]) ? formatCurrency($hargasatuan[0]->HargaJual) : '' }}"
+                                                            required autocomplete="off">
                                                     </td>
                                                     <td class="text-center">
                                                         <input type="number" name="ProsenMargin[]" class="form-control prosen-margin"
@@ -154,14 +154,14 @@
                                                                     min="0.01">
                                                             </td>
                                                             <td class="text-center">
-                                                                <input type="number" name="HargaBeli[]"
-                                                                    class="form-control"
-                                                                    value="{{ $itemsatuan->HargaBeli }}">
+                                                                <input type="text" name="HargaBeli[]"
+                                                                    class="form-control currency-input" data-decimal="true" data-decimals="2"
+                                                                    value="{{ formatCurrency($itemsatuan->HargaBeli) }}" autocomplete="off">
                                                             </td>
                                                             <td class="text-center">
-                                                                <input type="number" name="HargaJual[]"
-                                                                    class="form-control"
-                                                                    value="{{ $itemsatuan->HargaJual }}">
+                                                                <input type="text" name="HargaJual[]"
+                                                                    class="form-control currency-input" data-decimal="true" data-decimals="2"
+                                                                    value="{{ formatCurrency($itemsatuan->HargaJual) }}" autocomplete="off">
                                                             </td>
                                                             <td class="text-center">
                                                                 <input type="number" name="ProsenMargin[]"
@@ -200,12 +200,12 @@
                                                             value="1" step="0.01" min="0.01">
                                                     </td>
                                                     <td class="text-center">
-                                                        <input type="number" name="HargaBeli[]" class="form-control"
-                                                            value="">
+                                                        <input type="text" name="HargaBeli[]" class="form-control currency-input" data-decimal="true" data-decimals="2"
+                                                            value="" autocomplete="off">
                                                     </td>
                                                     <td class="text-center">
-                                                        <input type="number" name="HargaJual[]" class="form-control"
-                                                            value="">
+                                                        <input type="text" name="HargaJual[]" class="form-control currency-input" data-decimal="true" data-decimals="2"
+                                                            value="" autocomplete="off">
                                                     </td>
                                                     <td class="text-center">
                                                         <input type="number" name="ProsenMargin[]" class="form-control"
@@ -249,6 +249,7 @@
     <script src="{{ asset('assets/vendor/libs/select2/select2.js') }}"></script>
     <script>
         $(document).ready(function() {
+            initCurrencyInputs('.currency-input');
             let rowCounter = 2;
 
             $('.select2').select2({
@@ -279,8 +280,8 @@
                 const prosenMarginData = [];
 
                 const defaultSatuan = $('select[name="IDSatuan[]"]').first().val();
-                const defaultHargaBeli = $('input[name="HargaBeli[]"]').first().val();
-                const defaultHargaJual = $('input[name="HargaJual[]"]').first().val();
+                const defaultHargaBeli = window.parseFormattedDecimal($('input[name="HargaBeli[]"]').first().val());
+                const defaultHargaJual = window.parseFormattedDecimal($('input[name="HargaJual[]"]').first().val());
                 const defaultProsenMargin = $('input[name="ProsenMargin[]"]').first().val();
 
                 if (defaultSatuan && defaultHargaBeli && defaultHargaJual) {
@@ -294,8 +295,8 @@
 
                 $('select[name="IDSatuan[]"]').slice(1).each(function(index) {
                     const satuan = $(this).val();
-                    const hargaBeli = $('input[name="HargaBeli[]"]').eq(index + 1).val();
-                    const hargaJual = $('input[name="HargaJual[]"]').eq(index + 1).val();
+                    const hargaBeli = window.parseFormattedDecimal($('input[name="HargaBeli[]"]').eq(index + 1).val());
+                    const hargaJual = window.parseFormattedDecimal($('input[name="HargaJual[]"]').eq(index + 1).val());
                     const konversi = $('input[name="Konversi[]"]').eq(index + 1).val();
                     const prosenMargin = $('input[name="ProsenMargin[]"]').eq(index + 1).val();
 
@@ -395,6 +396,8 @@
 
                 $('#tabel-satuan-lain tbody').append(newRow);
 
+                initCurrencyInputs('.currency-input');
+
                 $('.select2-new').select2({
                     placeholder: 'Pilih Satuan',
                     allowClear: true,
@@ -455,8 +458,8 @@
 
             // Function to calculate margin percentage
             function calculateMargin(row) {
-                const hargaBeli = parseFloat(row.find('input[name="HargaBeli[]"]').val()) || 0;
-                const hargaJual = parseFloat(row.find('input[name="HargaJual[]"]').val()) || 0;
+                const hargaBeli = parseFloat(window.parseFormattedDecimal(row.find('input[name="HargaBeli[]"]').val())) || 0;
+                const hargaJual = parseFloat(window.parseFormattedDecimal(row.find('input[name="HargaJual[]"]').val())) || 0;
                 
                 if (hargaBeli > 0 && hargaJual > 0) {
                     const margin = ((hargaJual - hargaBeli) / hargaBeli) * 100;

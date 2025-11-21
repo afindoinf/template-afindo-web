@@ -2,32 +2,36 @@
 
 namespace App\Http\Controllers\Transaksi;
 
-use App\Models\MstUser;
+use App\Http\Controllers\Controller;
+use App\Models\ItemTransaksi;
 use App\Models\MstPerson;
+use App\Models\MstUser;
 use App\Models\Transaksi;
 use Illuminate\Http\Request;
-use App\Models\ItemTransaksi;
-use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use Stevebauman\Purify\Facades\Purify;
-use Illuminate\Support\Facades\DB;
 
 class PengirimanPesananController extends Controller
 {
     private $menu = 'Pengiriman Pesanan';
+
     private $transaksi;
+
     private $person;
+
     private $item;
+
     private $akses;
 
     public function __construct()
     {
         View::share('menu', $this->menu);
         View::share('title', $this->menu);
-        $this->transaksi = new Transaksi();
-        $this->person = new MstPerson();
-        $this->item = new ItemTransaksi();
+        $this->transaksi = new Transaksi;
+        $this->person = new MstPerson;
+        $this->item = new ItemTransaksi;
         $this->akses = $this->getAkses();
     }
 
@@ -35,109 +39,109 @@ class PengirimanPesananController extends Controller
     {
         $columns = [
             [
-                "data" => null,
-                "orderable" => false,
-                "searchable" => false,
-                "name" => "checkbox",
-                "width" => "5%"
+                'data' => null,
+                'orderable' => false,
+                'searchable' => false,
+                'name' => 'checkbox',
+                'width' => '5%',
             ],
             [
-                "data" => "DT_RowIndex",
-                "orderable" => false,
-                "searchable" => false,
-                "name" => "No",
-                "class" => "text-center",
-                "cetak" => true,
-                "width" => "5%"
+                'data' => 'DT_RowIndex',
+                'orderable' => false,
+                'searchable' => false,
+                'name' => 'No',
+                'class' => 'text-center',
+                'cetak' => true,
+                'width' => '5%',
             ],
             [
-                "data" => "TanggalTrans",
-                "name" => "Tanggal Transaksi",
-                "cetak" => true
+                'data' => 'TanggalTrans',
+                'name' => 'Tanggal Transaksi',
+                'cetak' => true,
             ],
             [
-                "data" => "KodeManual",
-                "name" => "No. Transaksi",
-                "cetak" => true
+                'data' => 'KodeManual',
+                'name' => 'No. Transaksi',
+                'cetak' => true,
             ],
             [
-                "data" => "StatusTrans",
-                "name" => "Status",
-                "class" => "text-center",
-                "cetak" => true
+                'data' => 'StatusTrans',
+                'name' => 'Status',
+                'class' => 'text-center',
+                'cetak' => true,
             ],
             [
-                "data" => "NoFakturPajak",
-                "name" => "No. Faktur",
-                "cetak" => true
+                'data' => 'NoFakturPajak',
+                'name' => 'No. Faktur',
+                'cetak' => true,
             ],
             [
-                "data" => "NamaUsaha",
-                "name" => "Nama Usaha",
-                "cetak" => true
+                'data' => 'NamaUsaha',
+                'name' => 'Nama Usaha',
+                'cetak' => true,
             ],
             [
-                "data" => "NamaPIC",
-                "name" => "Nama PIC",
-                "cetak" => true
+                'data' => 'NamaPIC',
+                'name' => 'Nama PIC',
+                'cetak' => true,
             ],
             [
-                "data" => "MetodeBayar",
-                "name" => "Metode Bayar",
-                "class" => "text-center",
-                "cetak" => true
+                'data' => 'MetodeBayar',
+                'name' => 'Metode Bayar',
+                'class' => 'text-center',
+                'cetak' => true,
             ],
             [
-                "data" => "JenisBayar",
-                "name" => "Jenis Bayar",
-                "class" => "text-center",
-                "cetak" => true
+                'data' => 'JenisBayar',
+                'name' => 'Jenis Bayar',
+                'class' => 'text-center',
+                'cetak' => true,
             ],
             [
-                "data" => "TotalTagihan",
-                "name" => "Total Penjualan",
-                "class" => "text-right",
-                "cetak" => true
+                'data' => 'TotalTagihan',
+                'name' => 'Total Penjualan',
+                'class' => 'text-right',
+                'cetak' => true,
             ],
             [
-                "orderable" => false,
-                "class" => "text-center",
-                "data" => "action",
-                "name" => "#",
-                "cetak" => false,
-                "width" => "15%"
+                'orderable' => false,
+                'class' => 'text-center',
+                'data' => 'action',
+                'name' => '#',
+                'cetak' => false,
+                'width' => '15%',
             ],
         ];
 
         $buttons = [];
 
         $config = [
-            "ajaxUrl" => url('pengiriman-pesanan/listdata'),
-            "columns" => $columns,
-            "buttons" => $buttons,
-            "title" => "Pengiriman Pesanan"
+            'ajaxUrl' => url('pengiriman-pesanan/listdata'),
+            'columns' => $columns,
+            'buttons' => $buttons,
+            'title' => 'Pengiriman Pesanan',
         ];
 
-        ## Konfigurasi kondisi checkbox
+        // # Konfigurasi kondisi checkbox
         $checkboxCondition = [
             'type' => 'hide_when_equal',
             'field' => 'StatusTransRaw',
-            'value' => 'DIKIRIM'
+            'value' => 'DIKIRIM',
         ];
 
         $personList = $this->person->getRows([
             'select' => [
                 'IDPerson',
-                'NamaUsaha'
+                'NamaUsaha',
             ],
             'where' => [
                 ['IsSupplier', '=', 0],
-            ]
+            ],
         ])['data'];
 
         $kurirList = MstUser::where([
             ['IsAktif', '=', 1],
-            ['KodeLevel', '=', 2]
+            ['KodeLevel', '=', 2],
         ])->get();
 
         return view('transaksi.pengiriman-pesanan.index', [
@@ -148,6 +152,7 @@ class PengirimanPesananController extends Controller
             'checkboxCondition' => $checkboxCondition,
         ]);
     }
+
     public function getListdata(Request $request)
     {
         $params = $request->all();
@@ -155,18 +160,18 @@ class PengirimanPesananController extends Controller
         $tgl = Purify::clean($params['tanggal']) ?? '';
         unset($params['tanggal']);
         if ($tgl != '') {
-            $tgl = explode(" - ", $tgl);
+            $tgl = explode(' - ', $tgl);
             $tglawal = date('Y-m-d', strtotime($tgl[0]));
             $tglakhir = date('Y-m-d', strtotime($tgl[1]));
         } else {
-            $tglawal = date("Y-m-d", strtotime('-1 month'));
+            $tglawal = date('Y-m-d', strtotime('-1 month'));
             $tglakhir = date('Y-m-d');
         }
 
         $params['where'] = [
             [DB::raw('DATE(TanggalTrans)'), '>=', $tglawal],
             [DB::raw('DATE(TanggalTrans)'), '<=', $tglakhir],
-            ['JenisTrans', '=', 'PENJUALAN']
+            ['JenisTrans', '=', 'PENJUALAN'],
         ];
 
         $member = Purify::clean($params['member']) ?? '';
@@ -187,14 +192,14 @@ class PengirimanPesananController extends Controller
             [
                 'table' => 'mstperson',
                 'on' => ['mstperson.IDPerson', 'transaksi.IDPerson'],
-                'param' => 'left'
-            ]
+                'param' => 'left',
+            ],
         ];
 
         $params['select'] = [
             'transaksi.*',
             'mstperson.NamaUsaha',
-            'mstperson.NamaPIC'
+            'mstperson.NamaPIC',
         ];
 
         $params['pre_datatable'] = function ($datatable) {
@@ -226,8 +231,9 @@ class PengirimanPesananController extends Controller
                 ->addColumn('action', function ($row) {
                     $button = '';
                     if ($this->akses->ViewData) {
-                        $button .= '<a style="padding:3px;" class="text-info" href="' . url('pengiriman-pesanan/detail/' . my_encrypt($row->NoTrans)) . '"><i class="bx bx-show"></i> </a>';
+                        $button .= '<a style="padding:3px;" class="text-info" href="'.url('pengiriman-pesanan/detail/'.my_encrypt($row->NoTrans)).'"><i class="bx bx-show"></i> </a>';
                     }
+
                     return $button;
                 })
                 ->setRowAttr([
@@ -240,9 +246,10 @@ class PengirimanPesananController extends Controller
 
         return $this->transaksi->getRows($params);
     }
+
     public function getDetail(Request $request, ?string $kode = null)
     {
-        if (!isset($kode)) {
+        if (! isset($kode)) {
             return redirect()->back()->with('error', 'Kode transaksi tidak valid.');
         }
 
@@ -251,21 +258,21 @@ class PengirimanPesananController extends Controller
             'select' => [
                 'transaksi.*',
                 'mstperson.NamaUsaha',
-                'mstperson.NamaPIC'
+                'mstperson.NamaPIC',
             ],
             'where' => [
-                'NoTrans' => $NoTrans
+                'NoTrans' => $NoTrans,
             ],
             'join' => [
                 [
                     'table' => 'mstperson',
                     'on' => ['mstperson.IDPerson', 'transaksi.IDPerson'],
-                    'param' => 'left'
-                ]
-            ]
+                    'param' => 'left',
+                ],
+            ],
         ])['data'];
 
-        if (!$data) {
+        if (! $data) {
             return redirect()->back()->with('error', 'Data transaksi tidak ditemukan.');
         }
 
@@ -276,7 +283,7 @@ class PengirimanPesananController extends Controller
         $itemList = $this->item->getRows([
             'select' => [
                 'itemtransaksi.*',
-                'mstbarang.NamaBarang'
+                'mstbarang.NamaBarang',
             ],
             'where' => [
                 ['itemtransaksi.NoTrans', '=', $NoTrans],
@@ -286,16 +293,17 @@ class PengirimanPesananController extends Controller
                 [
                     'table' => 'mstbarang',
                     'on' => ['mstbarang.IDBarang', 'itemtransaksi.IDBarang'],
-                    'param' => 'left'
-                ]
-            ]
+                    'param' => 'left',
+                ],
+            ],
         ])['data'];
 
         return view('transaksi.pengiriman-pesanan.detail', [
             'data' => $data,
-            'itemList' => $itemList
+            'itemList' => $itemList,
         ]);
     }
+
     public function postTugaskan(Request $request)
     {
         $params = $request->all();
@@ -305,7 +313,7 @@ class PengirimanPesananController extends Controller
         if (empty($ids)) {
             return response()->json([
                 'status' => false,
-                'message' => 'Tidak ada data yang dipilih untuk dikirim.'
+                'message' => 'Tidak ada data yang dipilih untuk dikirim.',
             ], 200);
         }
 
@@ -320,40 +328,42 @@ class PengirimanPesananController extends Controller
                     'IsDikirim' => 1,
                     'UserKirim' => Auth::user()->IDUser,
                     'TglKirim' => now(),
-                    'UserKurirPengirim' => $kurir
+                    'UserKurirPengirim' => $kurir,
                 ], ['NoTrans' => $noTrans]);
                 $successCount++;
             } catch (\Exception $e) {
                 $errorCount++;
+
                 continue;
             }
         }
 
         return response()->json([
             'status' => true,
-            'message' => "Berhasil menugaskan {$successCount} pesanan ke kurir." .
+            'message' => "Berhasil menugaskan {$successCount} pesanan ke kurir.".
                 ($errorCount > 0 ? " {$errorCount} pesanan gagal diproses." : ''),
             'success_count' => $successCount,
-            'error_count' => $errorCount
+            'error_count' => $errorCount,
         ], 200);
     }
+
     public function postFakturPajak(Request $request)
     {
         try {
             $noTrans = $request->input('NoTrans');
-            if (!$noTrans) {
+            if (! $noTrans) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Nomor transaksi tidak ditemukan'
+                    'message' => 'Nomor transaksi tidak ditemukan',
                 ]);
             }
 
             $transaksi = $this->transaksi->where('NoTrans', $noTrans)->first();
 
-            if (!$transaksi) {
+            if (! $transaksi) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Transaksi tidak ditemukan'
+                    'message' => 'Transaksi tidak ditemukan',
                 ]);
             }
 
@@ -362,7 +372,7 @@ class PengirimanPesananController extends Controller
             // Handle file upload for Faktur Pajak
             if ($request->hasFile('FileFakturPajak')) {
                 $file = $request->file('FileFakturPajak');
-                $fileName = time() . '_' . $file->getClientOriginalName();
+                $fileName = time().'_'.$file->getClientOriginalName();
                 $file->storeAs('public/fakturpajak', $fileName);
                 $updateData['FileFakturPajak'] = $fileName;
             }
@@ -375,7 +385,7 @@ class PengirimanPesananController extends Controller
             if (empty($updateData)) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Tidak ada data yang diupdate'
+                    'message' => 'Tidak ada data yang diupdate',
                 ]);
             }
 
@@ -384,18 +394,18 @@ class PengirimanPesananController extends Controller
             if ($result) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Faktur pajak berhasil diupdate'
+                    'message' => 'Faktur pajak berhasil diupdate',
                 ]);
             } else {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Gagal mengupdate faktur pajak'
+                    'message' => 'Gagal mengupdate faktur pajak',
                 ]);
             }
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
             ]);
         }
     }

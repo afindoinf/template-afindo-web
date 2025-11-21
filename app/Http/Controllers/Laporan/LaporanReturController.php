@@ -2,33 +2,37 @@
 
 namespace App\Http\Controllers\Laporan;
 
+use App\Exports\LaporanReturExport;
+use App\Http\Controllers\Controller;
+use App\Models\ItemTransaksi;
 use App\Models\MstPerson;
 use App\Models\Transaksi;
-use App\Models\ItemTransaksi;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\View;
-use Stevebauman\Purify\Facades\Purify;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Exports\LaporanReturExport;
+use Stevebauman\Purify\Facades\Purify;
 
 class LaporanReturController extends Controller
 {
     private $menu = 'Laporan Retur Jual';
+
     private $transaksi;
+
     private $person;
+
     private $item;
+
     private $akses;
 
     public function __construct()
     {
         View::share('menu', $this->menu);
         View::share('title', $this->menu);
-        $this->transaksi = new Transaksi();
-        $this->person = new MstPerson();
-        $this->item = new ItemTransaksi();
+        $this->transaksi = new Transaksi;
+        $this->person = new MstPerson;
+        $this->item = new ItemTransaksi;
         $this->akses = $this->getAkses();
     }
 
@@ -36,101 +40,101 @@ class LaporanReturController extends Controller
     {
         $columns = [
             [
-                "data" => "DT_RowIndex",
-                "orderable" => false,
-                "searchable" => false,
-                "name" => "No",
-                "class" => "text-center",
-                "cetak" => true,
-                "width" => "5%"
+                'data' => 'DT_RowIndex',
+                'orderable' => false,
+                'searchable' => false,
+                'name' => 'No',
+                'class' => 'text-center',
+                'cetak' => true,
+                'width' => '5%',
             ],
             [
-                "data" => "TanggalTrans",
-                "name" => "Tanggal Transaksi",
-                "cetak" => true
+                'data' => 'TanggalTrans',
+                'name' => 'Tanggal Transaksi',
+                'cetak' => true,
             ],
             [
-                "data" => "KodeManual",
-                "name" => "No. Transaksi",
-                "cetak" => true
+                'data' => 'KodeManual',
+                'name' => 'No. Transaksi',
+                'cetak' => true,
             ],
             [
-                "data" => "NoFakturPajak",
-                "name" => "No. Faktur",
-                "cetak" => true
+                'data' => 'NoFakturPajak',
+                'name' => 'No. Faktur',
+                'cetak' => true,
             ],
             [
-                "data" => "NamaUsaha",
-                "name" => "Nama Usaha",
-                "cetak" => true
+                'data' => 'NamaUsaha',
+                'name' => 'Nama Usaha',
+                'cetak' => true,
             ],
             [
-                "data" => "NamaPIC",
-                "name" => "Nama PIC",
-                "cetak" => true
+                'data' => 'NamaPIC',
+                'name' => 'Nama PIC',
+                'cetak' => true,
             ],
             [
-                "data" => "NominalRetur",
-                "name" => "Nominal Retur",
-                "class" => "text-right",
-                "cetak" => true
+                'data' => 'NominalRetur',
+                'name' => 'Nominal Retur',
+                'class' => 'text-right',
+                'cetak' => true,
             ],
             [
-                "data" => "TagihanSetelahRetur",
-                "name" => "Tagihan Setelah Retur",
-                "class" => "text-right",
-                "cetak" => true
+                'data' => 'TagihanSetelahRetur',
+                'name' => 'Tagihan Setelah Retur',
+                'class' => 'text-right',
+                'cetak' => true,
             ],
             [
-                "data" => "TglVerifRetur",
-                "name" => "Tgl Verifikasi",
-                "cetak" => true
+                'data' => 'TglVerifRetur',
+                'name' => 'Tgl Verifikasi',
+                'cetak' => true,
             ],
             [
-                "orderable" => false,
-                "class" => "text-center",
-                "data" => "action",
-                "name" => "#",
-                "cetak" => false,
-                "width" => "10%"
+                'orderable' => false,
+                'class' => 'text-center',
+                'data' => 'action',
+                'name' => '#',
+                'cetak' => false,
+                'width' => '10%',
             ],
         ];
 
         $buttons = [];
         if ($this->akses->PrintData) {
             $buttons[] = [
-                "type" => "pdf",
-                "label" => "Cetak PDF",
-                "url" => url('laporan-retur/cetak-pdf'),
+                'type' => 'pdf',
+                'label' => 'Cetak PDF',
+                'url' => url('laporan-retur/cetak-pdf'),
             ];
             $buttons[] = [
-                "type" => "excel",
-                "label" => "Export Excel",
-                "url" => url('laporan-retur/export-excel'),
+                'type' => 'excel',
+                'label' => 'Export Excel',
+                'url' => url('laporan-retur/export-excel'),
             ];
         }
 
         $config = [
-            "ajaxUrl" => url('laporan-retur/listdata'),
-            "columns" => $columns,
-            "buttons" => $buttons,
-            "title" => "Laporan Retur Jual"
+            'ajaxUrl' => url('laporan-retur/listdata'),
+            'columns' => $columns,
+            'buttons' => $buttons,
+            'title' => 'Laporan Retur Jual',
         ];
 
         $personList = $this->person->getRows([
             'select' => [
                 'IDPerson',
-                'NamaUsaha'
+                'NamaUsaha',
             ],
             'where' => [
                 ['IsSupplier', '=', 0],
-            ]
+            ],
         ])['data'];
 
         return view('laporan.retur.index', [
             'config' => $config,
             'title' => 'Laporan Retur Jual',
-            'personList' => $personList
+            'personList' => $personList,
         ]);
     }
 
@@ -141,11 +145,11 @@ class LaporanReturController extends Controller
         $tgl = Purify::clean($params['tanggal']) ?? '';
         unset($params['tanggal']);
         if ($tgl != '') {
-            $tgl = explode(" - ", $tgl);
+            $tgl = explode(' - ', $tgl);
             $tglawal = date('Y-m-d', strtotime($tgl[0]));
             $tglakhir = date('Y-m-d', strtotime($tgl[1]));
         } else {
-            $tglawal = date("Y-m-d", strtotime('-1 month'));
+            $tglawal = date('Y-m-d', strtotime('-1 month'));
             $tglakhir = date('Y-m-d');
         }
 
@@ -166,13 +170,13 @@ class LaporanReturController extends Controller
             [
                 'table' => 'mstperson',
                 'on' => ['mstperson.IDPerson', 'transaksi.IDPerson'],
-                'param' => 'left'
-            ]
+                'param' => 'left',
+            ],
         ];
         $params['select'] = [
             'transaksi.*',
             'mstperson.NamaUsaha',
-            'mstperson.NamaPIC'
+            'mstperson.NamaPIC',
         ];
 
         $params['pre_datatable'] = function ($datatable) {
@@ -192,8 +196,9 @@ class LaporanReturController extends Controller
                 ->addColumn('action', function ($row) {
                     $button = '';
                     if ($this->akses->ViewData) {
-                        $button .= '<a style="padding:3px;" class="text-info" href="' . url('laporan-retur/detail/' . my_encrypt($row->NoTrans)) . '"><i class="bx bx-show"></i> </a>';
+                        $button .= '<a style="padding:3px;" class="text-info" href="'.url('laporan-retur/detail/'.my_encrypt($row->NoTrans)).'"><i class="bx bx-show"></i> </a>';
                     }
+
                     return $button;
                 })
                 ->rawColumns(['action']);
@@ -204,7 +209,7 @@ class LaporanReturController extends Controller
 
     public function getDetail(Request $request, ?string $kode = null)
     {
-        if (!isset($kode)) {
+        if (! isset($kode)) {
             return redirect()->back()->with('error', 'Kode transaksi tidak valid.');
         }
 
@@ -213,21 +218,21 @@ class LaporanReturController extends Controller
             'select' => [
                 'transaksi.*',
                 'mstperson.NamaUsaha',
-                'mstperson.NamaPIC'
+                'mstperson.NamaPIC',
             ],
             'where' => [
-                'NoTrans' => $NoTrans
+                'NoTrans' => $NoTrans,
             ],
             'join' => [
                 [
                     'table' => 'mstperson',
                     'on' => ['mstperson.IDPerson', 'transaksi.IDPerson'],
-                    'param' => 'left'
-                ]
-            ]
+                    'param' => 'left',
+                ],
+            ],
         ])['data'];
 
-        if (!$data) {
+        if (! $data) {
             return redirect()->back()->with('error', 'Data transaksi tidak ditemukan.');
         }
 
@@ -238,7 +243,7 @@ class LaporanReturController extends Controller
         $itemList = $this->item->getRows([
             'select' => [
                 'itemtransaksi.*',
-                'mstbarang.NamaBarang'
+                'mstbarang.NamaBarang',
             ],
             'where' => [
                 ['itemtransaksi.NoTrans', '=', $NoTrans],
@@ -247,24 +252,24 @@ class LaporanReturController extends Controller
                 [
                     'table' => 'mstbarang',
                     'on' => ['mstbarang.IDBarang', 'itemtransaksi.IDBarang'],
-                    'param' => 'left'
-                ]
-            ]
+                    'param' => 'left',
+                ],
+            ],
         ])['data'];
 
         $dataPenjualan = $this->transaksi->getRow([
             'select' => [
-                'transaksi.*'
+                'transaksi.*',
             ],
             'where' => [
-                'NoTrans' => $data['NoReferensi']
-            ]
+                'NoTrans' => $data['NoReferensi'],
+            ],
         ])['data'];
 
         return view('laporan.retur.detail', [
             'data' => $data,
             'itemList' => $itemList,
-            'dataPenjualan' => $dataPenjualan
+            'dataPenjualan' => $dataPenjualan,
         ]);
     }
 
@@ -276,11 +281,11 @@ class LaporanReturController extends Controller
         $member = isset($params['member']) ? Purify::clean($params['member']) : '';
 
         if ($tgl != '') {
-            $tgl = explode(" - ", $tgl);
+            $tgl = explode(' - ', $tgl);
             $tglawal = date('Y-m-d', strtotime($tgl[0]));
             $tglakhir = date('Y-m-d', strtotime($tgl[1]));
         } else {
-            $tglawal = date("Y-m-d", strtotime('-1 month'));
+            $tglawal = date('Y-m-d', strtotime('-1 month'));
             $tglakhir = date('Y-m-d');
         }
 
@@ -288,7 +293,7 @@ class LaporanReturController extends Controller
             ->select([
                 'transaksi.*',
                 'mstperson.NamaUsaha',
-                'mstperson.NamaPIC'
+                'mstperson.NamaPIC',
             ])
             ->leftJoin('mstperson', 'mstperson.IDPerson', '=', 'transaksi.IDPerson')
             ->where('TanggalTrans', '>=', $tglawal)
@@ -296,16 +301,16 @@ class LaporanReturController extends Controller
             ->where('JenisTrans', '=', 'RETUR JUAL')
             ->where('IsVerifRetur', '=', 1);
 
-        if (!empty($member)) {
+        if (! empty($member)) {
             $query->where('transaksi.IDPerson', '=', my_decrypt($member));
         }
 
         $data = $query->orderBy('TanggalTrans', 'desc')->get();
 
         $memberFilter = '';
-        if (!empty($member)) {
+        if (! empty($member)) {
             $personData = $this->person->getRows([
-                'where' => [['IDPerson', '=', my_decrypt($member)]]
+                'where' => [['IDPerson', '=', my_decrypt($member)]],
             ])['data'];
             $memberFilter = $personData->first()->NamaUsaha ?? '';
         }
@@ -314,11 +319,12 @@ class LaporanReturController extends Controller
             'data' => $data,
             'tglawal' => $tglawal,
             'tglakhir' => $tglakhir,
-            'memberFilter' => $memberFilter
+            'memberFilter' => $memberFilter,
         ]);
 
         $pdf->setPaper('A4', 'landscape');
-        return $pdf->stream('laporan-retur-jual-' . date('Y-m-d') . '.pdf');
+
+        return $pdf->stream('laporan-retur-jual-'.date('Y-m-d').'.pdf');
     }
 
     public function getExportExcel(Request $request)
@@ -327,9 +333,9 @@ class LaporanReturController extends Controller
 
         $safeParams = [
             'tanggal' => isset($params['tanggal']) ? $params['tanggal'] : '',
-            'member' => isset($params['member']) ? $params['member'] : ''
+            'member' => isset($params['member']) ? $params['member'] : '',
         ];
 
-        return Excel::download(new LaporanReturExport($safeParams), 'laporan-retur-jual-' . date('Y-m-d') . '.xlsx');
+        return Excel::download(new LaporanReturExport($safeParams), 'laporan-retur-jual-'.date('Y-m-d').'.xlsx');
     }
 }

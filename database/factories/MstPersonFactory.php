@@ -20,10 +20,10 @@ class MstPersonFactory extends Factory
     public function definition(): array
     {
         $isSupplier = $this->faker->boolean(30); // 30% chance of being supplier
-        
+
         return [
             'IDPerson' => function (array $attributes) use ($isSupplier) {
-                $model = new MstPerson();
+                $model = new MstPerson;
                 // Generate ID based on supplier status
                 if ($isSupplier) {
                     return $model->getKodeSupplier();
@@ -39,17 +39,20 @@ class MstPersonFactory extends Factory
             },
             'IDKab' => function (array $attributes) {
                 $idProv = $attributes['IDProv'] ?? '11';
+
                 return \App\Models\MstKabupaten::where('IDProv', $idProv)->inRandomOrder()->first()?->IDKab ?? '01';
             },
             'IDKec' => function (array $attributes) {
                 $idProv = $attributes['IDProv'] ?? '11';
                 $idKab = $attributes['IDKab'] ?? '01';
+
                 return \App\Models\MstKecamatan::where('IDProv', $idProv)->where('IDKab', $idKab)->inRandomOrder()->first()?->IDKec ?? '01';
             },
             'IDDesa' => function (array $attributes) {
                 $idProv = $attributes['IDProv'] ?? '11';
                 $idKab = $attributes['IDKab'] ?? '01';
                 $idKec = $attributes['IDKec'] ?? '01';
+
                 return \App\Models\MstDesa::where('IDProv', $idProv)->where('IDKab', $idKab)->where('IDKec', $idKec)->inRandomOrder()->first()?->IDDesa ?? '001';
             },
             'TglRegistrasi' => $this->faker->dateTimeBetween('-2 years', 'now'),
@@ -95,6 +98,4 @@ class MstPersonFactory extends Factory
             'IsSupplier' => 0,
         ]);
     }
-
-
 }

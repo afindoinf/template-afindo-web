@@ -35,7 +35,7 @@ return new class extends Migration
             $table->datetime('TglDaftar')->nullable();
             $table->string('StatusUser', 20)->nullable();
             $table->string('KetUser', 255)->nullable();
-            
+
             $table->foreign('KodeLevel')->references('KodeLevel')->on('akseslevel');
         });
     }

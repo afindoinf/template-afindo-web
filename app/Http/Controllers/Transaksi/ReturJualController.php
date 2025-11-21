@@ -2,36 +2,35 @@
 
 namespace App\Http\Controllers\Transaksi;
 
+use App\Http\Controllers\Controller;
+use App\Models\ItemTransaksi;
 use App\Models\MstPerson;
 use App\Models\Transaksi;
-use App\Models\HargaSatuan;
-use App\Models\DiskonBarang;
-use App\Models\PenyesuaianStok;
 use Illuminate\Http\Request;
-use App\Models\ItemTransaksi;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
-use function GuzzleHttp\json_encode;
 use Illuminate\Support\Facades\View;
 use Stevebauman\Purify\Facades\Purify;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\Auth;
 
 class ReturJualController extends Controller
 {
     private $menu = 'Verifikasi Retur Jual';
+
     private $transaksi;
+
     private $person;
+
     private $item;
+
     private $akses;
 
     public function __construct()
     {
         View::share('menu', $this->menu);
         View::share('title', $this->menu);
-        $this->transaksi = new Transaksi();
-        $this->person = new MstPerson();
-        $this->item = new ItemTransaksi();
+        $this->transaksi = new Transaksi;
+        $this->person = new MstPerson;
+        $this->item = new ItemTransaksi;
         $this->akses = $this->getAkses();
     }
 
@@ -39,99 +38,99 @@ class ReturJualController extends Controller
     {
         $columns = [
             [
-                "data" => null,
-                "orderable" => false,
-                "searchable" => false,
-                "name" => "checkbox",
-                "width" => "5%"
+                'data' => null,
+                'orderable' => false,
+                'searchable' => false,
+                'name' => 'checkbox',
+                'width' => '5%',
             ],
             [
-                "data" => "DT_RowIndex",
-                "orderable" => false,
-                "searchable" => false,
-                "name" => "No",
-                "class" => "text-center",
-                "cetak" => true,
-                "width" => "5%"
+                'data' => 'DT_RowIndex',
+                'orderable' => false,
+                'searchable' => false,
+                'name' => 'No',
+                'class' => 'text-center',
+                'cetak' => true,
+                'width' => '5%',
             ],
             [
-                "data" => "TanggalTrans",
-                "name" => "Tanggal Transaksi",
-                "cetak" => true
+                'data' => 'TanggalTrans',
+                'name' => 'Tanggal Transaksi',
+                'cetak' => true,
             ],
             [
-                "data" => "KodeManual",
-                "name" => "No. Transaksi",
-                "cetak" => true
+                'data' => 'KodeManual',
+                'name' => 'No. Transaksi',
+                'cetak' => true,
             ],
             [
-                "data" => "NoFakturPajak",
-                "name" => "No. Faktur",
-                "cetak" => true
+                'data' => 'NoFakturPajak',
+                'name' => 'No. Faktur',
+                'cetak' => true,
             ],
             [
-                "data" => "NamaUsaha",
-                "name" => "Nama Usaha",
-                "cetak" => true
+                'data' => 'NamaUsaha',
+                'name' => 'Nama Usaha',
+                'cetak' => true,
             ],
             [
-                "data" => "NamaPIC",
-                "name" => "Nama PIC",
-                "cetak" => true
+                'data' => 'NamaPIC',
+                'name' => 'Nama PIC',
+                'cetak' => true,
             ],
             [
-                "data" => "NominalRetur",
-                "name" => "Nominal Retur",
-                "class" => "text-right",
-                "cetak" => true
+                'data' => 'NominalRetur',
+                'name' => 'Nominal Retur',
+                'class' => 'text-right',
+                'cetak' => true,
             ],
             [
-                "data" => "TagihanSetelahRetur",
-                "name" => "Tagihan Setelah Retur",
-                "class" => "text-right",
-                "cetak" => true
+                'data' => 'TagihanSetelahRetur',
+                'name' => 'Tagihan Setelah Retur',
+                'class' => 'text-right',
+                'cetak' => true,
             ],
             [
-                "orderable" => false,
-                "class" => "text-center",
-                "data" => "action",
-                "name" => "#",
-                "cetak" => false,
-                "width" => "15%"
+                'orderable' => false,
+                'class' => 'text-center',
+                'data' => 'action',
+                'name' => '#',
+                'cetak' => false,
+                'width' => '15%',
             ],
         ];
 
         $buttons = [];
         if ($this->akses->PrintData) {
             $buttons[] = [
-                "type" => "action",
-                "label" => "Cetak Nota Retur",
+                'type' => 'action',
+                'label' => 'Cetak Nota Retur',
                 'url' => url('verifikasi-retur-jual/cetak-faktur'),
-                'method' => 'get'
+                'method' => 'get',
             ];
         }
 
         $config = [
-            "ajaxUrl" => url('verifikasi-retur-jual/listdata'),
-            "columns" => $columns,
-            "buttons" => $buttons,
-            "title" => "Verifikasi Retur Jual"
+            'ajaxUrl' => url('verifikasi-retur-jual/listdata'),
+            'columns' => $columns,
+            'buttons' => $buttons,
+            'title' => 'Verifikasi Retur Jual',
         ];
 
         $personList = $this->person->getRows([
             'select' => [
                 'IDPerson',
-                'NamaUsaha'
+                'NamaUsaha',
             ],
             'where' => [
                 ['IsSupplier', '=', 0],
-            ]
+            ],
         ])['data'];
 
         return view('transaksi.retur-jual.index', [
             'config' => $config,
             'title' => 'Verifikasi Retur Jual',
-            'personList' => $personList
+            'personList' => $personList,
         ]);
     }
 
@@ -142,11 +141,11 @@ class ReturJualController extends Controller
         $tgl = Purify::clean($params['tanggal']) ?? '';
         unset($params['tanggal']);
         if ($tgl != '') {
-            $tgl = explode(" - ", $tgl);
+            $tgl = explode(' - ', $tgl);
             $tglawal = date('Y-m-d', strtotime($tgl[0]));
             $tglakhir = date('Y-m-d', strtotime($tgl[1]));
         } else {
-            $tglawal = date("Y-m-d", strtotime('-1 month'));
+            $tglawal = date('Y-m-d', strtotime('-1 month'));
             $tglakhir = date('Y-m-d');
         }
 
@@ -167,13 +166,13 @@ class ReturJualController extends Controller
             [
                 'table' => 'mstperson',
                 'on' => ['mstperson.IDPerson', 'transaksi.IDPerson'],
-                'param' => 'left'
-            ]
+                'param' => 'left',
+            ],
         ];
         $params['select'] = [
             'transaksi.*',
             'mstperson.NamaUsaha',
-            'mstperson.NamaPIC'
+            'mstperson.NamaPIC',
         ];
 
         $params['pre_datatable'] = function ($datatable) {
@@ -190,8 +189,9 @@ class ReturJualController extends Controller
                 ->addColumn('action', function ($row) {
                     $button = '';
                     if ($this->akses->ViewData) {
-                        $button .= '<a style="padding:3px;" class="text-info" href="' . url('verifikasi-retur-jual/detail/' . my_encrypt($row->NoTrans)) . '"><i class="bx bx-show"></i> </a>';
+                        $button .= '<a style="padding:3px;" class="text-info" href="'.url('verifikasi-retur-jual/detail/'.my_encrypt($row->NoTrans)).'"><i class="bx bx-show"></i> </a>';
                     }
+
                     return $button;
                 })
                 ->setRowAttr([
@@ -207,7 +207,7 @@ class ReturJualController extends Controller
 
     public function getDetail(Request $request, ?string $kode = null)
     {
-        if (!isset($kode)) {
+        if (! isset($kode)) {
             return redirect()->back()->with('error', 'Kode transaksi tidak valid.');
         }
 
@@ -216,21 +216,21 @@ class ReturJualController extends Controller
             'select' => [
                 'transaksi.*',
                 'mstperson.NamaUsaha',
-                'mstperson.NamaPIC'
+                'mstperson.NamaPIC',
             ],
             'where' => [
-                'NoTrans' => $NoTrans
+                'NoTrans' => $NoTrans,
             ],
             'join' => [
                 [
                     'table' => 'mstperson',
                     'on' => ['mstperson.IDPerson', 'transaksi.IDPerson'],
-                    'param' => 'left'
-                ]
-            ]
+                    'param' => 'left',
+                ],
+            ],
         ])['data'];
 
-        if (!$data) {
+        if (! $data) {
             return redirect()->back()->with('error', 'Data transaksi tidak ditemukan.');
         }
 
@@ -241,7 +241,7 @@ class ReturJualController extends Controller
         $itemList = $this->item->getRows([
             'select' => [
                 'itemtransaksi.*',
-                'mstbarang.NamaBarang'
+                'mstbarang.NamaBarang',
             ],
             'where' => [
                 ['itemtransaksi.NoTrans', '=', $NoTrans],
@@ -250,24 +250,24 @@ class ReturJualController extends Controller
                 [
                     'table' => 'mstbarang',
                     'on' => ['mstbarang.IDBarang', 'itemtransaksi.IDBarang'],
-                    'param' => 'left'
-                ]
-            ]
+                    'param' => 'left',
+                ],
+            ],
         ])['data'];
 
         $dataPenjualan = $this->transaksi->getRow([
             'select' => [
-                'transaksi.*'
+                'transaksi.*',
             ],
             'where' => [
-                'NoTrans' => $data['NoReferensi']
-            ]
+                'NoTrans' => $data['NoReferensi'],
+            ],
         ])['data'];
 
         return view('transaksi.retur-jual.detail', [
             'data' => $data,
             'itemList' => $itemList,
-            'dataPenjualan' => $dataPenjualan
+            'dataPenjualan' => $dataPenjualan,
         ]);
     }
 
@@ -275,33 +275,33 @@ class ReturJualController extends Controller
     {
         try {
             $noTrans = $request->input('NoTrans');
-            if (!$noTrans) {
+            if (! $noTrans) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Nomor transaksi tidak ditemukan'
+                    'message' => 'Nomor transaksi tidak ditemukan',
                 ]);
             }
 
             $transaksi = $this->transaksi->where('NoTrans', $noTrans)->first();
 
-            if (!$transaksi) {
+            if (! $transaksi) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Transaksi tidak ditemukan'
+                    'message' => 'Transaksi tidak ditemukan',
                 ]);
             }
 
             if ($transaksi->JenisTrans !== 'RETUR JUAL') {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Transaksi bukan retur jual'
+                    'message' => 'Transaksi bukan retur jual',
                 ]);
             }
 
             $updateData = [
                 'TglVerifRetur' => now(),
                 'UserVerifRetur' => Auth::user()->IDUser ?? 'System',
-                'IsVerifRetur' => 1
+                'IsVerifRetur' => 1,
             ];
 
             $result = $this->transaksi->updateData($updateData, ['NoTrans' => $noTrans]);
@@ -309,18 +309,18 @@ class ReturJualController extends Controller
             if ($result) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Retur berhasil diproses'
+                    'message' => 'Retur berhasil diproses',
                 ]);
             } else {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Gagal memproses retur'
+                    'message' => 'Gagal memproses retur',
                 ]);
             }
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
             ]);
         }
     }

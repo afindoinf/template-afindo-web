@@ -3,8 +3,6 @@
 namespace Database\Factories;
 
 use App\Models\DiskonBarang;
-use App\Models\MstBarang;
-use App\Models\HargaSatuan;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -29,9 +27,9 @@ class DiskonBarangFactory extends Factory
             ['bawah' => 101, 'atas' => 500, 'diskon' => 15],
             ['bawah' => 501, 'atas' => 999999, 'diskon' => 20],
         ];
-        
+
         $selectedTier = $this->faker->randomElement($quantityTiers);
-        
+
         return [
             'NoUrut' => 1, // Will be set properly in configure method
             'JumlahBawah' => $selectedTier['bawah'],
@@ -62,9 +60,9 @@ class DiskonBarangFactory extends Factory
     public function forProduct(string $idBarang, string $idSatuan): static
     {
         return $this->state(function (array $attributes) use ($idBarang, $idSatuan) {
-            $diskonModel = new DiskonBarang();
+            $diskonModel = new DiskonBarang;
             $noUrut = $diskonModel->getNoUrut($idBarang, $idSatuan);
-            
+
             return [
                 'IDBarang' => $idBarang,
                 'IDSatuan' => $idSatuan,

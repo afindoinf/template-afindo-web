@@ -2,29 +2,28 @@
 
 namespace App\Http\Controllers;
 
-use DateTime;
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\View;
-use App\Models\Mstloket;
-use App\Models\Transaksi;
 use App\Models\MstPerson;
+use App\Models\Transaksi;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\View;
 
 class HomeController extends Controller
 {
     private $menu = 'Dashboard';
+
     private $akses;
 
     private $transaksi;
+
     private $mstperson;
 
     public function __construct()
     {
         View::share('menu', $this->menu);
         View::share('title', $this->menu);
-        $this->transaksi = new Transaksi();
-        $this->mstperson = new MstPerson();
+        $this->transaksi = new Transaksi;
+        $this->mstperson = new MstPerson;
         $this->akses = $this->getAkses();
     }
 
@@ -40,8 +39,8 @@ class HomeController extends Controller
                 [DB::raw('DATE(TanggalTrans)'), '<=', $tglakhir],
                 ['JenisTrans', '=', 'PENJUALAN'],
                 ['StatusTrans', '=', 'SELESAI'],
-                ['IsBayar', '=', 1]
-            ]
+                ['IsBayar', '=', 1],
+            ],
         ], true);
 
         $pendapatanBulanIni = $pendapatanResult['data'][0]->TotalPendapatan ?? 0;
@@ -49,8 +48,8 @@ class HomeController extends Controller
         $jumlahMemberResult = $this->mstperson->getRows([
             'select' => 'COUNT(*) as TotalMember',
             'where' => [
-                ['IsSupplier', '=', 0]
-            ]
+                ['IsSupplier', '=', 0],
+            ],
         ], true);
 
         $jumlahMember = $jumlahMemberResult['data'][0]->TotalMember ?? 0;
@@ -58,7 +57,7 @@ class HomeController extends Controller
         $dataPembelian = [];
         $tahunSekarang = date('Y');
         for ($bulan = 1; $bulan <= 12; $bulan++) {
-            $tglawal = $tahunSekarang . '-' . str_pad($bulan, 2, '0', STR_PAD_LEFT) . '-01';
+            $tglawal = $tahunSekarang.'-'.str_pad($bulan, 2, '0', STR_PAD_LEFT).'-01';
             $tglakhir = date('Y-m-t', strtotime($tglawal));
 
             $pembelianResult = $this->transaksi->getRows([
@@ -67,8 +66,8 @@ class HomeController extends Controller
                     [DB::raw('DATE(TanggalTrans)'), '>=', $tglawal],
                     [DB::raw('DATE(TanggalTrans)'), '<=', $tglakhir],
                     ['JenisTrans', '=', 'PEMBELIAN'],
-                    ['StatusTrans', '=', 'SELESAI']
-                ]
+                    ['StatusTrans', '=', 'SELESAI'],
+                ],
             ], true);
 
             $dataPembelian[] = round($pembelianResult['data'][0]->TotalPembelian ?? 0);
@@ -76,7 +75,7 @@ class HomeController extends Controller
 
         $dataPenjualan = [];
         for ($bulan = 1; $bulan <= 12; $bulan++) {
-            $tglawal = $tahunSekarang . '-' . str_pad($bulan, 2, '0', STR_PAD_LEFT) . '-01';
+            $tglawal = $tahunSekarang.'-'.str_pad($bulan, 2, '0', STR_PAD_LEFT).'-01';
             $tglakhir = date('Y-m-t', strtotime($tglawal));
 
             $penjualanResult = $this->transaksi->getRows([
@@ -85,8 +84,8 @@ class HomeController extends Controller
                     [DB::raw('DATE(TanggalTrans)'), '>=', $tglawal],
                     [DB::raw('DATE(TanggalTrans)'), '<=', $tglakhir],
                     ['JenisTrans', '=', 'PENJUALAN'],
-                    ['StatusTrans', '=', 'SELESAI']
-                ]
+                    ['StatusTrans', '=', 'SELESAI'],
+                ],
             ], true);
 
             $dataPenjualan[] = round($penjualanResult['data'][0]->TotalPenjualan ?? 0);
@@ -94,7 +93,7 @@ class HomeController extends Controller
 
         $bulan = [
             'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
         ];
 
         $maxPembelian = max($dataPembelian);

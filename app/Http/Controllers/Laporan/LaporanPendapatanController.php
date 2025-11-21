@@ -2,27 +2,29 @@
 
 namespace App\Http\Controllers\Laporan;
 
-use App\Models\Transaksi;
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\View;
-use Stevebauman\Purify\Facades\Purify;
-use Illuminate\Support\Facades\DB;
-use Barryvdh\DomPDF\Facade\Pdf;
-use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\LaporanPendapatanExport;
+use App\Http\Controllers\Controller;
+use App\Models\Transaksi;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Stevebauman\Purify\Facades\Purify;
 
 class LaporanPendapatanController extends Controller
 {
     private $menu = 'Laporan Pendapatan';
+
     private $transaksi;
+
     private $akses;
 
     public function __construct()
     {
         View::share('menu', $this->menu);
         View::share('title', $this->menu);
-        $this->transaksi = new Transaksi();
+        $this->transaksi = new Transaksi;
         $this->akses = $this->getAkses();
     }
 
@@ -30,57 +32,57 @@ class LaporanPendapatanController extends Controller
     {
         $columns = [
             [
-                "data" => "DT_RowIndex",
-                "orderable" => false,
-                "searchable" => false,
-                "name" => "No",
-                "class" => "text-center",
-                "cetak" => true,
-                "width" => "5%"
+                'data' => 'DT_RowIndex',
+                'orderable' => false,
+                'searchable' => false,
+                'name' => 'No',
+                'class' => 'text-center',
+                'cetak' => true,
+                'width' => '5%',
             ],
             [
-                "data" => "TanggalTrans",
-                "name" => "Tanggal",
-                "cetak" => true
+                'data' => 'TanggalTrans',
+                'name' => 'Tanggal',
+                'cetak' => true,
             ],
             [
-                "data" => "JumlahTransaksi",
-                "name" => "Jumlah Transaksi",
-                "class" => "text-center",
-                "cetak" => true
+                'data' => 'JumlahTransaksi',
+                'name' => 'Jumlah Transaksi',
+                'class' => 'text-center',
+                'cetak' => true,
             ],
             [
-                "data" => "TotalPendapatan",
-                "name" => "Total Pendapatan",
-                "class" => "text-right",
-                "cetak" => true
-            ]
+                'data' => 'TotalPendapatan',
+                'name' => 'Total Pendapatan',
+                'class' => 'text-right',
+                'cetak' => true,
+            ],
         ];
 
         $buttons = [];
         if ($this->akses->PrintData) {
             $buttons[] = [
-                "type" => "pdf",
-                "label" => "Cetak PDF",
-                "url" => url('laporan-pendapatan/cetak-pdf'),
+                'type' => 'pdf',
+                'label' => 'Cetak PDF',
+                'url' => url('laporan-pendapatan/cetak-pdf'),
             ];
             $buttons[] = [
-                "type" => "excel",
-                "label" => "Export Excel",
-                "url" => url('laporan-pendapatan/export-excel'),
+                'type' => 'excel',
+                'label' => 'Export Excel',
+                'url' => url('laporan-pendapatan/export-excel'),
             ];
         }
 
         $config = [
-            "ajaxUrl" => url('laporan-pendapatan/listdata'),
-            "columns" => $columns,
-            "buttons" => $buttons,
-            "title" => "Laporan Pendapatan Harian"
+            'ajaxUrl' => url('laporan-pendapatan/listdata'),
+            'columns' => $columns,
+            'buttons' => $buttons,
+            'title' => 'Laporan Pendapatan Harian',
         ];
 
         return view('laporan.pendapatan.index', [
             'config' => $config,
-            'title' => 'Laporan Pendapatan'
+            'title' => 'Laporan Pendapatan',
         ]);
     }
 
@@ -91,22 +93,22 @@ class LaporanPendapatanController extends Controller
         $tgl = Purify::clean($params['tanggal']) ?? '';
         unset($params['tanggal']);
         if ($tgl != '') {
-            $tgl = explode(" - ", $tgl);
+            $tgl = explode(' - ', $tgl);
             $tglawal = date('Y-m-d', strtotime($tgl[0]));
             $tglakhir = date('Y-m-d', strtotime($tgl[1]));
         } else {
-            $tglawal = date("Y-m-d", strtotime('-1 month'));
+            $tglawal = date('Y-m-d', strtotime('-1 month'));
             $tglakhir = date('Y-m-d');
         }
 
-        $params['select'] = "DATE(TanggalTrans) as TanggalTrans, COUNT(*) as JumlahTransaksi, SUM(NominalDebet) as TotalPendapatan";
+        $params['select'] = 'DATE(TanggalTrans) as TanggalTrans, COUNT(*) as JumlahTransaksi, SUM(NominalDebet) as TotalPendapatan';
 
         $params['where'] = [
             [DB::raw('DATE(TanggalTrans)'), '>=', $tglawal],
             [DB::raw('DATE(TanggalTrans)'), '<=', $tglakhir],
             ['JenisTrans', '=', 'PENJUALAN'],
             ['StatusTrans', '=', 'SELESAI'],
-            ['IsBayar', '=', 1]
+            ['IsBayar', '=', 1],
         ];
 
         $params['groupBy'] = 'TanggalTrans';
@@ -135,26 +137,26 @@ class LaporanPendapatanController extends Controller
 
         $tgl = isset($params['tanggal']) ? Purify::clean($params['tanggal']) : '';
         if ($tgl != '') {
-            $tgl = explode(" - ", $tgl);
+            $tgl = explode(' - ', $tgl);
             $tglawal = date('Y-m-d', strtotime($tgl[0]));
             $tglakhir = date('Y-m-d', strtotime($tgl[1]));
         } else {
-            $tglawal = date("Y-m-d", strtotime('-1 month'));
+            $tglawal = date('Y-m-d', strtotime('-1 month'));
             $tglakhir = date('Y-m-d');
         }
 
         // Parameter untuk getDatatable
         $datatableParams = [
-            'select' => "DATE(TanggalTrans) as TanggalTrans, COUNT(*) as JumlahTransaksi, SUM(NominalDebet) as TotalPendapatan",
+            'select' => 'DATE(TanggalTrans) as TanggalTrans, COUNT(*) as JumlahTransaksi, SUM(NominalDebet) as TotalPendapatan',
             'where' => [
                 [DB::raw('DATE(TanggalTrans)'), '>=', $tglawal],
                 [DB::raw('DATE(TanggalTrans)'), '<=', $tglakhir],
                 ['JenisTrans', '=', 'PENJUALAN'],
                 ['StatusTrans', '=', 'SELESAI'],
-                ['IsBayar', '=', 1]
+                ['IsBayar', '=', 1],
             ],
             'groupBy' => 'TanggalTrans',
-            'order_by' => 'TanggalTrans asc'
+            'order_by' => 'TanggalTrans asc',
         ];
 
         // Menggunakan getDatatable dengan result_array = true untuk mendapatkan data mentah
@@ -163,18 +165,18 @@ class LaporanPendapatanController extends Controller
 
         $pdf = Pdf::loadView('laporan.pendapatan.cetak-pdf', [
             'data' => $data,
-            'periode' => date('d-m-Y', strtotime($tglawal)) . ' s/d ' . date('d-m-Y', strtotime($tglakhir))
+            'periode' => date('d-m-Y', strtotime($tglawal)).' s/d '.date('d-m-Y', strtotime($tglakhir)),
         ]);
 
         $pdf->setPaper('A4', 'portrait');
 
-        return $pdf->stream('laporan-pendapatan-' . date('Y-m-d') . '.pdf');
+        return $pdf->stream('laporan-pendapatan-'.date('Y-m-d').'.pdf');
     }
 
     public function getExportExcel(Request $request)
     {
         $params = $request->all();
 
-        return Excel::download(new LaporanPendapatanExport($params), 'laporan-pendapatan-' . date('Y-m-d') . '.xlsx');
+        return Excel::download(new LaporanPendapatanExport($params), 'laporan-pendapatan-'.date('Y-m-d').'.xlsx');
     }
 }

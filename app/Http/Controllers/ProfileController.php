@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\MstUser;
-use App\Models\MstProvinsi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -16,8 +15,8 @@ class ProfileController extends Controller
 
     public function __construct()
     {
-        View::share('title', "Profil");
-        $this->user = new MstUser();
+        View::share('title', 'Profil');
+        $this->user = new MstUser;
     }
 
     public function index()
@@ -28,8 +27,8 @@ class ProfileController extends Controller
         if ($user) {
             $x['data'] = $this->user->getRow([
                 'where' => [
-                    'IDUser' => $user->IDUser
-                ]
+                    'IDUser' => $user->IDUser,
+                ],
             ])['data'];
         }
 
@@ -75,12 +74,14 @@ class ProfileController extends Controller
                 session()->put('user', $updatedUser);
 
                 DB::commit();
+
                 return response()->json(['status' => true, 'message' => "Berhasil $pesan"], 200);
             } else {
                 return response()->json(['status' => false, 'message' => "Mohon maaf gagal $pesan"], 200);
             }
         } catch (\Exception $e) {
             DB::rollBack();
+
             return response()->json(['status' => false, 'message' => $e->getMessage()], 200);
         }
     }

@@ -2,15 +2,15 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Stevebauman\Purify\Facades\Purify;
 use App\MyModel;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MstUser extends MyModel
 {
     use HasFactory;
 
     public $timestamps = false;
+
     protected $table = 'mstuser';
 
     protected $fillable = [
@@ -23,23 +23,24 @@ class MstUser extends MyModel
         'NoHP',
         'IsAktif',
         'KodeLevel',
-        'Email'
+        'Email',
     ];
 
     public function getKode()
     {
-        $tahun = date("Y");
-        $data = self::select("IDUser AS kode")
-            ->where('IDUser', 'like', '%' . $tahun . '%')
-            ->orderByRaw("RIGHT(IDUser, 6) DESC")
+        $tahun = date('Y');
+        $data = self::select('IDUser AS kode')
+            ->where('IDUser', 'like', '%'.$tahun.'%')
+            ->orderByRaw('RIGHT(IDUser, 6) DESC')
             ->first();
         if ($data) {
             $kode = substr($data->kode, -6) + 1;
         } else {
-            $kode =  1;
+            $kode = 1;
         }
-        $bikin_kode = str_pad($kode, 6, "0", STR_PAD_LEFT);
-        $kode_jadi = 'USR-' . $tahun . '-' . $bikin_kode;
+        $bikin_kode = str_pad($kode, 6, '0', STR_PAD_LEFT);
+        $kode_jadi = 'USR-'.$tahun.'-'.$bikin_kode;
+
         return $kode_jadi;
     }
 
@@ -51,6 +52,7 @@ class MstUser extends MyModel
     protected $hidden = [
         'Password', 'remember_token',
     ];
+
     public function getAuthPassword()
     {
         return $this->Password;

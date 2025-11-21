@@ -3,18 +3,19 @@
 namespace App\Models;
 
 use App\MyModel;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Support\Facades\DB;
 
 class PenyesuaianStok extends MyModel
 {
-
     use HasFactory;
 
     public $timestamps = false;
+
     protected $table = 'penyesuaianstok';
+
     protected $primaryKey = 'NoPenyesuaian';
+
     public $incrementing = false;
 
     protected $fillable = [
@@ -26,7 +27,7 @@ class PenyesuaianStok extends MyModel
         'TglExp',
         'TglPenyesuaian',
         'Stok',
-        'StokLama'
+        'StokLama',
     ];
 
     public function hitungStok($idBarang, $idSatuan, $kodeBatch)
@@ -41,7 +42,7 @@ class PenyesuaianStok extends MyModel
             ->orderBy('TglPenyesuaian', 'desc')
             ->first();
         if ($penyesuaian) {
-            //$stok = (@$penyesuaian->Stok ?? 0) * (@$penyesuaian->Konversi ?? 1);
+            // $stok = (@$penyesuaian->Stok ?? 0) * (@$penyesuaian->Konversi ?? 1);
             $stok = (@$penyesuaian->Stok ?? 0);
             $akhirPenyesuaian = @$penyesuaian->TglPenyesuaian;
         }
@@ -54,7 +55,7 @@ class PenyesuaianStok extends MyModel
             ->select(
                 'itemtransaksi.*',
                 'transaksi.TanggalTrans',
-                //DB::raw('(COALESCE(itemtransaksi.QtyDebet, 0) - COALESCE(itemtransaksi.QtyKredit, 0)) * COALESCE(itemtransaksi.Konversi, 1) as StokMovement')
+                // DB::raw('(COALESCE(itemtransaksi.QtyDebet, 0) - COALESCE(itemtransaksi.QtyKredit, 0)) * COALESCE(itemtransaksi.Konversi, 1) as StokMovement')
                 DB::raw('(COALESCE(itemtransaksi.QtyDebet, 0) - COALESCE(itemtransaksi.QtyKredit, 0)) as StokMovement')
             )
             ->orderBy('transaksi.TanggalTrans', 'desc')
@@ -69,6 +70,7 @@ class PenyesuaianStok extends MyModel
     public function getKodeTrans()
     {
         $monthYear = date('my');
-        return $this->createId('STK-' . $monthYear, 'NoPenyesuaian', $this->table);
+
+        return $this->createId('STK-'.$monthYear, 'NoPenyesuaian', $this->table);
     }
 }

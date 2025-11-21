@@ -2,17 +2,21 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\MyModel;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MstPerson extends MyModel
 {
     use HasFactory;
 
     public $timestamps = false;
+
     protected $table = 'mstperson';
+
     protected $primaryKey = 'IDPerson';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = [
@@ -44,53 +48,55 @@ class MstPerson extends MyModel
         'CDOB',
         'FileCDOB',
         'Spesimen',
-        'FileSpesimen'
+        'FileSpesimen',
     ];
 
     protected $casts = [
         'TglRegistrasi' => 'datetime',
-        'TglVerifikasi' => 'datetime'
+        'TglVerifikasi' => 'datetime',
     ];
 
     public function getKodeMember()
     {
         $tahun = date('y'); // Ambil 2 digit tahun terakhir
-        $prefix = $tahun . '-PL';
-        
-        $data = self::select("IDPerson AS kode")
-            ->where('IDPerson', 'like', $prefix . '%')
-            ->orderByRaw("IDPerson DESC")
+        $prefix = $tahun.'-PL';
+
+        $data = self::select('IDPerson AS kode')
+            ->where('IDPerson', 'like', $prefix.'%')
+            ->orderByRaw('IDPerson DESC')
             ->first();
-        
+
         if ($data) {
-            $kode = (int)substr($data->kode, 6) + 1;
+            $kode = (int) substr($data->kode, 6) + 1;
         } else {
             $kode = 1;
         }
-        
-        $bikin_kode = str_pad($kode, 4, "0", STR_PAD_LEFT);
-        $kode_jadi = $prefix . $bikin_kode;
+
+        $bikin_kode = str_pad($kode, 4, '0', STR_PAD_LEFT);
+        $kode_jadi = $prefix.$bikin_kode;
+
         return $kode_jadi;
     }
 
     public function getKodeSupplier()
     {
         $tahun = date('y'); // Ambil 2 digit tahun terakhir
-        $prefix = $tahun . '-SP';
-        
-        $data = self::select("IDPerson AS kode")
-            ->where('IDPerson', 'like', $prefix . '%')
-            ->orderByRaw("IDPerson DESC")
+        $prefix = $tahun.'-SP';
+
+        $data = self::select('IDPerson AS kode')
+            ->where('IDPerson', 'like', $prefix.'%')
+            ->orderByRaw('IDPerson DESC')
             ->first();
-        
+
         if ($data) {
-            $kode = (int)substr($data->kode, 6) + 1;
+            $kode = (int) substr($data->kode, 6) + 1;
         } else {
             $kode = 1;
         }
-        
-        $bikin_kode = str_pad($kode, 4, "0", STR_PAD_LEFT);
-        $kode_jadi = $prefix . $bikin_kode;
+
+        $bikin_kode = str_pad($kode, 4, '0', STR_PAD_LEFT);
+        $kode_jadi = $prefix.$bikin_kode;
+
         return $kode_jadi;
     }
 }

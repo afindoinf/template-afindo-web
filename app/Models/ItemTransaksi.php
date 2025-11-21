@@ -2,16 +2,19 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\MyModel;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class ItemTransaksi extends MyModel
 {
     use HasFactory;
 
     public $timestamps = false;
+
     protected $table = 'itemtransaksi';
+
     protected $primaryKey = ['NoUrut', 'NoTrans'];
+
     public $incrementing = false;
 
     protected $fillable = [
@@ -30,11 +33,11 @@ class ItemTransaksi extends MyModel
         'TglExp',
         'NilaiHPP',
         'DiskonProsen',
-        'DiskonNominal'
+        'DiskonNominal',
     ];
 
     protected $casts = [
-        'TglExp' => 'datetime'
+        'TglExp' => 'datetime',
     ];
 
     public function transaksi()

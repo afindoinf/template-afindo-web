@@ -21,19 +21,20 @@ class MstBarangFactory extends Factory
     {
         $productTypes = [
             'Obat Keras', 'Obat Bebas', 'Obat Bebas Terbatas', 'Suplemen',
-            'Alat Kesehatan', 'Kosmetik', 'Makanan Kesehatan'
+            'Alat Kesehatan', 'Kosmetik', 'Makanan Kesehatan',
         ];
 
         $brands = [
             'Kimia Farma', 'Kalbe', 'Dexa Medica', 'Sanbe', 'Phapros',
-            'Tempo Scan', 'Combiphar', 'Novell', 'Mahakam Beta', 'Bernofarm'
+            'Tempo Scan', 'Combiphar', 'Novell', 'Mahakam Beta', 'Bernofarm',
         ];
 
         $packages = ['Strip', 'Botol', 'Tube', 'Sachet', 'Vial', 'Ampul', 'Kapsul'];
 
         return [
             'IDBarang' => function () {
-                $model = new MstBarang();
+                $model = new MstBarang;
+
                 return $model->getKode();
             },
             'NamaBarang' => $this->faker->randomElement([
@@ -46,8 +47,8 @@ class MstBarangFactory extends Factory
                 'Bodrex',
                 'Promag',
                 'OBH Combi',
-                'Mylanta'
-            ]) . ' ' . $this->faker->randomElement(['Tab', 'Cap', 'Syr', 'Sol', 'Cr']),
+                'Mylanta',
+            ]).' '.$this->faker->randomElement(['Tab', 'Cap', 'Syr', 'Sol', 'Cr']),
             'Gambar1' => null,
             'Gambar2' => null,
             'Gambar3' => null,
@@ -64,6 +65,4 @@ class MstBarangFactory extends Factory
             'IsAktif' => 1,
         ];
     }
-
-
 }

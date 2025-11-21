@@ -3,8 +3,6 @@
 namespace Database\Factories;
 
 use App\Models\FiturLevel;
-use App\Models\AksesLevel;
-use App\Models\ServerFitur;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

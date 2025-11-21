@@ -29,12 +29,13 @@ class AksesLevelFactory extends Factory
             ['nama' => 'User'],
             ['nama' => 'Guest'],
         ];
-        
+
         $selectedLevel = $this->faker->randomElement($accessLevels);
-        
+
         return [
             'KodeLevel' => function () {
-                $model = new AksesLevel();
+                $model = new AksesLevel;
+
                 return $model->get_kode();
             },
             'NamaLevel' => $selectedLevel['nama'],

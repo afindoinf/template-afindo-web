@@ -3,22 +3,26 @@
 namespace App\Exports;
 
 use App\Models\Transaksi;
+use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use Maatwebsite\Excel\Concerns\WithTitle;
-use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Stevebauman\Purify\Facades\Purify;
-use Illuminate\Support\Facades\DB;
 
-class LaporanPenjualanExport implements FromCollection, WithHeadings, WithMapping, WithStyles, WithTitle, WithColumnWidths
+class LaporanPenjualanExport implements FromCollection, WithColumnWidths, WithHeadings, WithMapping, WithStyles, WithTitle
 {
     protected $params;
+
     protected $tglawal;
+
     protected $tglakhir;
+
     protected $member;
+
     protected $status;
 
     public function __construct($params)
@@ -28,11 +32,11 @@ class LaporanPenjualanExport implements FromCollection, WithHeadings, WithMappin
         // Handle tanggal parameter dengan aman
         $tgl = isset($params['tanggal']) ? Purify::clean($params['tanggal']) : '';
         if ($tgl != '') {
-            $tgl = explode(" - ", $tgl);
+            $tgl = explode(' - ', $tgl);
             $this->tglawal = date('Y-m-d', strtotime($tgl[0]));
             $this->tglakhir = date('Y-m-d', strtotime($tgl[1]));
         } else {
-            $this->tglawal = date("Y-m-d", strtotime('-1 month'));
+            $this->tglawal = date('Y-m-d', strtotime('-1 month'));
             $this->tglakhir = date('Y-m-d');
         }
 
@@ -59,20 +63,21 @@ class LaporanPenjualanExport implements FromCollection, WithHeadings, WithMappin
             $where[] = ['transaksi.StatusFaktur', '=', $this->status];
         }
 
-        $transaksi = new Transaksi();
+        $transaksi = new Transaksi;
+
         return collect($transaksi->getRows([
             'where' => $where,
             'join' => [
                 [
                     'table' => 'mstperson',
                     'on' => ['mstperson.IDPerson', 'transaksi.IDPerson'],
-                    'param' => 'left'
+                    'param' => 'left',
                 ],
                 [
                     'table' => 'transaksi AS t1',
                     'on' => ['transaksi.NoTrans', 't1.NoReferensi'],
-                    'param' => 'left'
-                ]
+                    'param' => 'left',
+                ],
             ],
             'select' => [
                 'transaksi.NoTrans',
@@ -126,9 +131,9 @@ class LaporanPenjualanExport implements FromCollection, WithHeadings, WithMappin
                 'transaksi.FileFakturPajak',
                 'transaksi.AlasanRetur',
                 'mstperson.NamaUsaha',
-                'IF(transaksi.MetodeBayar = "COD", transaksi.TanggalTrans, t1.TanggalTrans) AS TglBayar'
+                'IF(transaksi.MetodeBayar = "COD", transaksi.TanggalTrans, t1.TanggalTrans) AS TglBayar',
             ],
-            'order_by' => 'transaksi.TanggalTrans'
+            'order_by' => 'transaksi.TanggalTrans',
         ])['data']);
     }
 
@@ -146,13 +151,14 @@ class LaporanPenjualanExport implements FromCollection, WithHeadings, WithMappin
             'Tanggal Jatuh Tempo',
             'Tanggal Bayar',
             'Total Penjualan',
-            'Status Faktur'
+            'Status Faktur',
         ];
     }
 
     public function map($row): array
     {
         static $no = 1;
+
         return [
             $no++,
             date('d-m-Y', strtotime($row['TanggalTrans'])),
@@ -165,7 +171,7 @@ class LaporanPenjualanExport implements FromCollection, WithHeadings, WithMappin
             date('d-m-Y', strtotime($row['TglJatuhTempo'])),
             $row['TglBayar'] ? date('d-m-Y', strtotime($row['TglBayar'])) : '',
             displayNominal($row['TotalTagihan']),
-            $row['StatusFaktur']
+            $row['StatusFaktur'],
         ];
     }
 
@@ -199,8 +205,8 @@ class LaporanPenjualanExport implements FromCollection, WithHeadings, WithMappin
                 ],
                 'fill' => [
                     'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => 'E2E8F0']
-                ]
+                    'startColor' => ['rgb' => 'E2E8F0'],
+                ],
             ],
             // Style untuk kolom angka (Total Penjualan)
             'K:K' => [

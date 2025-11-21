@@ -48,8 +48,78 @@ function formatCurrency(amount) {
     return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
 
+/**
+ * Format currency with decimals, using Indonesian style (thousands '.' and decimals ',')
+ * @param {number} amount
+ * @param {number} decimals
+ * @returns {string}
+ */
+function formatCurrencyWithDecimal(amount, decimals = 2) {
+    if (amount == null || isNaN(amount)) return '';
+    const n = Number(amount);
+    const parts = n.toFixed(decimals).split('.');
+    const intPart = parts[0].toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const fracPart = parts[1] || '';
+    return decimals > 0 ? `${intPart},${fracPart}` : intPart;
+}
+
+/**
+ * Apply currency formatting behavior to inputs
+ * Adds event listeners to format on input/blur and formats initial values
+ * @param {string} selector CSS selector for inputs (default: '.currency-input')
+ */
+function initCurrencyInputs(selector = '.currency-input') {
+    const formatInput = (el) => {
+        const allowDecimal = el.dataset.decimal === 'true';
+        const decimals = el.dataset.decimals ? parseInt(el.dataset.decimals, 10) : 0;
+        if (allowDecimal) {
+            let val = (el.value || '').toString();
+            val = val.replace(/[^0-9,\.]/g, '');
+            val = val.replace(/\./g, '');
+            const parts = val.split(',');
+            const intRaw = (parts[0] || '').replace(/\D/g, '');
+            const fracRaw = (parts[1] || '').replace(/\D/g, '').slice(0, Math.max(0, decimals));
+            const intFormatted = intRaw ? intRaw.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
+            el.value = decimals > 0 && fracRaw !== '' ? `${intFormatted},${fracRaw}` : intFormatted;
+        } else {
+            const raw = el.value ? el.value.toString().replace(/\./g, '').replace(/[^0-9]/g, '') : '';
+            el.value = raw ? formatCurrency(parseInt(raw, 10)) : '';
+        }
+    };
+    document.querySelectorAll(selector).forEach((el) => {
+        el.addEventListener('input', () => formatInput(el));
+        el.addEventListener('blur', () => formatInput(el));
+        formatInput(el);
+    });
+}
+
+/**
+ * Get unformatted numeric value from a currency input element
+ * @param {HTMLInputElement} el
+ * @returns {number}
+ */
+function getCurrencyValue(el) {
+    return parseFormattedNumber(el.value);
+}
+
+/**
+ * Parse formatted currency string with decimals (e.g., '1.234,56' -> 1234.56)
+ * @param {string} formatted
+ * @returns {number}
+ */
+function parseFormattedDecimal(formatted) {
+    if (!formatted) return 0;
+    const cleaned = formatted.toString().replace(/\./g, '').replace(/,/g, '.').replace(/[^0-9\.]/g, '');
+    const n = parseFloat(cleaned);
+    return isNaN(n) ? 0 : n;
+}
+
 // Make functions available globally
 window.displayNominal = displayNominal;
 window.formatNumber = formatNumber;
 window.parseFormattedNumber = parseFormattedNumber;
 window.formatCurrency = formatCurrency;
+window.formatCurrencyWithDecimal = formatCurrencyWithDecimal;
+window.initCurrencyInputs = initCurrencyInputs;
+window.getCurrencyValue = getCurrencyValue;
+window.parseFormattedDecimal = parseFormattedDecimal;

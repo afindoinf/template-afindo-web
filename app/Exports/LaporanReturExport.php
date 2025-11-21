@@ -2,39 +2,41 @@
 
 namespace App\Exports;
 
+use App\Models\MstPerson;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
-use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithStyles;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
-use App\Models\MstPerson;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class LaporanReturExport implements FromCollection, WithHeadings, WithMapping, WithColumnWidths, WithStyles
+class LaporanReturExport implements FromCollection, WithColumnWidths, WithHeadings, WithMapping, WithStyles
 {
     protected $tanggal;
+
     protected $member;
+
     protected $person;
 
     public function __construct($params = [])
     {
         $this->tanggal = $params['tanggal'] ?? '';
         $this->member = $params['member'] ?? '';
-        $this->person = new MstPerson();
+        $this->person = new MstPerson;
     }
 
     public function collection()
     {
         if ($this->tanggal != '') {
-            $tgl = explode(" - ", $this->tanggal);
+            $tgl = explode(' - ', $this->tanggal);
             $tglawal = date('Y-m-d', strtotime($tgl[0]));
             $tglakhir = date('Y-m-d', strtotime($tgl[1]));
         } else {
-            $tglawal = date("Y-m-d", strtotime('-1 month'));
+            $tglawal = date('Y-m-d', strtotime('-1 month'));
             $tglakhir = date('Y-m-d');
         }
 
@@ -42,7 +44,7 @@ class LaporanReturExport implements FromCollection, WithHeadings, WithMapping, W
             ->select([
                 'transaksi.*',
                 'mstperson.NamaUsaha',
-                'mstperson.NamaPIC'
+                'mstperson.NamaPIC',
             ])
             ->leftJoin('mstperson', 'mstperson.IDPerson', '=', 'transaksi.IDPerson')
             ->where('TanggalTrans', '>=', $tglawal)
@@ -50,7 +52,7 @@ class LaporanReturExport implements FromCollection, WithHeadings, WithMapping, W
             ->where('JenisTrans', '=', 'RETUR JUAL')
             ->where('IsVerifRetur', '=', 1);
 
-        if (!empty($this->member)) {
+        if (! empty($this->member)) {
             $query->where('transaksi.IDPerson', '=', my_decrypt($this->member));
         }
 
@@ -69,13 +71,14 @@ class LaporanReturExport implements FromCollection, WithHeadings, WithMapping, W
             'Nominal Retur',
             'Tagihan Setelah Retur',
             'Tanggal Verifikasi',
-            'User Verifikasi'
+            'User Verifikasi',
         ];
     }
 
     public function map($row): array
     {
         static $no = 1;
+
         return [
             $no++,
             date('d/m/Y', strtotime($row->TanggalTrans)),
@@ -86,7 +89,7 @@ class LaporanReturExport implements FromCollection, WithHeadings, WithMapping, W
             displayNominal($row->NominalRetur ?? 0),
             displayNominal($row->TagihanSetelahRetur ?? 0),
             $row->TglVerifRetur ? date('d/m/Y', strtotime($row->TglVerifRetur)) : '-',
-            $row->UserVerifRetur ?? '-'
+            $row->UserVerifRetur ?? '-',
         ];
     }
 
@@ -113,24 +116,24 @@ class LaporanReturExport implements FromCollection, WithHeadings, WithMapping, W
                 'font' => ['bold' => true],
                 'fill' => [
                     'fillType' => Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => 'E2E8F0']
+                    'startColor' => ['rgb' => 'E2E8F0'],
                 ],
                 'alignment' => [
                     'horizontal' => Alignment::HORIZONTAL_CENTER,
-                    'vertical' => Alignment::VERTICAL_CENTER
+                    'vertical' => Alignment::VERTICAL_CENTER,
                 ],
                 'borders' => [
                     'allBorders' => [
-                        'borderStyle' => Border::BORDER_THIN
-                    ]
-                ]
+                        'borderStyle' => Border::BORDER_THIN,
+                    ],
+                ],
             ],
             'A:J' => [
                 'borders' => [
                     'allBorders' => [
-                        'borderStyle' => Border::BORDER_THIN
-                    ]
-                ]
+                        'borderStyle' => Border::BORDER_THIN,
+                    ],
+                ],
             ],
             'A:A' => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER]],
             'B:B' => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER]],

@@ -39,12 +39,13 @@ class MstProdukTipeFactory extends Factory
             'Injeksi & Infus',
             'Radiologi',
             'Laboratorium',
-            'Dental Care'
+            'Dental Care',
         ];
-        
+
         return [
             'IDProdukTipe' => function () {
-                $model = new MstProdukTipe();
+                $model = new MstProdukTipe;
+
                 return $model->getKode();
             },
             'NamaProdukTipe' => $this->faker->unique()->randomElement($productTypes),

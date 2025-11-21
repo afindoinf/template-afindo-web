@@ -53,11 +53,11 @@ class MstProvinsiFactory extends Factory
             ['id' => '81', 'nama' => 'Maluku'],
             ['id' => '82', 'nama' => 'Maluku Utara'],
             ['id' => '91', 'nama' => 'Papua Barat'],
-            ['id' => '94', 'nama' => 'Papua']
+            ['id' => '94', 'nama' => 'Papua'],
         ];
-        
+
         $selectedProvince = $this->faker->randomElement($provinces);
-        
+
         return [
             'IDProv' => $selectedProvince['id'],
             'NamaProv' => $selectedProvince['nama'],

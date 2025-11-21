@@ -21,10 +21,10 @@ return new class extends Migration
             $table->string('NamaSatuan', 100)->nullable();
             $table->double('NilaiHPP')->nullable();
             $table->double('LastHargaBeli')->nullable();
-            
+
             // Composite primary key
             $table->primary(['IDSatuan', 'IDBarang']);
-            
+
             // Foreign key constraints
             $table->foreign('IDSatuan')->references('IDSatuan')->on('mstsatuan');
             $table->foreign('IDBarang')->references('IDBarang')->on('mstbarang');

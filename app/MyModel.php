@@ -2,15 +2,16 @@
 
 namespace App;
 
-use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
-use Yajra\DataTables\Facades\DataTables;
-use Stevebauman\Purify\Facades\Purify;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Stevebauman\Purify\Facades\Purify;
+use Yajra\DataTables\Facades\DataTables;
 
 class MyModel extends Model
 {
     protected $prefix = 'URUT';
+
     public $useAlias = false;
 
     public function uploadFile($fileName, $uploadPath, $allowedFile = ['jpg', 'png'], $maxFileSize = 2048, $oldFile = '')
@@ -18,51 +19,52 @@ class MyModel extends Model
         if (is_array(request()->file($fileName))) {
             return $this->uploadFileMulti($fileName, $uploadPath, $allowedFile, $maxFileSize, $oldFile);
         }
-        //validation
+        // validation
         $maxSize = $maxFileSize;
         $file = request()->file($fileName);
         if ($file->getSize() > $maxSize * 1024) {
             return [
                 'status' => false,
-                'message' => 'Ukuran file tidak boleh melebihi ' . $maxSize . ' KB'
+                'message' => 'Ukuran file tidak boleh melebihi '.$maxSize.' KB',
             ];
         }
 
-        $uploadPath = 'public/' . $uploadPath;
+        $uploadPath = 'public/'.$uploadPath;
         // Pengecekan apakah path folder tersedia
-        if (!Storage::exists($uploadPath)) {
+        if (! Storage::exists($uploadPath)) {
             // Jika tidak tersedia, maka membuat direktori
             Storage::makeDirectory($uploadPath);
 
-            if (!Storage::exists($uploadPath)) {
+            if (! Storage::exists($uploadPath)) {
                 return ['status' => false, 'message' => 'folder untuk upload tidak tersedia.'];
             }
         }
 
         // Pengecekan apakah folder writable
-        if (!is_writable(Storage::path($uploadPath))) {
+        if (! is_writable(Storage::path($uploadPath))) {
             return ['status' => false, 'message' => 'folder untuk upload tidak dapat dimodifikasi.'];
         }
         if (request()->hasFile($fileName) && request()->file($fileName)->isValid()) {
             $file = request()->file($fileName);
 
             // Periksa apakah tipe file diizinkan
-            if (!empty($allowedFile) && !in_array($file->extension(), $allowedFile)) {
+            if (! empty($allowedFile) && ! in_array($file->extension(), $allowedFile)) {
                 return ['status' => false, 'message' => 'extensi file tidak didukung.'];
             }
 
             // Generate nama unik untuk file
-            $uniqueFileName = uniqid() . '_' . time() . '.' . $file->extension();
+            $uniqueFileName = uniqid().'_'.time().'.'.$file->extension();
 
             // hapus file lama
-            if ($oldFile !== '' && Storage::exists($uploadPath . '/' . $oldFile)) {
-                Storage::delete($uploadPath . '/' . $oldFile);
+            if ($oldFile !== '' && Storage::exists($uploadPath.'/'.$oldFile)) {
+                Storage::delete($uploadPath.'/'.$oldFile);
             }
             // Simpan file ke direktori yang ditentukan
             if ($file->storeAs($uploadPath, $uniqueFileName)) {
                 return ['status' => true, 'message' => 'berhasil mengupload file.', 'data' => $uniqueFileName];
             }
         }
+
         return ['status' => false, 'message' => 'gagal mengupload file.'];
     }
 
@@ -72,58 +74,60 @@ class MyModel extends Model
         $files = request()->file($fileName) ?? [];
         $uploadedFiles = [];
         $errors = [];
-        $uploadPath = 'public/' . $uploadPath;
+        $uploadPath = 'public/'.$uploadPath;
 
         foreach ($files as $file) {
             if ($file->getSize() > $maxSize * 1024) {
-                $errors[] = 'Ukuran file ' . $file->getClientOriginalName() . ' tidak boleh melebihi ' . $maxSize . ' KB';
+                $errors[] = 'Ukuran file '.$file->getClientOriginalName().' tidak boleh melebihi '.$maxSize.' KB';
+
                 continue;
             }
 
-            if (!Storage::exists($uploadPath)) {
+            if (! Storage::exists($uploadPath)) {
                 Storage::makeDirectory($uploadPath);
             }
 
-            if (!is_writable(Storage::path($uploadPath))) {
+            if (! is_writable(Storage::path($uploadPath))) {
                 return ['status' => false, 'message' => 'Folder tidak dapat dimodifikasi.'];
             }
 
             if ($file->isValid()) {
-                if (!in_array($file->extension(), $allowedFile)) {
-                    $errors[] = 'Ekstensi file ' . $file->getClientOriginalName() . ' tidak didukung.';
+                if (! in_array($file->extension(), $allowedFile)) {
+                    $errors[] = 'Ekstensi file '.$file->getClientOriginalName().' tidak didukung.';
+
                     continue; // Skip invalid file
                 }
 
-                $uniqueFileName = uniqid() . '_' . $file->getClientOriginalName();
+                $uniqueFileName = uniqid().'_'.$file->getClientOriginalName();
 
-                if ($oldFile !== '' && Storage::exists($uploadPath . '/' . $oldFile)) {
-                    Storage::delete($uploadPath . '/' . $oldFile);
+                if ($oldFile !== '' && Storage::exists($uploadPath.'/'.$oldFile)) {
+                    Storage::delete($uploadPath.'/'.$oldFile);
                 }
 
                 $res = $file->storeAs($uploadPath, $uniqueFileName);
                 if ($res) {
                     $uploadedFiles[] = $uniqueFileName;
                 } else {
-                    $errors[] = 'Gagal mengupload file ' . $file->getClientOriginalName();
+                    $errors[] = 'Gagal mengupload file '.$file->getClientOriginalName();
                 }
             } else {
-                $errors[] = 'Gagal mengupload file ' . $file->getClientOriginalName();
+                $errors[] = 'Gagal mengupload file '.$file->getClientOriginalName();
             }
         }
 
-        if (!empty($uploadedFiles)) {
+        if (! empty($uploadedFiles)) {
             return ['status' => true, 'message' => 'Berhasil mengupload file.', 'data' => $uploadedFiles];
         }
 
         return ['status' => false, 'message' => 'Gagal mengupload beberapa atau semua file.', 'errors' => $errors];
     }
 
-
     public function getAliases($column = null)
     {
         if ($column) {
             return $this->aliases[$column];
         }
+
         return $this->aliases;
     }
 
@@ -148,7 +152,7 @@ class MyModel extends Model
         if ($otherClass) {
             foreach ($otherClass as $c) {
                 // Skip if $c contains dots (relationship notation) or is not a valid class name
-                if (is_string($c) && !str_contains($c, '.') && class_exists($c)) {
+                if (is_string($c) && ! str_contains($c, '.') && class_exists($c)) {
                     $class = app($c);
                     $otherAliases = $class->getAliases();
                     $aliased = $aliased + $otherAliases;
@@ -157,7 +161,7 @@ class MyModel extends Model
         }
         $real = $this->toArray();
         foreach ($real as $k => $v) {
-            if (!is_array($v)) {
+            if (! is_array($v)) {
                 if (isset($aliased[$k])) {
                     $aliasedResult[$aliased[$k]] = $v;
                 } else {
@@ -167,7 +171,7 @@ class MyModel extends Model
                 }
             } else {
                 foreach ($v as $vk => $vv) {
-                    if (!is_array($vv)) {
+                    if (! is_array($vv)) {
                         if (isset($aliased[$vk])) {
                             $aliasedResult[$k][$aliased[$vk]] = $vv;
                         }
@@ -187,6 +191,7 @@ class MyModel extends Model
                 }
             }
         }
+
         return (object) $aliasedResult;
     }
 
@@ -218,6 +223,7 @@ class MyModel extends Model
         foreach ($all as $attribute => $v) {
             $defaultAttributes[$attribute] = null;
         }
+
         return $defaultAttributes;
     }
 
@@ -248,15 +254,15 @@ class MyModel extends Model
         return $result;
     }
 
-    //primary query function
+    // primary query function
     public function createTransId($prefix = null)
     {
-        if (!$prefix) {
+        if (! $prefix) {
             $prefix = $this->prefix;
         }
         $last = self::latest($this->primaryKey)->first();
-        if (!$last || $last[$this->primaryKey] == '') {
-            $last[$this->primaryKey] = 'A-00000000-0000001'; //sample
+        if (! $last || $last[$this->primaryKey] == '') {
+            $last[$this->primaryKey] = 'A-00000000-0000001'; // sample
         }
         $exp = explode('-', $last[$this->primaryKey]);
         if (count($exp) < 3) {
@@ -265,19 +271,21 @@ class MyModel extends Model
         $len = strlen($exp[2]);
         $next = ((int) $exp[2]) + 1;
         $digit = str_pad($next, $len, 0, STR_PAD_LEFT);
-        return $prefix . '-' . date('Ymd') . '-' . $digit;
+
+        return $prefix.'-'.date('Ymd').'-'.$digit;
     }
 
     public function createId_($prefix = null)
     {
-        if (!$prefix) {
+        if (! $prefix) {
             $prefix = $this->prefix;
         }
         $uniq = explode(' ', microtime())[1];
-        return $prefix . '-' . substr($uniq, 4, 3) . '-' . substr($uniq, 0, 4) . '-' . substr($uniq, 7, 3);
+
+        return $prefix.'-'.substr($uniq, 4, 3).'-'.substr($uniq, 0, 4).'-'.substr($uniq, 7, 3);
     }
 
-    //CRUD QUERY SECTION
+    // CRUD QUERY SECTION
     public function insertOrUpdate_($data = null, $isTrans = false, $createIdFunc = null)
     {
         if ($data == null) {
@@ -287,9 +295,10 @@ class MyModel extends Model
             $find = self::find($data[$this->primaryKey]);
             if ($find) {
                 $find->update($data);
+
                 return $find;
             } else {
-                //ketika terdapat id pada data. namun tidak ditemukan di database. artinya id di set manual
+                // ketika terdapat id pada data. namun tidak ditemukan di database. artinya id di set manual
                 return self::create($data);
             }
         }
@@ -305,11 +314,11 @@ class MyModel extends Model
     }
 
     public function insertOrUpdateBatch($dtArray = null, $uniq = null)
-    { //No return
-        if (!$uniq) {
+    { // No return
+        if (! $uniq) {
             $uniq = $this->primaryKey;
         }
-        if (!is_array($uniq)) {
+        if (! is_array($uniq)) {
             $uniq = [$uniq];
         }
         if ($dtArray) {
@@ -368,7 +377,8 @@ class MyModel extends Model
             '\+|\-|\*|\/|\%', // Mathematical operators
         ];
 
-        $pattern = '/(' . implode('|', $sqlFunctions) . ')/i';
+        $pattern = '/('.implode('|', $sqlFunctions).')/i';
+
         return preg_match($pattern, $string);
     }
 
@@ -390,14 +400,14 @@ class MyModel extends Model
                 $query = DB::table($params['from']);
             }
 
-            $withModels = null; //untuk with nanti
+            $withModels = null; // untuk with nanti
             // preQuery
             if (isset($params['preQuery'])) {
                 $preQuery = $params['preQuery'];
                 $query = $preQuery($query);
             }
 
-            //select
+            // select
             if (isset($params['select'])) {
                 $select = $params['select'];
                 if (is_array($select)) {
@@ -420,11 +430,10 @@ class MyModel extends Model
                     return [
                         'status' => false,
                         'message' => 'Format Select tidak dikenali',
-                        'code' => 400
+                        'code' => 400,
                     ];
                 }
             }
-
 
             // join
             if (isset($params['join'])) {
@@ -444,8 +453,9 @@ class MyModel extends Model
                             $join->on($item['on']);
                         }
                     });
-                    if ($this->useAlias && isset($item['model']))
+                    if ($this->useAlias && isset($item['model'])) {
                         $withModels[] = $item['model'];
+                    }
                 }
             }
 
@@ -460,17 +470,17 @@ class MyModel extends Model
                 if ($where != []) {
                     if (is_string($where)) {
                         $query->whereRaw($where);
-                    } else if (is_array($where)) {
+                    } elseif (is_array($where)) {
                         if (array_key_first($where) === 0) {
                             for ($i = 0; $i < count($where); $i++) {
                                 $condition = $where[$i];
                                 if (is_string($condition)) {
-                                    //jika string
+                                    // jika string
                                     $query->whereRaw($condition);
                                 } elseif (is_array($condition)) {
-                                    //jika array
+                                    // jika array
                                     if (array_key_first($condition) !== 0) {
-                                        //[ 'key' => 'value']
+                                        // [ 'key' => 'value']
                                         if (count($condition) > 1) {
                                             foreach ($condition as $column => $value) {
                                                 if ($this->useAlias) {
@@ -497,7 +507,7 @@ class MyModel extends Model
                                             $query->where($column, '=', $value);
                                         } elseif (count($condition) === 3) {
                                             // format ['column', 'operator', 'value']
-                                            list($column, $operator, $value) = $condition;
+                                            [$column, $operator, $value] = $condition;
                                             if ($this->useAlias) {
                                                 $column = $originalColumn[$column];
                                             }
@@ -506,7 +516,7 @@ class MyModel extends Model
                                             return [
                                                 'status' => false,
                                                 'message' => 'Format where tidak dikenali',
-                                                'code' => 400
+                                                'code' => 400,
                                             ];
                                         }
                                     }
@@ -514,7 +524,7 @@ class MyModel extends Model
                                     return [
                                         'status' => false,
                                         'message' => 'Format where tidak dikenali',
-                                        'code' => 400
+                                        'code' => 400,
                                     ];
                                 }
                             }
@@ -554,7 +564,7 @@ class MyModel extends Model
                         if (is_string($orLike)) {
                             // Jika orLike berupa string
                             $query->orWhereRaw($orLike);
-                        } else if (is_array($orLike)) {
+                        } elseif (is_array($orLike)) {
                             if (array_key_first($orLike) === 0) {
                                 // Jika orLike adalah array multidimensi
                                 for ($i = 0; $i < count($orLike); $i++) {
@@ -585,7 +595,7 @@ class MyModel extends Model
                                                 return [
                                                     'status' => false,
                                                     'message' => 'Format orLike tidak dikenali',
-                                                    'code' => 400
+                                                    'code' => 400,
                                                 ];
                                             }
                                         }
@@ -593,7 +603,7 @@ class MyModel extends Model
                                         return [
                                             'status' => false,
                                             'message' => 'Format orLike tidak dikenali',
-                                            'code' => 400
+                                            'code' => 400,
                                         ];
                                     }
                                 }
@@ -631,14 +641,14 @@ class MyModel extends Model
             if (isset($params['q'])) {
                 $search = $params['q']['searchAble'] ?? $params['select'] ?? null;
                 $value = $params['q']['value'];
-                if (!$search || $search == '*' || $search == ['*']) {
+                if (! $search || $search == '*' || $search == ['*']) {
                     $search = $this->fillable;
                 }
                 if (is_string($search)) {
                     $search = explode(',', $search);
                 }
 
-                if (!isset($params['q']['searchAble'])) {
+                if (! isset($params['q']['searchAble'])) {
                     $searchTemp = [];
                     $nowTable = $this->table;
                     if (isset($params['from'])) {
@@ -648,7 +658,7 @@ class MyModel extends Model
                         $val = trim($val);
                         if (strpos($val, '(SELECT') === false && strpos($val, '( SELECT') === false) {
                             if (strpos($val, '.') === false) {
-                                $val = $nowTable . '.' . $val;
+                                $val = $nowTable.'.'.$val;
                             }
                             $val = explode(' as ', $val)[0];
                             $val = explode(' AS ', $val)[0];
@@ -658,24 +668,24 @@ class MyModel extends Model
                     }
                     $search = $searchTemp;
 
-                    if (!$value && $value !== '0') {
+                    if (! $value && $value !== '0') {
                         return [
                             'status' => false,
                             'message' => 'Format search query (q="kata yang dicari") tidak sesuai',
-                            'code' => 400
+                            'code' => 400,
                         ];
                     }
                     if (isset($params['join'])) {
-                        if (!is_string(array_key_first($params['join']))) {
+                        if (! is_string(array_key_first($params['join']))) {
                             // [[ 'table' => , 'on' => , 'param'=> ]]
                             foreach ($params['join'] as $table) {
                                 $table = $table['table'];
                                 $table = explode(' ', $table)[0];
-                                //jika penamaan tabel sama dengan model
-                                if (class_exists('app/Models/' . $table)) {
-                                    $modelFillable = app('app/Models/' . $table)->fillable;
+                                // jika penamaan tabel sama dengan model
+                                if (class_exists('app/Models/'.$table)) {
+                                    $modelFillable = app('app/Models/'.$table)->fillable;
                                     foreach ($modelFillable as $col) {
-                                        $search[] = $table . '.' . $col;
+                                        $search[] = $table.'.'.$col;
                                     }
                                 }
                             }
@@ -685,11 +695,11 @@ class MyModel extends Model
 
                 $concat = 'CONCAT_WS(';
                 foreach ($search as $col) {
-                    $concat .= 'COALESCE(' . $col . ', \'\')' . ', ' . '\' \', ';
+                    $concat .= 'COALESCE('.$col.', \'\')'.', '.'\' \', ';
                 }
                 $concat = rtrim($concat, ', \'');
                 $concat .= ')';
-                $query->havingRaw($concat . " LIKE ?", ["%{$value}%"]);
+                $query->havingRaw($concat.' LIKE ?', ["%{$value}%"]);
             }
 
             // order
@@ -782,14 +792,14 @@ class MyModel extends Model
             if (isset($params['from'])) {
                 $query = DB::table($params['from']);
             }
-            $withModels = null; //untuk with nanti
+            $withModels = null; // untuk with nanti
             // preQuery
             if (isset($params['preQuery'])) {
                 $preQuery = $params['preQuery'];
                 $query = $preQuery($query);
             }
 
-            //select
+            // select
             if (isset($params['select'])) {
                 $select = $params['select'];
                 if (is_array($select)) {
@@ -812,7 +822,7 @@ class MyModel extends Model
                     return [
                         'status' => false,
                         'message' => 'Format Select tidak dikenali',
-                        'code' => 400
+                        'code' => 400,
                     ];
                 }
             }
@@ -835,8 +845,9 @@ class MyModel extends Model
                             $join->on($item['on']);
                         }
                     });
-                    if ($this->useAlias && isset($item['model']))
+                    if ($this->useAlias && isset($item['model'])) {
                         $withModels[] = $item['model'];
+                    }
                 }
             }
 
@@ -851,17 +862,17 @@ class MyModel extends Model
                 if ($where != []) {
                     if (is_string($where)) {
                         $query->whereRaw($where);
-                    } else if (is_array($where)) {
+                    } elseif (is_array($where)) {
                         if (array_key_first($where) === 0) {
                             for ($i = 0; $i < count($where); $i++) {
                                 $condition = $where[$i];
                                 if (is_string($condition)) {
-                                    //jika string
+                                    // jika string
                                     $query->whereRaw($condition);
                                 } elseif (is_array($condition)) {
-                                    //jika array
+                                    // jika array
                                     if (array_key_first($condition) !== 0) {
-                                        //[ 'key' => 'value']
+                                        // [ 'key' => 'value']
                                         if (count($condition) > 1) {
                                             foreach ($condition as $column => $value) {
                                                 if ($this->useAlias) {
@@ -888,7 +899,7 @@ class MyModel extends Model
                                             $query->where($column, '=', $value);
                                         } elseif (count($condition) === 3) {
                                             // format ['column', 'operator', 'value']
-                                            list($column, $operator, $value) = $condition;
+                                            [$column, $operator, $value] = $condition;
                                             if ($this->useAlias) {
                                                 $column = $originalColumn[$column];
                                             }
@@ -897,7 +908,7 @@ class MyModel extends Model
                                             return [
                                                 'status' => false,
                                                 'message' => 'Format where tidak dikenali',
-                                                'code' => 400
+                                                'code' => 400,
                                             ];
                                         }
                                     }
@@ -905,7 +916,7 @@ class MyModel extends Model
                                     return [
                                         'status' => false,
                                         'message' => 'Format where tidak dikenali',
-                                        'code' => 400
+                                        'code' => 400,
                                     ];
                                 }
                             }
@@ -951,14 +962,14 @@ class MyModel extends Model
             if (isset($params['q'])) {
                 $search = $params['q']['searchAble'] ?? $params['select'] ?? null;
                 $value = $params['q']['value'];
-                if (!$search || $search == '*' || $search == ['*']) {
+                if (! $search || $search == '*' || $search == ['*']) {
                     $search = $this->fillable;
                 }
                 if (is_string($search)) {
                     $search = explode(',', $search);
                 }
 
-                if (!isset($params['q']['searchAble'])) {
+                if (! isset($params['q']['searchAble'])) {
                     $searchTemp = [];
                     $nowTable = $this->table;
                     if (isset($params['from'])) {
@@ -968,7 +979,7 @@ class MyModel extends Model
                         $val = trim($val);
                         if (strpos($val, '(SELECT') === false && strpos($val, '( SELECT') === false) {
                             if (strpos($val, '.') === false) {
-                                $val = $nowTable . '.' . $val;
+                                $val = $nowTable.'.'.$val;
                             }
                             $val = explode(' as ', $val)[0];
                             $val = explode(' AS ', $val)[0];
@@ -978,24 +989,24 @@ class MyModel extends Model
                     }
                     $search = $searchTemp;
 
-                    if (!$value && $value !== '0') {
+                    if (! $value && $value !== '0') {
                         return [
                             'status' => false,
                             'message' => 'Format search query (q="kata yang dicari") tidak sesuai',
-                            'code' => 400
+                            'code' => 400,
                         ];
                     }
                     if (isset($params['join'])) {
-                        if (!is_string(array_key_first($params['join']))) {
+                        if (! is_string(array_key_first($params['join']))) {
                             // [[ 'table' => , 'on' => , 'param'=> ]]
                             foreach ($params['join'] as $table) {
                                 $table = $table['table'];
                                 $table = explode(' ', $table)[0];
-                                //jika penamaan tabel sama dengan model
-                                if (class_exists('app/Models/' . $table)) {
-                                    $modelFillable = app('app/Models/' . $table)->fillable;
+                                // jika penamaan tabel sama dengan model
+                                if (class_exists('app/Models/'.$table)) {
+                                    $modelFillable = app('app/Models/'.$table)->fillable;
                                     foreach ($modelFillable as $col) {
-                                        $search[] = $table . '.' . $col;
+                                        $search[] = $table.'.'.$col;
                                     }
                                 }
                             }
@@ -1005,11 +1016,11 @@ class MyModel extends Model
 
                 $concat = 'CONCAT_WS(';
                 foreach ($search as $col) {
-                    $concat .= 'COALESCE(' . $col . ', \'\')' . ', ' . '\' \', ';
+                    $concat .= 'COALESCE('.$col.', \'\')'.', '.'\' \', ';
                 }
                 $concat = rtrim($concat, ', \'');
                 $concat .= ')';
-                $query->havingRaw($concat . " LIKE ?", ["%{$value}%"]);
+                $query->havingRaw($concat.' LIKE ?', ["%{$value}%"]);
             }
 
             // order
@@ -1053,7 +1064,7 @@ class MyModel extends Model
         return [
             'status' => true,
             'message' => 'Berhasil Mengambil Data!',
-            'data' => $data
+            'data' => $data,
         ];
     }
 
@@ -1066,14 +1077,14 @@ class MyModel extends Model
                 $query = DB::table(table: $params['from']);
             }
 
-            $withModels = null; //untuk with nanti
+            $withModels = null; // untuk with nanti
             // preQuery
             if (isset($params['preQuery'])) {
                 $preQuery = $params['preQuery'];
                 $query = $preQuery($query);
             }
 
-            //select
+            // select
             if (isset($params['select'])) {
                 $select = $params['select'];
                 if (is_array($select)) {
@@ -1096,11 +1107,10 @@ class MyModel extends Model
                     return [
                         'status' => false,
                         'message' => 'Format Select tidak dikenali',
-                        'code' => 400
+                        'code' => 400,
                     ];
                 }
             }
-
 
             // join
             if (isset($params['join'])) {
@@ -1120,8 +1130,9 @@ class MyModel extends Model
                             $join->on($item['on']);
                         }
                     });
-                    if ($this->useAlias && isset($item['model']))
+                    if ($this->useAlias && isset($item['model'])) {
                         $withModels[] = $item['model'];
+                    }
                 }
             }
 
@@ -1136,17 +1147,17 @@ class MyModel extends Model
                 if ($where != []) {
                     if (is_string($where)) {
                         $query->whereRaw($where);
-                    } else if (is_array($where)) {
+                    } elseif (is_array($where)) {
                         if (array_key_first($where) === 0) {
                             for ($i = 0; $i < count($where); $i++) {
                                 $condition = $where[$i];
                                 if (is_string($condition)) {
-                                    //jika string
+                                    // jika string
                                     $query->whereRaw($condition);
                                 } elseif (is_array($condition)) {
-                                    //jika array
+                                    // jika array
                                     if (array_key_first($condition) !== 0) {
-                                        //[ 'key' => 'value']
+                                        // [ 'key' => 'value']
                                         if (count($condition) > 1) {
                                             foreach ($condition as $column => $value) {
                                                 if ($this->useAlias) {
@@ -1173,7 +1184,7 @@ class MyModel extends Model
                                             $query->where($column, '=', $value);
                                         } elseif (count($condition) === 3) {
                                             // format ['column', 'operator', 'value']
-                                            list($column, $operator, $value) = $condition;
+                                            [$column, $operator, $value] = $condition;
                                             if ($this->useAlias) {
                                                 $column = $originalColumn[$column];
                                             }
@@ -1182,7 +1193,7 @@ class MyModel extends Model
                                             return [
                                                 'status' => false,
                                                 'message' => 'Format where tidak dikenali',
-                                                'code' => 400
+                                                'code' => 400,
                                             ];
                                         }
                                     }
@@ -1190,7 +1201,7 @@ class MyModel extends Model
                                     return [
                                         'status' => false,
                                         'message' => 'Format where tidak dikenali',
-                                        'code' => 400
+                                        'code' => 400,
                                     ];
                                 }
                             }
@@ -1230,7 +1241,7 @@ class MyModel extends Model
                         if (is_string($orLike)) {
                             // Jika orLike berupa string
                             $query->orWhereRaw($orLike);
-                        } else if (is_array($orLike)) {
+                        } elseif (is_array($orLike)) {
                             if (array_key_first($orLike) === 0) {
                                 // Jika orLike adalah array multidimensi
                                 for ($i = 0; $i < count($orLike); $i++) {
@@ -1261,7 +1272,7 @@ class MyModel extends Model
                                                 return [
                                                     'status' => false,
                                                     'message' => 'Format orLike tidak dikenali',
-                                                    'code' => 400
+                                                    'code' => 400,
                                                 ];
                                             }
                                         }
@@ -1269,7 +1280,7 @@ class MyModel extends Model
                                         return [
                                             'status' => false,
                                             'message' => 'Format orLike tidak dikenali',
-                                            'code' => 400
+                                            'code' => 400,
                                         ];
                                     }
                                 }
@@ -1290,14 +1301,14 @@ class MyModel extends Model
             if (isset($params['q'])) {
                 $search = $params['q']['searchAble'] ?? $params['select'] ?? null;
                 $value = $params['q']['value'];
-                if (!$search || $search == '*' || $search == ['*']) {
+                if (! $search || $search == '*' || $search == ['*']) {
                     $search = $this->fillable;
                 }
                 if (is_string($search)) {
                     $search = explode(',', $search);
                 }
 
-                if (!isset($params['q']['searchAble'])) {
+                if (! isset($params['q']['searchAble'])) {
                     $searchTemp = [];
                     $nowTable = $this->table;
                     if (isset($params['from'])) {
@@ -1307,7 +1318,7 @@ class MyModel extends Model
                         $val = trim($val);
                         if (strpos($val, '(SELECT') === false && strpos($val, '( SELECT') === false) {
                             if (strpos($val, '.') === false) {
-                                $val = $nowTable . '.' . $val;
+                                $val = $nowTable.'.'.$val;
                             }
                             $val = explode(' as ', $val)[0];
                             $val = explode(' AS ', $val)[0];
@@ -1317,24 +1328,24 @@ class MyModel extends Model
                     }
                     $search = $searchTemp;
 
-                    if (!$value && $value !== '0') {
+                    if (! $value && $value !== '0') {
                         return [
                             'status' => false,
                             'message' => 'Format search query (q="kata yang dicari") tidak sesuai',
-                            'code' => 400
+                            'code' => 400,
                         ];
                     }
                     if (isset($params['join'])) {
-                        if (!is_string(array_key_first($params['join']))) {
+                        if (! is_string(array_key_first($params['join']))) {
                             // [[ 'table' => , 'on' => , 'param'=> ]]
                             foreach ($params['join'] as $table) {
                                 $table = $table['table'];
                                 $table = explode(' ', $table)[0];
-                                //jika penamaan tabel sama dengan model
-                                if (class_exists('app/Models/' . $table)) {
-                                    $modelFillable = app('app/Models/' . $table)->fillable;
+                                // jika penamaan tabel sama dengan model
+                                if (class_exists('app/Models/'.$table)) {
+                                    $modelFillable = app('app/Models/'.$table)->fillable;
                                     foreach ($modelFillable as $col) {
-                                        $search[] = $table . '.' . $col;
+                                        $search[] = $table.'.'.$col;
                                     }
                                 }
                             }
@@ -1344,11 +1355,11 @@ class MyModel extends Model
 
                 $concat = 'CONCAT_WS(';
                 foreach ($search as $col) {
-                    $concat .= 'COALESCE(' . $col . ', \'\')' . ', ' . '\' \', ';
+                    $concat .= 'COALESCE('.$col.', \'\')'.', '.'\' \', ';
                 }
                 $concat = rtrim($concat, ', \'');
                 $concat .= ')';
-                $query->havingRaw($concat . " LIKE ?", ["%{$value}%"]);
+                $query->havingRaw($concat.' LIKE ?', ["%{$value}%"]);
             }
 
             // group
@@ -1393,12 +1404,12 @@ class MyModel extends Model
         // dattable action button
         if (isset($params['action'])) {
             $datatable
-                ->addColumn('action', $params['action']); //function(row)
+                ->addColumn('action', $params['action']); // function(row)
         }
         // order
         if (isset($params['orderBy'])) {
             $order = $params['orderBy'];
-            if (strpos($order, ' ') !== FALSE) {
+            if (strpos($order, ' ') !== false) {
                 $order = explode(' ', $order);
                 $datatable->orderColumn(0, $order[0], $order[1]);
             } else {
@@ -1419,6 +1430,7 @@ class MyModel extends Model
             if ($result_array == true) {
                 return $datatable->make(false)->original;
             }
+
             return $datatable->make(true);
         } catch (\Exception $e) {
             return [
@@ -1446,26 +1458,28 @@ class MyModel extends Model
             $table = $this->table;
         }
         $kode = 1;
-        $data = DB::table($table)->select($primaryKey . " AS kode")->orderByRaw("RIGHT(" . $primaryKey . ", 7) DESC")->first();
+        $data = DB::table($table)->select($primaryKey.' AS kode')->orderByRaw('RIGHT('.$primaryKey.', 7) DESC')->first();
         if ($data) {
             $kode = substr($data->kode, -7) + 1;
         }
-        $bikin_kode = str_pad($kode, 7, "0", STR_PAD_LEFT);
-        $kode_jadi = $prefix . "-" . $bikin_kode;
+        $bikin_kode = str_pad($kode, 7, '0', STR_PAD_LEFT);
+        $kode_jadi = $prefix.'-'.$bikin_kode;
+
         return $kode_jadi;
     }
 
     public function createIdInt($primaryKey = '', $table = '')
     {
-        if (!$table) {
+        if (! $table) {
             $table = $this->table;
         }
         $kode = 0;
-        $data = DB::table($table)->selectRaw('CAST(' . $primaryKey . " AS UNSIGNED) AS kode")->orderByRaw("kode DESC")->first();
+        $data = DB::table($table)->selectRaw('CAST('.$primaryKey.' AS UNSIGNED) AS kode')->orderByRaw('kode DESC')->first();
         if ($data) {
             $kode = $data->kode;
         }
         $kode++;
+
         return $kode;
     }
 
@@ -1482,7 +1496,7 @@ class MyModel extends Model
         }
     }
 
-    public function updateData($data = null, $wheredata, $table = '')
+    public function updateData($data, $wheredata, $table = '')
     {
         if ($data == null) {
             $data = $this->attributes;

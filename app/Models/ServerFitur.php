@@ -2,16 +2,19 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\MyModel;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class ServerFitur extends MyModel
 {
     use HasFactory;
 
     public $timestamps = false;
+
     protected $table = 'serverfitur';
+
     protected $primaryKey = 'KodeFitur';
+
     public $incrementing = true;
 
     protected $fillable = [
@@ -23,7 +26,7 @@ class ServerFitur extends MyModel
         'Icon',
         'Slug',
         'Url',
-        'Method'
+        'Method',
     ];
 
     public function fiturLevel()

@@ -65,7 +65,7 @@ return new class extends Migration
             $table->double('PPNNominal')->nullable();
             $table->string('FileFakturPajak', 255)->nullable();
             $table->text('AlasanRetur')->nullable();
-            
+
             $table->foreign('IDPerson')->references('IDPerson')->on('mstperson');
         });
     }

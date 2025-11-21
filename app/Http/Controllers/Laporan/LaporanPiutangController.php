@@ -2,33 +2,37 @@
 
 namespace App\Http\Controllers\Laporan;
 
-use App\Models\Transaksi;
-use App\Models\MstPerson;
-use App\Models\ItemTransaksi;
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\View;
-use Stevebauman\Purify\Facades\Purify;
-use Barryvdh\DomPDF\Facade\Pdf;
-use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\LaporanPiutangExport;
+use App\Http\Controllers\Controller;
+use App\Models\ItemTransaksi;
+use App\Models\MstPerson;
+use App\Models\Transaksi;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Stevebauman\Purify\Facades\Purify;
 
 class LaporanPiutangController extends Controller
 {
     private $menu = 'Laporan Piutang';
+
     private $transaksi;
+
     private $person;
+
     private $item;
+
     private $akses;
 
     public function __construct()
     {
         View::share('menu', $this->menu);
         View::share('title', $this->menu);
-        $this->transaksi = new Transaksi();
-        $this->person = new MstPerson();
-        $this->item = new ItemTransaksi();
+        $this->transaksi = new Transaksi;
+        $this->person = new MstPerson;
+        $this->item = new ItemTransaksi;
         $this->akses = $this->getAkses();
     }
 
@@ -36,72 +40,72 @@ class LaporanPiutangController extends Controller
     {
         $columns = [
             [
-                "data" => "DT_RowIndex",
-                "orderable" => false,
-                "searchable" => false,
-                "name" => "No",
-                "class" => "text-center",
-                "cetak" => true,
-                "width" => "5%"
+                'data' => 'DT_RowIndex',
+                'orderable' => false,
+                'searchable' => false,
+                'name' => 'No',
+                'class' => 'text-center',
+                'cetak' => true,
+                'width' => '5%',
             ],
             [
-                "data" => "TanggalTrans",
-                "name" => "Tanggal Transaksi",
-                "class" => "text-center",
-                "cetak" => true
+                'data' => 'TanggalTrans',
+                'name' => 'Tanggal Transaksi',
+                'class' => 'text-center',
+                'cetak' => true,
             ],
             [
-                "data" => "KodeManual",
-                "name" => "No. Transaksi",
-                "cetak" => true
+                'data' => 'KodeManual',
+                'name' => 'No. Transaksi',
+                'cetak' => true,
             ],
             [
-                "data" => "NoFakturPajak",
-                "name" => "No. Faktur Pajak",
-                "cetak" => true
+                'data' => 'NoFakturPajak',
+                'name' => 'No. Faktur Pajak',
+                'cetak' => true,
             ],
             [
-                "data" => "NamaUsaha",
-                "name" => "Nama Customer",
-                "cetak" => true
+                'data' => 'NamaUsaha',
+                'name' => 'Nama Customer',
+                'cetak' => true,
             ],
             [
-                "data" => "UmurTempo",
-                "name" => "Umur Tempo Kredit",
-                "class" => "text-center",
-                "cetak" => true
+                'data' => 'UmurTempo',
+                'name' => 'Umur Tempo Kredit',
+                'class' => 'text-center',
+                'cetak' => true,
             ],
             [
-                "data" => "TglJatuhTempo",
-                "name" => "Tgl. Jatuh Tempo",
-                "class" => "text-center",
-                "cetak" => true
+                'data' => 'TglJatuhTempo',
+                'name' => 'Tgl. Jatuh Tempo',
+                'class' => 'text-center',
+                'cetak' => true,
             ],
             [
-                "data" => "TglBayar",
-                "name" => "Tgl. Bayar",
-                "class" => "text-center",
-                "cetak" => true
+                'data' => 'TglBayar',
+                'name' => 'Tgl. Bayar',
+                'class' => 'text-center',
+                'cetak' => true,
             ],
             [
-                "data" => "TotalTagihan",
-                "name" => "Total Piutang",
-                "class" => "text-right",
-                "cetak" => true
+                'data' => 'TotalTagihan',
+                'name' => 'Total Piutang',
+                'class' => 'text-right',
+                'cetak' => true,
             ],
             [
-                "data" => "StatusFaktur",
-                "name" => "Status Piutang",
-                "class" => "text-center",
-                "cetak" => true
+                'data' => 'StatusFaktur',
+                'name' => 'Status Piutang',
+                'class' => 'text-center',
+                'cetak' => true,
             ],
             [
-                "orderable" => false,
-                "class" => "text-center",
-                "data" => "action",
-                "name" => "#",
-                "cetak" => false,
-                "width" => "15%"
+                'orderable' => false,
+                'class' => 'text-center',
+                'data' => 'action',
+                'name' => '#',
+                'cetak' => false,
+                'width' => '15%',
             ],
         ];
 
@@ -109,41 +113,41 @@ class LaporanPiutangController extends Controller
 
         if ($this->akses->PrintData) {
             $buttons[] = [
-                "type" => "pdf",
-                "label" => "Cetak PDF",
-                "url" => url('laporan-piutang/cetak-pdf'),
+                'type' => 'pdf',
+                'label' => 'Cetak PDF',
+                'url' => url('laporan-piutang/cetak-pdf'),
             ];
         }
 
         if ($this->akses->PrintData) {
             $buttons[] = [
-                "type" => "excel",
-                "label" => "Export Excel",
-                "url" => url('laporan-piutang/export-excel'),
+                'type' => 'excel',
+                'label' => 'Export Excel',
+                'url' => url('laporan-piutang/export-excel'),
             ];
         }
 
         $config = [
-            "ajaxUrl" => url('laporan-piutang/listdata'),
-            "columns" => $columns,
-            "buttons" => $buttons,
-            "title" => "Laporan Piutang"
+            'ajaxUrl' => url('laporan-piutang/listdata'),
+            'columns' => $columns,
+            'buttons' => $buttons,
+            'title' => 'Laporan Piutang',
         ];
 
         $personList = $this->person->getRows([
             'select' => [
                 'IDPerson',
-                'NamaUsaha'
+                'NamaUsaha',
             ],
             'where' => [
                 ['IsSupplier', '=', 0],
-            ]
+            ],
         ])['data'];
 
         return view('laporan.piutang.index', [
             'config' => $config,
             'title' => 'Laporan Piutang',
-            'personList' => $personList
+            'personList' => $personList,
         ]);
     }
 
@@ -154,11 +158,11 @@ class LaporanPiutangController extends Controller
         $tgl = Purify::clean($params['tanggal']) ?? '';
         unset($params['tanggal']);
         if ($tgl != '') {
-            $tgl = explode(" - ", $tgl);
+            $tgl = explode(' - ', $tgl);
             $tglawal = date('Y-m-d', strtotime($tgl[0]));
             $tglakhir = date('Y-m-d', strtotime($tgl[1]));
         } else {
-            $tglawal = date("Y-m-d", strtotime('-1 month'));
+            $tglawal = date('Y-m-d', strtotime('-1 month'));
             $tglakhir = date('Y-m-d');
         }
 
@@ -185,16 +189,14 @@ class LaporanPiutangController extends Controller
             [
                 'table' => 'mstperson',
                 'on' => ['mstperson.IDPerson', 'transaksi.IDPerson'],
-                'param' => 'left'
+                'param' => 'left',
             ],
             [
                 'table' => 'transaksi AS t1',
                 'on' => ['transaksi.NoTrans', 't1.NoReferensi'],
-                'param' => 'left'
-            ]
+                'param' => 'left',
+            ],
         ];
-
-
 
         $params['select'] = [
             'transaksi.NoTrans',
@@ -248,7 +250,7 @@ class LaporanPiutangController extends Controller
             'transaksi.FileFakturPajak',
             'transaksi.AlasanRetur',
             'mstperson.NamaUsaha',
-            'IF(transaksi.MetodeBayar = "COD", transaksi.TanggalTrans, t1.TanggalTrans) AS TglBayar'
+            'IF(transaksi.MetodeBayar = "COD", transaksi.TanggalTrans, t1.TanggalTrans) AS TglBayar',
         ];
 
         $params['pre_datatable'] = function ($datatable) {
@@ -271,8 +273,9 @@ class LaporanPiutangController extends Controller
                 ->addColumn('action', function ($row) {
                     $button = '';
                     if ($this->akses->EditData) {
-                        $button .= '<a style="padding:3px;" class="text-primary" href="' . url('laporan-piutang/detail/' . my_encrypt($row->NoTrans)) . '" title="Detail"><i class="bx bx-show"></i> </a>';
+                        $button .= '<a style="padding:3px;" class="text-primary" href="'.url('laporan-piutang/detail/'.my_encrypt($row->NoTrans)).'" title="Detail"><i class="bx bx-show"></i> </a>';
                     }
+
                     return $button;
                 })
                 ->rawColumns(['action', 'StatusFaktur']);
@@ -291,18 +294,18 @@ class LaporanPiutangController extends Controller
                     'select' => [
                         'transaksi.*',
                         'mstperson.NamaUsaha',
-                        'mstperson.NamaPIC'
+                        'mstperson.NamaPIC',
                     ],
                     'join' => [
                         [
                             'table' => 'mstperson',
                             'on' => ['mstperson.IDPerson', 'transaksi.IDPerson'],
-                            'param' => 'left'
-                        ]
+                            'param' => 'left',
+                        ],
                     ],
                     'where' => [
-                        'NoTrans' => $NoTrans
-                    ]
+                        'NoTrans' => $NoTrans,
+                    ],
                 ]
             )['data'];
 
@@ -315,7 +318,7 @@ class LaporanPiutangController extends Controller
             $x['itemList'] = $this->item->getRows([
                 'select' => [
                     'itemtransaksi.*',
-                    'mstbarang.NamaBarang'
+                    'mstbarang.NamaBarang',
                 ],
                 'where' => [
                     ['itemtransaksi.NoTrans', '=', $NoTrans],
@@ -324,20 +327,20 @@ class LaporanPiutangController extends Controller
                     [
                         'table' => 'mstbarang',
                         'on' => ['mstbarang.IDBarang', 'itemtransaksi.IDBarang'],
-                        'param' => 'left'
-                    ]
-                ]
+                        'param' => 'left',
+                    ],
+                ],
             ])['data'];
         }
 
         $x['personList'] = $this->person->getRows([
             'select' => [
                 'IDPerson',
-                'NamaUsaha'
+                'NamaUsaha',
             ],
             'where' => [
                 ['IsSupplier', '=', 0],
-            ]
+            ],
         ])['data'];
 
         return view('laporan.piutang.detail', $x);
@@ -349,11 +352,11 @@ class LaporanPiutangController extends Controller
 
         $tgl = isset($params['tanggal']) ? Purify::clean($params['tanggal']) : '';
         if ($tgl != '') {
-            $tgl = explode(" - ", $tgl);
+            $tgl = explode(' - ', $tgl);
             $tglawal = date('Y-m-d', strtotime($tgl[0]));
             $tglakhir = date('Y-m-d', strtotime($tgl[1]));
         } else {
-            $tglawal = date("Y-m-d", strtotime('-1 month'));
+            $tglawal = date('Y-m-d', strtotime('-1 month'));
             $tglakhir = date('Y-m-d');
         }
 
@@ -380,13 +383,13 @@ class LaporanPiutangController extends Controller
                 [
                     'table' => 'mstperson',
                     'on' => ['mstperson.IDPerson', 'transaksi.IDPerson'],
-                    'param' => 'left'
+                    'param' => 'left',
                 ],
                 [
                     'table' => 'transaksi AS t1',
                     'on' => ['transaksi.NoTrans', 't1.NoReferensi'],
-                    'param' => 'left'
-                ]
+                    'param' => 'left',
+                ],
             ],
             'select' => [
                 'transaksi.NoTrans',
@@ -440,25 +443,25 @@ class LaporanPiutangController extends Controller
                 'transaksi.FileFakturPajak',
                 'transaksi.AlasanRetur',
                 'mstperson.NamaUsaha',
-                'IF(transaksi.MetodeBayar = "COD", transaksi.TanggalTrans, t1.TanggalTrans) AS TglBayar'
+                'IF(transaksi.MetodeBayar = "COD", transaksi.TanggalTrans, t1.TanggalTrans) AS TglBayar',
             ],
-            'order_by' => 'transaksi.TanggalTrans'
+            'order_by' => 'transaksi.TanggalTrans',
         ])['data'];
 
         $pdf = Pdf::loadView('laporan.piutang.cetak-pdf', [
             'data' => $data,
-            'periode' => date('d-m-Y', strtotime($tglawal)) . ' s/d ' . date('d-m-Y', strtotime($tglakhir))
+            'periode' => date('d-m-Y', strtotime($tglawal)).' s/d '.date('d-m-Y', strtotime($tglakhir)),
         ]);
 
         $pdf->setPaper('A4', 'landscape');
 
-        return $pdf->stream('laporan-piutang-' . date('Y-m-d') . '.pdf');
+        return $pdf->stream('laporan-piutang-'.date('Y-m-d').'.pdf');
     }
 
     public function getExportExcel(Request $request)
     {
         $params = $request->all();
 
-        return Excel::download(new LaporanPiutangExport($params), 'laporan-piutang-' . date('Y-m-d') . '.xlsx');
+        return Excel::download(new LaporanPiutangExport($params), 'laporan-piutang-'.date('Y-m-d').'.xlsx');
     }
 }

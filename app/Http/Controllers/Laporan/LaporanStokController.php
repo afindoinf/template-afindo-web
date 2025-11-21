@@ -2,31 +2,34 @@
 
 namespace App\Http\Controllers\Laporan;
 
-use Illuminate\Http\Request;
+use App\Exports\LaporanStokExport;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\View;
-use Stevebauman\Purify\Facades\Purify;
-use App\Models\MstProdukTipe;
 use App\Models\ItemTransaksi;
+use App\Models\MstProdukTipe;
 use App\Models\PenyesuaianStok;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Maatwebsite\Excel\Facades\Excel;
-use App\Exports\LaporanStokExport;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Stevebauman\Purify\Facades\Purify;
 
 class LaporanStokController extends Controller
 {
     private $menu = 'Laporan Stok Barang';
+
     private $barang;
+
     private $produkTipe;
+
     private $akses;
 
     public function __construct()
     {
         View::share('menu', $this->menu);
         View::share('title', $this->menu);
-        $this->barang = new ItemTransaksi();
-        $this->produkTipe = new MstProdukTipe();
+        $this->barang = new ItemTransaksi;
+        $this->produkTipe = new MstProdukTipe;
         $this->akses = $this->getAkses();
     }
 
@@ -34,107 +37,107 @@ class LaporanStokController extends Controller
     {
         $columns = [
             [
-                "data" => "DT_RowIndex",
-                "orderable" => false,
-                "searchable" => false,
-                "name" => "No",
-                "class" => "text-center",
-                "cetak" => true,
-                "width" => "5%"
+                'data' => 'DT_RowIndex',
+                'orderable' => false,
+                'searchable' => false,
+                'name' => 'No',
+                'class' => 'text-center',
+                'cetak' => true,
+                'width' => '5%',
             ],
             [
-                "data" => "KodeBarang",
-                "name" => "Kode Barang",
-                "cetak" => true
+                'data' => 'KodeBarang',
+                'name' => 'Kode Barang',
+                'cetak' => true,
             ],
             [
-                "data" => "NamaBarang",
-                "name" => "Nama Barang",
-                "cetak" => true
+                'data' => 'NamaBarang',
+                'name' => 'Nama Barang',
+                'cetak' => true,
             ],
             [
-                "data" => "NamaProdukTipe",
-                "name" => "Tipe Produk",
-                "cetak" => true
+                'data' => 'NamaProdukTipe',
+                'name' => 'Tipe Produk',
+                'cetak' => true,
             ],
             [
-                "data" => "Brand",
-                "name" => "Brand",
-                "cetak" => true
+                'data' => 'Brand',
+                'name' => 'Brand',
+                'cetak' => true,
             ],
             [
-                "data" => "UOM",
-                "name" => "UOM",
-                "class" => "text-center",
-                "cetak" => true
+                'data' => 'UOM',
+                'name' => 'UOM',
+                'class' => 'text-center',
+                'cetak' => true,
             ],
             [
-                "data" => "KodeBatch",
-                "name" => "Kode Batch",
-                "class" => "text-center",
-                "cetak" => true
+                'data' => 'KodeBatch',
+                'name' => 'Kode Batch',
+                'class' => 'text-center',
+                'cetak' => true,
             ],
             [
-                "data" => "TglExp",
-                "name" => "Tgl Expired",
-                "class" => "text-center",
-                "cetak" => true
+                'data' => 'TglExp',
+                'name' => 'Tgl Expired',
+                'class' => 'text-center',
+                'cetak' => true,
             ],
             [
-                "data" => "Stok",
-                "name" => "Stok",
-                "class" => "text-center",
-                "cetak" => true
+                'data' => 'Stok',
+                'name' => 'Stok',
+                'class' => 'text-center',
+                'cetak' => true,
             ],
             [
-                "data" => "HargaBeli",
-                "name" => "Harga Beli",
-                "class" => "text-right",
-                "cetak" => true
+                'data' => 'HargaBeli',
+                'name' => 'Harga Beli',
+                'class' => 'text-right',
+                'cetak' => true,
             ],
             [
-                "data" => "HargaJual",
-                "name" => "Harga Jual",
-                "class" => "text-right",
-                "cetak" => true
+                'data' => 'HargaJual',
+                'name' => 'Harga Jual',
+                'class' => 'text-right',
+                'cetak' => true,
             ],
         ];
 
         $buttons = [];
         if ($this->akses->PrintData) {
             $buttons[] = [
-                "type" => "pdf",
-                "label" => "Cetak PDF",
-                "url" => url('laporan-stok/cetak-pdf'),
+                'type' => 'pdf',
+                'label' => 'Cetak PDF',
+                'url' => url('laporan-stok/cetak-pdf'),
             ];
             $buttons[] = [
-                "type" => "excel",
-                "label" => "Export Excel",
-                "url" => url('laporan-stok/export-excel'),
+                'type' => 'excel',
+                'label' => 'Export Excel',
+                'url' => url('laporan-stok/export-excel'),
             ];
         }
 
         $config = [
-            "ajaxUrl" => url('laporan-stok/listdata'),
-            "columns" => $columns,
-            "buttons" => $buttons,
-            "title" => "Laporan Stok"
+            'ajaxUrl' => url('laporan-stok/listdata'),
+            'columns' => $columns,
+            'buttons' => $buttons,
+            'title' => 'Laporan Stok',
         ];
 
         $produkTipeList = $this->produkTipe->getRows([
             'select' => [
                 'IDProdukTipe',
-                'NamaProdukTipe'
+                'NamaProdukTipe',
             ],
             'where' => [
-                ['IsAktif', '=', 1]
-            ]
+                ['IsAktif', '=', 1],
+            ],
         ])['data'];
 
         return view('laporan.stok.index', [
             'config' => $config,
             'title' => 'Laporan Stok',
-            'produkTipeList' => $produkTipeList
+            'produkTipeList' => $produkTipeList,
         ]);
     }
 
@@ -184,18 +187,19 @@ class LaporanStokController extends Controller
                 'mstbarang.KodeBarang',
                 'mstbarang.Brand',
                 'mstbarang.UOM',
-                'mstproduktipe.NamaProdukTipe'
+                'mstproduktipe.NamaProdukTipe',
             ])->whereRaw('distinct_items.KodeBatch IS NOT NULL')->orderBy('mstbarang.NamaBarang', 'asc');
 
         $datatable = \Yajra\DataTables\Facades\DataTables::of($query)
             ->addIndexColumn()
             ->addColumn('Stok', function ($row) {
-                $penyesuaianStok = new PenyesuaianStok();
+                $penyesuaianStok = new PenyesuaianStok;
                 $stokTersedia = $penyesuaianStok->hitungStok(
                     $row->IDBarang,
                     $row->IDSatuan,
                     $row->KodeBatch
                 );
+
                 return number_format($stokTersedia, 0, ',', '.');
             })
             ->addColumn('TglExp', function ($row) {
@@ -226,7 +230,7 @@ class LaporanStokController extends Controller
             ->whereRaw('itemtransaksi.KodeBatch IS NOT NULL')
             ->orderBy('mstbarang.NamaBarang', 'asc');
 
-        if (!empty($cari)) {
+        if (! empty($cari)) {
             $query->where(function ($q) use ($cari) {
                 $q->where('mstbarang.NamaBarang', 'LIKE', "%$cari%")
                     ->orWhere('itemtransaksi.KodeBatch', 'LIKE', "%$cari%")
@@ -234,14 +238,14 @@ class LaporanStokController extends Controller
             });
         }
 
-        if (!empty($IDProdukTipe)) {
+        if (! empty($IDProdukTipe)) {
             $query->where('mstbarang.IDProdukTipe', '=', $IDProdukTipe);
         }
 
         $data = $query->get();
 
         // Calculate stock for each item
-        $penyesuaianStok = new PenyesuaianStok();
+        $penyesuaianStok = new PenyesuaianStok;
         foreach ($data as $item) {
             $stokTersedia = $penyesuaianStok->hitungStok(
                 $item->IDBarang,
@@ -252,9 +256,9 @@ class LaporanStokController extends Controller
         }
 
         $produkTipeFilter = '';
-        if (!empty($IDProdukTipe)) {
+        if (! empty($IDProdukTipe)) {
             $produkTipe = $this->produkTipe->getRows([
-                'where' => [['IDProdukTipe', '=', $IDProdukTipe]]
+                'where' => [['IDProdukTipe', '=', $IDProdukTipe]],
             ])['data'];
             $produkTipeFilter = $produkTipe->first()->NamaProdukTipe ?? '';
         }
@@ -262,11 +266,12 @@ class LaporanStokController extends Controller
         $pdf = Pdf::loadView('laporan.stok.cetak-pdf', [
             'data' => $data,
             'produkTipeFilter' => $produkTipeFilter,
-            'cariFilter' => $cari
+            'cariFilter' => $cari,
         ]);
 
         $pdf->setPaper('A4', 'landscape');
-        return $pdf->stream('laporan-stok-' . date('Y-m-d') . '.pdf');
+
+        return $pdf->stream('laporan-stok-'.date('Y-m-d').'.pdf');
     }
 
     public function getExportExcel(Request $request)
@@ -275,9 +280,9 @@ class LaporanStokController extends Controller
 
         $safeParams = [
             'cari' => isset($params['cari']) ? $params['cari'] : '',
-            'IDProdukTipe' => isset($params['IDProdukTipe']) ? $params['IDProdukTipe'] : ''
+            'IDProdukTipe' => isset($params['IDProdukTipe']) ? $params['IDProdukTipe'] : '',
         ];
 
-        return Excel::download(new LaporanStokExport($safeParams), 'laporan-stok-' . date('Y-m-d') . '.xlsx');
+        return Excel::download(new LaporanStokExport($safeParams), 'laporan-stok-'.date('Y-m-d').'.xlsx');
     }
 }

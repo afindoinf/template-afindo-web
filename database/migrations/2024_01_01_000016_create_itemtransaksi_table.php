@@ -28,10 +28,10 @@ return new class extends Migration
             $table->double('NilaiHPP')->nullable();
             $table->string('DiskonProsen', 20)->nullable();
             $table->double('DiskonNominal')->nullable();
-            
+
             // Composite primary key
             $table->primary(['NoUrut', 'NoTrans']);
-            
+
             // Foreign key constraints
             $table->foreign('NoTrans')->references('NoTrans')->on('transaksi');
             $table->foreign('IDBarang')->references('IDBarang')->on('mstbarang');

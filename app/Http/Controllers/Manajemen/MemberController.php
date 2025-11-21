@@ -2,34 +2,36 @@
 
 namespace App\Http\Controllers\Manajemen;
 
-use App\Models\MstPerson;
-use App\Models\MstProvinsi;
+use App\Http\Controllers\Controller;
+use App\Models\MstDesa;
 use App\Models\MstKabupaten;
 use App\Models\MstKecamatan;
-use App\Models\MstDesa;
+use App\Models\MstPerson;
+use App\Models\MstProvinsi;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
-use Stevebauman\Purify\Facades\Purify;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Stevebauman\Purify\Facades\Purify;
 
 class MemberController extends Controller
 {
     private $menu = 'Manajemen Member';
+
     private $member;
+
     private $akses;
 
     public function __construct()
     {
         View::share('menu', $this->menu);
         View::share('title', $this->menu);
-        $this->member = new MstPerson();
+        $this->member = new MstPerson;
         $this->akses = $this->getAkses();
     }
 
@@ -37,61 +39,61 @@ class MemberController extends Controller
     {
         $columns = [
             [
-                "data" => "DT_RowIndex",
-                "orderable" => false,
-                "searchable" => false,
-                "name" => "No",
-                "class" => "text-center",
-                "cetak" => true,
-                "width" => "5%"
+                'data' => 'DT_RowIndex',
+                'orderable' => false,
+                'searchable' => false,
+                'name' => 'No',
+                'class' => 'text-center',
+                'cetak' => true,
+                'width' => '5%',
             ],
             [
-                "data" => "IDPerson",
-                "name" => "Kode Member",
-                "cetak" => true
+                'data' => 'IDPerson',
+                'name' => 'Kode Member',
+                'cetak' => true,
             ],
             [
-                "data" => "TglRegistrasi",
-                "name" => "Tanggal Registrasi",
-                "cetak" => true
+                'data' => 'TglRegistrasi',
+                'name' => 'Tanggal Registrasi',
+                'cetak' => true,
             ],
             [
-                "data" => "TglVerifikasi",
-                "name" => "Tanggal Verifikasi",
-                "cetak" => true
+                'data' => 'TglVerifikasi',
+                'name' => 'Tanggal Verifikasi',
+                'cetak' => true,
             ],
             [
-                "data" => "NamaUsaha",
-                "name" => "Nama Usaha",
-                "cetak" => true
+                'data' => 'NamaUsaha',
+                'name' => 'Nama Usaha',
+                'cetak' => true,
             ],
             [
-                "data" => "NamaPIC",
-                "name" => "Nama PIC",
-                "cetak" => true
+                'data' => 'NamaPIC',
+                'name' => 'Nama PIC',
+                'cetak' => true,
             ],
             [
-                "data" => "NPWP",
-                "name" => "NPWP",
-                "cetak" => true
+                'data' => 'NPWP',
+                'name' => 'NPWP',
+                'cetak' => true,
             ],
             [
-                "data" => "NoHP",
-                "name" => "No HP",
-                "cetak" => true
+                'data' => 'NoHP',
+                'name' => 'No HP',
+                'cetak' => true,
             ],
             [
-                "data" => "Status",
-                "name" => "Status",
-                "cetak" => false
+                'data' => 'Status',
+                'name' => 'Status',
+                'cetak' => false,
             ],
             [
-                "orderable" => false,
-                "class" => "text-center",
-                "data" => "action",
-                "name" => "#",
-                "cetak" => false,
-                "width" => "13%"
+                'orderable' => false,
+                'class' => 'text-center',
+                'data' => 'action',
+                'name' => '#',
+                'cetak' => false,
+                'width' => '13%',
             ],
         ];
 
@@ -99,38 +101,38 @@ class MemberController extends Controller
 
         if ($this->akses->AddData) {
             $buttons[] = [
-                "type" => "add",
-                "label" => "Tambah Data",
-                "url" => url('manajemen-member/create'),
+                'type' => 'add',
+                'label' => 'Tambah Data',
+                'url' => url('manajemen-member/create'),
             ];
         }
         if ($this->akses->DeleteData) {
             $buttons[] = [
-                "type" => "delete",
+                'type' => 'delete',
                 'param' => ['id'],
                 'url' => url('manajemen-member/delete'),
             ];
         }
         if ($this->akses->PrintData) {
             $buttons[] = [
-                "type" => "excel",
-                "label" => "Export Data",
-                "class" => "btn btn-success",
-                "icon" => "bx bx-download",
-                "url" => url('manajemen-member/export')
+                'type' => 'excel',
+                'label' => 'Export Data',
+                'class' => 'btn btn-success',
+                'icon' => 'bx bx-download',
+                'url' => url('manajemen-member/export'),
             ];
         }
 
         $config = [
-            "ajaxUrl" => url('manajemen-member/listdata'),
-            "columns" => $columns,
-            "buttons" => $buttons,
-            "title" => "Manajemen Member"
+            'ajaxUrl' => url('manajemen-member/listdata'),
+            'columns' => $columns,
+            'buttons' => $buttons,
+            'title' => 'Manajemen Member',
         ];
 
         return view('manajemen.member.index', [
             'config' => $config,
-            'title' => 'Manajemen Member'
+            'title' => 'Manajemen Member',
         ]);
     }
 
@@ -164,10 +166,11 @@ class MemberController extends Controller
                 ->addColumn('action', function ($row) {
                     $button = '';
                     if ($this->akses->EditData) {
-                        $button .= '<a style="padding:5px;" title="Verifikasi" class="text-warning" href="' . url('manajemen-member/detail/' . my_encrypt($row->IDPerson)) . '"><i class="bx bx-check-shield"></i> </a>';
+                        $button .= '<a style="padding:5px;" title="Verifikasi" class="text-warning" href="'.url('manajemen-member/detail/'.my_encrypt($row->IDPerson)).'"><i class="bx bx-check-shield"></i> </a>';
 
-                        $button .= '<a style="padding:5px;" title="Edit" class="text-primary" href="' . url('manajemen-member/create/' . my_encrypt($row->IDPerson)) . '"><i class="bx bx-edit"></i> </a>';
+                        $button .= '<a style="padding:5px;" title="Edit" class="text-primary" href="'.url('manajemen-member/create/'.my_encrypt($row->IDPerson)).'"><i class="bx bx-edit"></i> </a>';
                     }
+
                     return $button;
                 })
                 ->editColumn('TglRegistrasi', function ($row) {
@@ -179,7 +182,7 @@ class MemberController extends Controller
                 ->setRowData([
                     'data-id' => function ($row) {
                         return my_encrypt($row->IDPerson);
-                    }
+                    },
                 ])
                 ->rawColumns(['action', 'Status']);
         };
@@ -202,33 +205,33 @@ class MemberController extends Controller
                                 ->on('mstperson.IDKab', '=', 'mstdesa.IDKab')
                                 ->on('mstperson.IDProv', '=', 'mstdesa.IDProv');
                         },
-                        'param' => 'left'
+                        'param' => 'left',
                     ],
                     [
                         'table' => 'mstkecamatan',
                         'on' => function ($join) {
                             $join->on('mstdesa.IDKec', '=', 'mstkecamatan.IDKec');
                         },
-                        'param' => 'left'
+                        'param' => 'left',
                     ],
                     [
                         'table' => 'mstkabupaten',
                         'on' => function ($join) {
                             $join->on('mstdesa.IDKab', '=', 'mstkabupaten.IDKab');
                         },
-                        'param' => 'left'
+                        'param' => 'left',
                     ],
                     [
                         'table' => 'mstprovinsi',
                         'on' => function ($join) {
                             $join->on('mstdesa.IDProv', '=', 'mstprovinsi.IDProv');
                         },
-                        'param' => 'left'
+                        'param' => 'left',
                     ],
                 ],
                 'where' => [
-                    'IDPerson' => $IDPerson
-                ]
+                    'IDPerson' => $IDPerson,
+                ],
             ])['data'];
         }
 
@@ -250,33 +253,33 @@ class MemberController extends Controller
                                 ->on('mstperson.IDKab', '=', 'mstdesa.IDKab')
                                 ->on('mstperson.IDProv', '=', 'mstdesa.IDProv');
                         },
-                        'param' => 'left'
+                        'param' => 'left',
                     ],
                     [
                         'table' => 'mstkecamatan',
                         'on' => function ($join) {
                             $join->on('mstdesa.IDKec', '=', 'mstkecamatan.IDKec');
                         },
-                        'param' => 'left'
+                        'param' => 'left',
                     ],
                     [
                         'table' => 'mstkabupaten',
                         'on' => function ($join) {
                             $join->on('mstdesa.IDKab', '=', 'mstkabupaten.IDKab');
                         },
-                        'param' => 'left'
+                        'param' => 'left',
                     ],
                     [
                         'table' => 'mstprovinsi',
                         'on' => function ($join) {
                             $join->on('mstdesa.IDProv', '=', 'mstprovinsi.IDProv');
                         },
-                        'param' => 'left'
+                        'param' => 'left',
                     ],
                 ],
                 'where' => [
-                    'IDPerson' => $IDPerson
-                ]
+                    'IDPerson' => $IDPerson,
+                ],
             ])['data'];
         }
 
@@ -292,21 +295,21 @@ class MemberController extends Controller
         DB::beginTransaction();
         try {
             $IDPerson = my_decrypt(Purify::clean($request->input('IDPerson')));
-            $edit = !empty($IDPerson);
+            $edit = ! empty($IDPerson);
 
             // Validasi password hanya untuk insert
-            if (!$edit) {
+            if (! $edit) {
                 if ($request->input('Password') !== $request->input('UlangiPassword')) {
                     return response()->json([
                         'status' => false,
-                        'message' => 'Password dan Ulangi Password tidak sama.'
+                        'message' => 'Password dan Ulangi Password tidak sama.',
                     ], 200);
                 }
 
                 if (empty($request->input('Password'))) {
                     return response()->json([
                         'status' => false,
-                        'message' => 'Password wajib diisi.'
+                        'message' => 'Password wajib diisi.',
                     ], 200);
                 }
 
@@ -319,7 +322,7 @@ class MemberController extends Controller
             }
 
             // Handle TglRegistrasi conversion
-            if (isset($insertdata['TglRegistrasi']) && !empty($insertdata['TglRegistrasi'])) {
+            if (isset($insertdata['TglRegistrasi']) && ! empty($insertdata['TglRegistrasi'])) {
                 try {
                     $insertdata['TglRegistrasi'] = \Carbon\Carbon::createFromFormat('d/m/Y', $insertdata['TglRegistrasi'])->format('Y-m-d');
                 } catch (\Exception $e) {
@@ -334,10 +337,10 @@ class MemberController extends Controller
             foreach ($fileFields as $field) {
                 if ($request->hasFile($field)) {
                     $file = $request->file($field);
-                    $filename = time() . '_' . $file->getClientOriginalName();
+                    $filename = time().'_'.$file->getClientOriginalName();
                     $file->storeAs('filemember', $filename, 'public');
                     $insertdata[$field] = $filename;
-                    $uploadedFiles[] = 'public/filemember/' . $filename;
+                    $uploadedFiles[] = 'public/filemember/'.$filename;
                 } else {
                     if ($edit) {
                         unset($insertdata[$field]);
@@ -345,7 +348,7 @@ class MemberController extends Controller
                 }
             }
 
-            if (!$edit) {
+            if (! $edit) {
                 $pesan = 'menambah data';
                 $insertdata['IDPerson'] = $IDPerson;
                 $insertdata['IsSupplier'] = 0;
@@ -360,39 +363,40 @@ class MemberController extends Controller
 
             if ($result !== false) {
                 DB::commit();
+
                 return response()->json(['status' => true, 'message' => "Berhasil $pesan"], 200);
             } else {
                 $this->rollbackUploadedFiles($uploadedFiles);
                 DB::rollBack();
 
-                Log::error("Database operation failed for member", [
+                Log::error('Database operation failed for member', [
                     'operation' => $edit ? 'update' : 'insert',
                     'IDPerson' => $IDPerson,
-                    'user_id' => Auth::id() ?? 'guest'
+                    'user_id' => Auth::id() ?? 'guest',
                 ]);
 
                 return response()->json([
                     'status' => false,
-                    'message' => "Mohon maaf gagal $pesan. Silakan coba lagi atau hubungi administrator."
+                    'message' => "Mohon maaf gagal $pesan. Silakan coba lagi atau hubungi administrator.",
                 ], 200);
             }
         } catch (\Exception $e) {
             $this->rollbackUploadedFiles($uploadedFiles);
             DB::rollBack();
 
-            Log::error("Exception in member store operation", [
+            Log::error('Exception in member store operation', [
                 'exception' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
                 'trace' => $e->getTraceAsString(),
                 'user_id' => Auth::id() ?? 'guest',
-                'request_data' => $request->except(['_token', 'FileNPWP', 'FileKTP', 'FileSIA', 'FileSIPA', 'FileCDOB', 'FileSpesimen'])
+                'request_data' => $request->except(['_token', 'FileNPWP', 'FileKTP', 'FileSIA', 'FileSIPA', 'FileCDOB', 'FileSpesimen']),
             ]);
 
             return response()->json([
                 'status' => false,
                 'message' => 'Terjadi kesalahan sistem. Silakan coba lagi atau hubungi administrator.',
-                'debug_message' => config('app.debug') ? $e->getMessage() : null
+                'debug_message' => config('app.debug') ? $e->getMessage() : null,
             ], 200);
         }
     }
@@ -405,31 +409,33 @@ class MemberController extends Controller
 
             $IDPerson = isset($deleteParams['id']) ? Purify::clean(my_decrypt($deleteParams['id'])) : null;
 
-            if (!$IDPerson) {
+            if (! $IDPerson) {
                 return response()->json([
                     'status' => false,
-                    'message' => 'Mohon maaf data tidak ditemukan.'
+                    'message' => 'Mohon maaf data tidak ditemukan.',
                 ]);
             }
 
             $result = $this->member->deleteData(['IDPerson' => $IDPerson]);
             if ($result) {
                 DB::commit();
+
                 return response()->json([
                     'status' => true,
-                    'message' => 'Berhasil menghapus data.'
+                    'message' => 'Berhasil menghapus data.',
                 ]);
             } else {
                 return response()->json([
                     'status' => false,
-                    'message' => 'Mohon maaf gagal menghapus data.'
+                    'message' => 'Mohon maaf gagal menghapus data.',
                 ]);
             }
         } catch (\Exception $e) {
             DB::rollBack();
+
             return response()->json([
                 'status' => false,
-                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
             ]);
         }
     }
@@ -443,7 +449,7 @@ class MemberController extends Controller
             $params['orLike'] = [
                 ['NamaUsaha', $cari],
                 ['NamaPIC', $cari],
-                ['NoHP', $cari]
+                ['NoHP', $cari],
             ];
         }
 
@@ -457,35 +463,35 @@ class MemberController extends Controller
                         ->on('mstperson.IDKab', '=', 'mstdesa.IDKab')
                         ->on('mstperson.IDProv', '=', 'mstdesa.IDProv');
                 },
-                'param' => 'left'
+                'param' => 'left',
             ],
             [
                 'table' => 'mstkecamatan',
                 'on' => function ($join) {
                     $join->on('mstdesa.IDKec', '=', 'mstkecamatan.IDKec');
                 },
-                'param' => 'left'
+                'param' => 'left',
             ],
             [
                 'table' => 'mstkabupaten',
                 'on' => function ($join) {
                     $join->on('mstdesa.IDKab', '=', 'mstkabupaten.IDKab');
                 },
-                'param' => 'left'
+                'param' => 'left',
             ],
             [
                 'table' => 'mstprovinsi',
                 'on' => function ($join) {
                     $join->on('mstdesa.IDProv', '=', 'mstprovinsi.IDProv');
                 },
-                'param' => 'left'
+                'param' => 'left',
             ],
         ];
 
         $response = $this->member->getRows($params, false);
         $data = $response['data'] ?? [];
 
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
 
         $spreadsheet->getProperties()
@@ -508,7 +514,7 @@ class MemberController extends Controller
             'J1' => 'Kecamatan',
             'K1' => 'Desa',
             'L1' => 'Tanggal Registrasi',
-            'M1' => 'Status Verifikasi'
+            'M1' => 'Status Verifikasi',
         ];
 
         foreach ($headers as $cell => $value) {
@@ -518,16 +524,16 @@ class MemberController extends Controller
         $headerStyle = [
             'font' => [
                 'bold' => true,
-                'color' => ['rgb' => 'FFFFFF']
+                'color' => ['rgb' => 'FFFFFF'],
             ],
             'fill' => [
                 'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
-                'startColor' => ['rgb' => '4472C4']
+                'startColor' => ['rgb' => '4472C4'],
             ],
             'alignment' => [
                 'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
-                'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER
-            ]
+                'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+            ],
         ];
 
         $sheet->getStyle('A1:M1')->applyFromArray($headerStyle);
@@ -535,19 +541,19 @@ class MemberController extends Controller
         $row = 2;
         $no = 1;
         foreach ($data as $item) {
-            $sheet->setCellValue('A' . $row, $no++);
-            $sheet->setCellValue('B' . $row, $item->IDPerson ?? '');
-            $sheet->setCellValue('C' . $row, $item->NamaUsaha ?? '');
-            $sheet->setCellValue('D' . $row, $item->NamaPIC ?? '');
-            $sheet->setCellValue('E' . $row, $item->NoHP ?? '');
-            $sheet->setCellValue('F' . $row, $item->Email ?? '');
-            $sheet->setCellValue('G' . $row, $item->Alamat ?? '');
-            $sheet->setCellValue('H' . $row, $item->NamaProv ?? '');
-            $sheet->setCellValue('I' . $row, $item->NamaKab ?? '');
-            $sheet->setCellValue('J' . $row, $item->NamaKec ?? '');
-            $sheet->setCellValue('K' . $row, $item->NamaDesa ?? '');
-            $sheet->setCellValue('L' . $row, $item->TglRegistrasi ? date('d/m/Y H:i', strtotime($item->TglRegistrasi)) : '');
-            $sheet->setCellValue('M' . $row, $item->IsVerified ? 'Terverifikasi' : 'Belum Verifikasi');
+            $sheet->setCellValue('A'.$row, $no++);
+            $sheet->setCellValue('B'.$row, $item->IDPerson ?? '');
+            $sheet->setCellValue('C'.$row, $item->NamaUsaha ?? '');
+            $sheet->setCellValue('D'.$row, $item->NamaPIC ?? '');
+            $sheet->setCellValue('E'.$row, $item->NoHP ?? '');
+            $sheet->setCellValue('F'.$row, $item->Email ?? '');
+            $sheet->setCellValue('G'.$row, $item->Alamat ?? '');
+            $sheet->setCellValue('H'.$row, $item->NamaProv ?? '');
+            $sheet->setCellValue('I'.$row, $item->NamaKab ?? '');
+            $sheet->setCellValue('J'.$row, $item->NamaKec ?? '');
+            $sheet->setCellValue('K'.$row, $item->NamaDesa ?? '');
+            $sheet->setCellValue('L'.$row, $item->TglRegistrasi ? date('d/m/Y H:i', strtotime($item->TglRegistrasi)) : '');
+            $sheet->setCellValue('M'.$row, $item->IsVerified ? 'Terverifikasi' : 'Belum Verifikasi');
             $row++;
         }
 
@@ -559,21 +565,21 @@ class MemberController extends Controller
             'borders' => [
                 'allBorders' => [
                     'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
-                    'color' => ['rgb' => '000000']
-                ]
-            ]
+                    'color' => ['rgb' => '000000'],
+                ],
+            ],
         ];
 
-        $sheet->getStyle('A1:M' . ($row - 1))->applyFromArray($styleArray);
+        $sheet->getStyle('A1:M'.($row - 1))->applyFromArray($styleArray);
 
-        $filename = 'Data_Member_' . date('Y-m-d_H-i-s') . '.xlsx';
+        $filename = 'Data_Member_'.date('Y-m-d_H-i-s').'.xlsx';
 
         $writer = new Xlsx($spreadsheet);
 
         $headers = [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
-            'Cache-Control' => 'max-age=0'
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+            'Cache-Control' => 'max-age=0',
         ];
 
         $callback = function () use ($writer) {
@@ -587,6 +593,7 @@ class MemberController extends Controller
     {
         $idProv = $request->input('id_prov');
         $kabupaten = MstKabupaten::where('IDProv', $idProv)->get();
+
         return response()->json($kabupaten);
     }
 
@@ -595,6 +602,7 @@ class MemberController extends Controller
         $idKab = $request->input('id_kab');
         $idProv = $request->input('id_prov');
         $kecamatan = MstKecamatan::where('IDKab', $idKab)->where('IDProv', $idProv)->get();
+
         return response()->json($kecamatan);
     }
 
@@ -604,6 +612,7 @@ class MemberController extends Controller
         $idKab = $request->input('id_kab');
         $idProv = $request->input('id_prov');
         $desa = MstDesa::where('IDKec', $idKec)->where('IDKab', $idKab)->where('IDProv', $idProv)->get();
+
         return response()->json($desa);
     }
 
@@ -614,39 +623,40 @@ class MemberController extends Controller
 
             $member = $this->member->getRow([
                 'where' => [
-                    'IDPerson' => $IDPerson
-                ]
+                    'IDPerson' => $IDPerson,
+                ],
             ]);
 
-            if (!$member['status']) {
+            if (! $member['status']) {
                 return response()->json([
                     'status' => false,
-                    'message' => 'Member tidak ditemukan'
+                    'message' => 'Member tidak ditemukan',
                 ]);
             }
 
             $update = $this->member->updateData([
                 'IsVerified' => 1,
                 'TglVerifikasi' => date('Y-m-d H:i:s'),
-                'UserVerifikasi' => Auth::id()
+                'UserVerifikasi' => Auth::id(),
             ], ['IDPerson' => $IDPerson]);
 
             if ($update) {
                 return response()->json([
                     'status' => true,
-                    'message' => 'Member berhasil diverifikasi'
+                    'message' => 'Member berhasil diverifikasi',
                 ]);
             } else {
                 return response()->json([
                     'status' => false,
-                    'message' => 'Gagal memverifikasi member'
+                    'message' => 'Gagal memverifikasi member',
                 ]);
             }
         } catch (\Exception $e) {
-            Log::error('Error verifikasi member: ' . $e->getMessage());
+            Log::error('Error verifikasi member: '.$e->getMessage());
+
             return response()->json([
                 'status' => false,
-                'message' => 'Terjadi kesalahan sistem'
+                'message' => 'Terjadi kesalahan sistem',
             ]);
         }
     }
@@ -654,7 +664,7 @@ class MemberController extends Controller
     /**
      * Rollback uploaded files in case of error
      *
-     * @param array $uploadedFiles Array of file paths to delete
+     * @param  array  $uploadedFiles  Array of file paths to delete
      * @return void
      */
     private function rollbackUploadedFiles(array $uploadedFiles)
@@ -667,7 +677,7 @@ class MemberController extends Controller
                 }
             } catch (\Exception $e) {
                 Log::error("Failed to rollback uploaded file: {$filePath}", [
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ]);
             }
         }

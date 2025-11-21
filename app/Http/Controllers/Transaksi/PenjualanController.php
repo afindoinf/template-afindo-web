@@ -2,35 +2,39 @@
 
 namespace App\Http\Controllers\Transaksi;
 
-use App\Models\MstPerson;
-use App\Models\Transaksi;
-use App\Models\DiskonBarang;
-use App\Models\ServerSistem;
-use Illuminate\Http\Request;
-use App\Models\ItemTransaksi;
-use App\Models\PenyesuaianStok;
-use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Models\DiskonBarang;
+use App\Models\ItemTransaksi;
+use App\Models\MstPerson;
+use App\Models\PenyesuaianStok;
+use App\Models\ServerSistem;
+use App\Models\Transaksi;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\View;
 use Stevebauman\Purify\Facades\Purify;
-use Illuminate\Support\Facades\Validator;
 
 class PenjualanController extends Controller
 {
     private $menu = 'Penjualan Barang';
+
     private $transaksi;
+
     private $person;
+
     private $item;
+
     private $akses;
 
     public function __construct()
     {
         View::share('menu', $this->menu);
         View::share('title', $this->menu);
-        $this->transaksi = new Transaksi();
-        $this->person = new MstPerson();
-        $this->item = new ItemTransaksi();
+        $this->transaksi = new Transaksi;
+        $this->person = new MstPerson;
+        $this->item = new ItemTransaksi;
         $this->akses = $this->getAkses();
     }
 
@@ -38,148 +42,148 @@ class PenjualanController extends Controller
     {
         $columns = [
             [
-                "data" => null,
-                "orderable" => false,
-                "searchable" => false,
-                "name" => "checkbox",
-                "width" => "5%"
+                'data' => null,
+                'orderable' => false,
+                'searchable' => false,
+                'name' => 'checkbox',
+                'width' => '5%',
             ],
             [
-                "data" => "DT_RowIndex",
-                "orderable" => false,
-                "searchable" => false,
-                "name" => "No",
-                "class" => "text-center",
-                "cetak" => true,
-                "width" => "5%"
+                'data' => 'DT_RowIndex',
+                'orderable' => false,
+                'searchable' => false,
+                'name' => 'No',
+                'class' => 'text-center',
+                'cetak' => true,
+                'width' => '5%',
             ],
             [
-                "data" => "TanggalTrans",
-                "name" => "Tanggal Transaksi",
-                "class" => "text-center",
-                "cetak" => true
+                'data' => 'TanggalTrans',
+                'name' => 'Tanggal Transaksi',
+                'class' => 'text-center',
+                'cetak' => true,
             ],
             [
-                "data" => "KodeManual",
-                "name" => "No. Transaksi",
-                "cetak" => true
+                'data' => 'KodeManual',
+                'name' => 'No. Transaksi',
+                'cetak' => true,
             ],
             [
-                "data" => "NoFakturPajak",
-                "name" => "No. Faktur",
-                "cetak" => true
+                'data' => 'NoFakturPajak',
+                'name' => 'No. Faktur',
+                'cetak' => true,
             ],
             [
-                "data" => "NamaUsaha",
-                "name" => "Nama Member",
-                "cetak" => true
+                'data' => 'NamaUsaha',
+                'name' => 'Nama Member',
+                'cetak' => true,
             ],
             [
-                "data" => "MetodeBayar",
-                "name" => "Metode Bayar",
-                "class" => "text-center",
-                "cetak" => true
+                'data' => 'MetodeBayar',
+                'name' => 'Metode Bayar',
+                'class' => 'text-center',
+                'cetak' => true,
             ],
             [
-                "data" => "JenisBayar",
-                "name" => "Jenis Bayar",
-                "class" => "text-center",
-                "cetak" => true
+                'data' => 'JenisBayar',
+                'name' => 'Jenis Bayar',
+                'class' => 'text-center',
+                'cetak' => true,
             ],
             [
-                "data" => "UmurTempo",
-                "name" => "Umur Tempo Kredit",
-                "class" => "text-center",
-                "cetak" => true
+                'data' => 'UmurTempo',
+                'name' => 'Umur Tempo Kredit',
+                'class' => 'text-center',
+                'cetak' => true,
             ],
             [
-                "data" => "TglJatuhTempo",
-                "name" => "Tgl. Jatuh Tempo",
-                "class" => "text-center",
-                "cetak" => true
+                'data' => 'TglJatuhTempo',
+                'name' => 'Tgl. Jatuh Tempo',
+                'class' => 'text-center',
+                'cetak' => true,
             ],
             [
-                "data" => "TglBayar",
-                "name" => "Tgl. Bayar",
-                "class" => "text-center",
-                "cetak" => true
+                'data' => 'TglBayar',
+                'name' => 'Tgl. Bayar',
+                'class' => 'text-center',
+                'cetak' => true,
             ],
             [
-                "data" => "TotalTagihan",
-                "name" => "Total Penjualan",
-                "class" => "text-right",
-                "cetak" => true
+                'data' => 'TotalTagihan',
+                'name' => 'Total Penjualan',
+                'class' => 'text-right',
+                'cetak' => true,
             ],
             [
-                "data" => "StatusFaktur",
-                "name" => "Status",
-                "class" => "text-center",
-                "cetak" => false
+                'data' => 'StatusFaktur',
+                'name' => 'Status',
+                'class' => 'text-center',
+                'cetak' => false,
             ],
             [
-                "orderable" => false,
-                "class" => "text-center",
-                "data" => "action",
-                "name" => "#",
-                "cetak" => false,
-                "width" => "15%"
+                'orderable' => false,
+                'class' => 'text-center',
+                'data' => 'action',
+                'name' => '#',
+                'cetak' => false,
+                'width' => '15%',
             ],
         ];
 
         $buttons = [];
         if ($this->akses->AddData) {
             $buttons[] = [
-                "type" => "add",
-                "label" => "Tambah Data",
-                "url" => url('transaksi-penjualan/create'),
+                'type' => 'add',
+                'label' => 'Tambah Data',
+                'url' => url('transaksi-penjualan/create'),
             ];
         }
 
         if ($this->akses->PrintData) {
             $buttons[] = [
-                "type" => "action",
-                "label" => "Cetak Faktur",
+                'type' => 'action',
+                'label' => 'Cetak Faktur',
                 'url' => url('transaksi-penjualan/cetak-faktur'),
-                'method' => 'get'
+                'method' => 'get',
             ];
 
             $buttons[] = [
-                "type" => "action",
-                "label" => "Cetak Surat Pesanan",
+                'type' => 'action',
+                'label' => 'Cetak Surat Pesanan',
                 'url' => url('transaksi-penjualan/cetak-surat-pesanan'),
-                'method' => 'get'
+                'method' => 'get',
             ];
         }
 
         if ($this->akses->DeleteData) {
             $buttons[] = [
-                "type" => "delete",
+                'type' => 'delete',
                 'param' => ['id'],
                 'url' => url('transaksi-penjualan/delete'),
             ];
         }
 
         $config = [
-            "ajaxUrl" => url('transaksi-penjualan/listdata'),
-            "columns" => $columns,
-            "buttons" => $buttons,
-            "title" => "Penjualan Barang"
+            'ajaxUrl' => url('transaksi-penjualan/listdata'),
+            'columns' => $columns,
+            'buttons' => $buttons,
+            'title' => 'Penjualan Barang',
         ];
 
         $personList = $this->person->getRows([
             'select' => [
                 'IDPerson',
-                'NamaUsaha'
+                'NamaUsaha',
             ],
             'where' => [
                 ['IsSupplier', '=', 0],
-            ]
+            ],
         ])['data'];
 
         return view('transaksi.penjualan.index', [
             'config' => $config,
             'title' => 'Penjualan Barang',
-            'personList' => $personList
+            'personList' => $personList,
         ]);
     }
 
@@ -190,11 +194,11 @@ class PenjualanController extends Controller
         $tgl = Purify::clean($params['tanggal']) ?? '';
         unset($params['tanggal']);
         if ($tgl != '') {
-            $tgl = explode(" - ", $tgl);
+            $tgl = explode(' - ', $tgl);
             $tglawal = date('Y-m-d', strtotime($tgl[0]));
             $tglakhir = date('Y-m-d', strtotime($tgl[1]));
         } else {
-            $tglawal = date("Y-m-d", strtotime('-1 month'));
+            $tglawal = date('Y-m-d', strtotime('-1 month'));
             $tglakhir = date('Y-m-d');
         }
 
@@ -221,13 +225,13 @@ class PenjualanController extends Controller
             [
                 'table' => 'mstperson',
                 'on' => ['mstperson.IDPerson', 'transaksi.IDPerson'],
-                'param' => 'left'
+                'param' => 'left',
             ],
             [
                 'table' => 'transaksi AS t1',
                 'on' => ['t1.NoReferensi', 'transaksi.NoTrans'],
-                'param' => 'left'
-            ]
+                'param' => 'left',
+            ],
         ];
 
         $params['select'] = [
@@ -282,7 +286,7 @@ class PenjualanController extends Controller
             'transaksi.FileFakturPajak',
             'transaksi.AlasanRetur',
             'mstperson.NamaUsaha',
-            'IF(transaksi.MetodeBayar = "COD", transaksi.TanggalTrans, t1.TanggalTrans) AS TglBayar'
+            'IF(transaksi.MetodeBayar = "COD", transaksi.TanggalTrans, t1.TanggalTrans) AS TglBayar',
         ];
 
         $params['pre_datatable'] = function ($datatable) {
@@ -311,20 +315,21 @@ class PenjualanController extends Controller
                 ->addColumn('action', function ($row) {
                     $button = '';
                     if ($this->akses->EditData) {
-                        $button .= '<a title="Edit Data" style="padding:3px;" class="text-primary" href="' . url('transaksi-penjualan/create/' . my_encrypt($row->NoTrans)) . '"><i class="bx bx-edit"></i> </a>';
+                        $button .= '<a title="Edit Data" style="padding:3px;" class="text-primary" href="'.url('transaksi-penjualan/create/'.my_encrypt($row->NoTrans)).'"><i class="bx bx-edit"></i> </a>';
 
-                        ## jika belum lunas maka bisa bayar piutang
+                        // # jika belum lunas maka bisa bayar piutang
                         if ($row->IsBayar != 1) {
                             $button .= '
-                            <a title="Bayar Piutang" style="padding:3px;" class="text-warning" href="' . url('pelunasan-piutang/create/' . my_encrypt($row->NoTrans)) . '"><i class="bx bx-money"></i> </a>';
+                            <a title="Bayar Piutang" style="padding:3px;" class="text-warning" href="'.url('pelunasan-piutang/create/'.my_encrypt($row->NoTrans)).'"><i class="bx bx-money"></i> </a>';
                         }
                     }
+
                     return $button;
                 })
                 ->setRowData([
                     'data-id' => function ($row) {
                         return my_encrypt($row->NoTrans);
-                    }
+                    },
                 ])
                 ->setRowAttr([
                     'data-id' => function ($row) {
@@ -344,8 +349,8 @@ class PenjualanController extends Controller
             $NoTrans = Purify::clean(my_decrypt($kode));
             $data = $this->transaksi->getRow([
                 'where' => [
-                    'NoTrans' => $NoTrans
-                ]
+                    'NoTrans' => $NoTrans,
+                ],
             ])['data'];
 
             if (isset($data['TanggalTrans']) && $data['TanggalTrans']) {
@@ -357,7 +362,7 @@ class PenjualanController extends Controller
             $x['itemList'] = $this->item->getRows([
                 'select' => [
                     'itemtransaksi.*',
-                    'mstbarang.NamaBarang'
+                    'mstbarang.NamaBarang',
                 ],
                 'where' => [
                     ['itemtransaksi.NoTrans', '=', $NoTrans],
@@ -366,9 +371,9 @@ class PenjualanController extends Controller
                     [
                         'table' => 'mstbarang',
                         'on' => ['mstbarang.IDBarang', 'itemtransaksi.IDBarang'],
-                        'param' => 'left'
-                    ]
-                ]
+                        'param' => 'left',
+                    ],
+                ],
             ])['data'];
         }
 
@@ -378,13 +383,12 @@ class PenjualanController extends Controller
         $x['personList'] = $this->person->getRows([
             'select' => [
                 'IDPerson',
-                'NamaUsaha'
+                'NamaUsaha',
             ],
             'where' => [
                 ['IsSupplier', '=', 0],
-            ]
+            ],
         ])['data'];
-
 
         $barangList = $this->item->getRows([
             'select' => 'DISTINCT itemtransaksi.IDBarang, itemtransaksi.IDSatuan, itemtransaksi.KodeBatch, itemtransaksi.TglExp, hargasatuan.*, mstbarang.NamaBarang, mstbarang.IDProdukTipe',
@@ -395,18 +399,18 @@ class PenjualanController extends Controller
                     'on' => function ($join) {
                         $join->on('hargasatuan.IDBarang', '=', 'itemtransaksi.IDBarang')
                             ->on('hargasatuan.IDSatuan', '=', 'itemtransaksi.IDSatuan');
-                    }
+                    },
                 ],
                 [
                     'table' => 'mstbarang',
                     'on' => ['mstbarang.IDBarang', 'itemtransaksi.IDBarang'],
-                    'param' => 'left'
-                ]
+                    'param' => 'left',
+                ],
             ],
             'where' => [
                 ['mstbarang.IsAktif', '=', 1],
                 ['itemtransaksi.KodeBatch', '!=', null],
-            ]
+            ],
         ])['data'];
 
         foreach ($barangList as $i => $harga) {
@@ -417,7 +421,7 @@ class PenjualanController extends Controller
                 ->get();
             $barangList[$i]['diskon_list'] = $diskon_list ? $diskon_list->toArray() : [];
 
-            $penyesuaianStok = new PenyesuaianStok();
+            $penyesuaianStok = new PenyesuaianStok;
             $stokTersedia = $penyesuaianStok->hitungStok(
                 $harga['IDBarang'],
                 $harga['IDSatuan'],
@@ -440,7 +444,7 @@ class PenjualanController extends Controller
                 'IDPerson' => 'required|string',
                 'NoFakturPajak' => 'required|string|max:100',
                 'MetodeBayar' => 'required|string',
-                //'JenisBayar' => 'required|string',
+                // 'JenisBayar' => 'required|string',
                 'IDBarang' => 'required|array|min:1',
                 'IDBarang.*' => 'required|string',
                 'QtyKredit' => 'required|array',
@@ -461,7 +465,7 @@ class PenjualanController extends Controller
                 'TotalHarga' => 'required|numeric|min:0',
                 'TotalSetelahDiskon' => 'required|numeric|min:0',
                 'TotalTagihan' => 'required|numeric|min:0',
-                //'faktur_pajak' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
+                // 'faktur_pajak' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
                 'IDSatuan' => 'required|array',
                 'IDSatuan.*' => 'required|string',
                 'Konversi' => 'required|array',
@@ -469,7 +473,7 @@ class PenjualanController extends Controller
                 'KodeBatch' => 'array',
                 'KodeBatch.*' => 'nullable|string',
                 'TglExp' => 'array',
-                'TglExp.*' => 'nullable|string'
+                'TglExp.*' => 'nullable|string',
             ];
 
             $messages = [
@@ -491,7 +495,7 @@ class PenjualanController extends Controller
                 'PPNProsen.max' => 'PPN maksimal 100%.',
                 'TotalHarga.required' => 'Total harga harus diisi.',
                 'TotalSetelahDiskon.required' => 'Total setelah diskon harus diisi.',
-                'faktur_pajak.max' => 'Ukuran file faktur pajak maksimal 2MB.'
+                'faktur_pajak.max' => 'Ukuran file faktur pajak maksimal 2MB.',
             ];
 
             $validator = Validator::make($data, $rules, $messages);
@@ -500,11 +504,11 @@ class PenjualanController extends Controller
                 return response()->json([
                     'status' => false,
                     'message' => 'Validasi gagal.',
-                    'errors' => $validator->errors()
+                    'errors' => $validator->errors(),
                 ], 200);
             }
-            ## cek stok
-            $penyesuaianStok = new PenyesuaianStok();
+            // # cek stok
+            $penyesuaianStok = new PenyesuaianStok;
             $itemCount = count($data['IDBarang']);
 
             for ($i = 0; $i < $itemCount; $i++) {
@@ -520,18 +524,18 @@ class PenjualanController extends Controller
                 if ($qtyDasar > $stokTersedia) {
                     return response()->json([
                         'status' => false,
-                        'message' => 'Stok tidak mencukupi untuk item ke-' . ($i + 1) . '. Stok tersedia: ' . $stokTersedia . ', diminta: ' . $qtyDasar
+                        'message' => 'Stok tidak mencukupi untuk item ke-'.($i + 1).'. Stok tersedia: '.$stokTersedia.', diminta: '.$qtyDasar,
                     ], 200);
                 }
             }
 
             DB::beginTransaction();
 
-            $isEdit = !empty($data['NoTrans']);
+            $isEdit = ! empty($data['NoTrans']);
             $noTrans = $isEdit ? $data['NoTrans'] : $this->transaksi->getKodeTrans();
 
             $tanggalTrans = \DateTime::createFromFormat('d/m/Y', $data['TanggalTrans']);
-            if (!$tanggalTrans) {
+            if (! $tanggalTrans) {
                 throw new \Exception('Format tanggal tidak valid.');
             }
 
@@ -539,25 +543,25 @@ class PenjualanController extends Controller
                 $data['UmurTempo'] = 0;
                 $tglJatuhTempo = clone $tanggalTrans;
                 if (isset($data['UmurTempo']) && $data['UmurTempo'] > 0) {
-                    $tglJatuhTempo->add(new \DateInterval('P' . $data['UmurTempo'] . 'D'));
+                    $tglJatuhTempo->add(new \DateInterval('P'.$data['UmurTempo'].'D'));
                 }
             } else {
                 $data['UmurTempo'] = ServerSistem::where('NamaSetting', 'TEMPO KREDIT')->value('Value1');
                 $tglJatuhTempo = clone $tanggalTrans;
                 if (isset($data['UmurTempo']) && $data['UmurTempo'] > 0) {
-                    $tglJatuhTempo->add(new \DateInterval('P' . $data['UmurTempo'] . 'D'));
+                    $tglJatuhTempo->add(new \DateInterval('P'.$data['UmurTempo'].'D'));
                 }
             }
 
             $kodeManual = $data['KodeManual'];
-            if (!$isEdit && empty($kodeManual)) {
+            if (! $isEdit && empty($kodeManual)) {
                 $kodeManual = $this->transaksi->getKodePenjualan();
             }
 
             $fakturPajakPath = null;
             if ($request->hasFile('faktur_pajak')) {
                 $file = $request->file('faktur_pajak');
-                $fileName = time() . '_' . $file->getClientOriginalName();
+                $fileName = time().'_'.$file->getClientOriginalName();
                 $fakturPajakPath = $file->storeAs('fakturpajak', $fileName, 'public');
             }
 
@@ -578,10 +582,10 @@ class PenjualanController extends Controller
                 'TotalTagihan' => $data['TotalTagihan'],
                 'NominalDebet' => $data['TotalTagihan'],
                 'JenisTrans' => 'PENJUALAN',
-                //'JenisBayar' => @$data['JenisBayar'],
+                // 'JenisBayar' => @$data['JenisBayar'],
                 'MetodeBayar' => $data['MetodeBayar'],
                 'StatusTrans' => 'SELESAI',
-                //'StatusFaktur' => ($data['MetodeBayar'] == 'COD') ? 'LUNAS' : 'BELUM LUNAS',
+                // 'StatusFaktur' => ($data['MetodeBayar'] == 'COD') ? 'LUNAS' : 'BELUM LUNAS',
                 'StatusFaktur' => 'BELUM LUNAS',
                 'IsBayar' => 0,
                 'TipeTrans' => 'OFFLINE',
@@ -602,13 +606,13 @@ class PenjualanController extends Controller
             $itemCount = count($data['IDBarang']);
             for ($i = 0; $i < $itemCount; $i++) {
                 $expDate = null;
-                if (!empty($data['TglExp'][$i])) {
+                if (! empty($data['TglExp'][$i])) {
                     $dateString = trim($data['TglExp'][$i]);
                     $expDateTime = \DateTime::createFromFormat('Y-m-d H:i:s', $dateString);
-                    if (!$expDateTime) {
+                    if (! $expDateTime) {
                         $expDateTime = \DateTime::createFromFormat('Y-m-d', $dateString);
                     }
-                    if (!$expDateTime) {
+                    if (! $expDateTime) {
                         $expDateTime = \DateTime::createFromFormat('d/m/Y', $dateString);
                     }
                     if ($expDateTime) {
@@ -630,7 +634,7 @@ class PenjualanController extends Controller
                     'HargaJadi' => $data['HargaJadi'][$i],
                     'KodeBatch' => $data['KodeBatch'][$i] ?? '',
                     'TglExp' => $expDate,
-                    'NilaiHPP' => $data['NilaiHPP'][$i]
+                    'NilaiHPP' => $data['NilaiHPP'][$i],
                 ];
 
                 $this->item->insertData($itemData);
@@ -643,18 +647,19 @@ class PenjualanController extends Controller
                 'message' => $isEdit ? 'Data transaksi penjualan berhasil diperbarui!' : 'Data transaksi penjualan berhasil disimpan!',
                 'data' => [
                     'NoTrans' => $noTrans,
-                    'KodeManual' => $kodeManual
-                ]
+                    'KodeManual' => $kodeManual,
+                ],
             ]);
         } catch (\Exception $e) {
             DB::rollback();
 
             return response()->json([
                 'status' => false,
-                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
             ], 500);
         }
     }
+
     public function getGenerateKode()
     {
         try {
@@ -662,12 +667,12 @@ class PenjualanController extends Controller
 
             return response()->json([
                 'status' => true,
-                'kode' => $kode
+                'kode' => $kode,
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
-                'message' => 'Gagal generate kode: ' . $e->getMessage()
+                'message' => 'Gagal generate kode: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -678,40 +683,42 @@ class PenjualanController extends Controller
         try {
             $deleteParams = Purify::clean($request->all());
 
-            ## tuliskan param yang ada pada deleteButton
+            // # tuliskan param yang ada pada deleteButton
             $NoTrans = isset($deleteParams['id']) ? Purify::clean(my_decrypt($deleteParams['id'])) : null;
 
-            if (!$NoTrans) {
+            if (! $NoTrans) {
                 return response()->json([
                     'status' => false,
-                    'message' => 'Mohon maaf data tidak ditemukan.'
+                    'message' => 'Mohon maaf data tidak ditemukan.',
                 ]);
             }
             if ($this->item->deleteData(['NoTrans' => $NoTrans])) {
                 $result = $this->transaksi->deleteData(['NoTrans' => $NoTrans]);
                 if ($result) {
                     DB::commit();
+
                     return response()->json([
                         'status' => true,
-                        'message' => 'Berhasil menghapus data.'
+                        'message' => 'Berhasil menghapus data.',
                     ]);
                 } else {
                     return response()->json([
                         'status' => false,
-                        'message' => 'Mohon maaf gagal menghapus data.'
+                        'message' => 'Mohon maaf gagal menghapus data.',
                     ]);
                 }
             } else {
                 return response()->json([
                     'status' => false,
-                    'message' => 'Mohon maaf gagal menghapus data.'
+                    'message' => 'Mohon maaf gagal menghapus data.',
                 ]);
             }
         } catch (\Exception $e) {
             DB::rollBack();
+
             return response()->json([
                 'status' => false,
-                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
             ]);
         }
     }
@@ -724,7 +731,7 @@ class PenjualanController extends Controller
             if (empty($ids)) {
                 return response()->json([
                     'status' => false,
-                    'message' => 'Tidak ada data yang dipilih untuk dicetak.'
+                    'message' => 'Tidak ada data yang dipilih untuk dicetak.',
                 ], 400);
             }
 
@@ -741,32 +748,32 @@ class PenjualanController extends Controller
                             'mstperson.NamaUsaha',
                             'mstperson.Alamat',
                             'mstperson.NoHP',
-                            'mstperson.NPWP'
+                            'mstperson.NPWP',
                         ],
                         'join' => [
                             [
                                 'table' => 'mstperson',
                                 'on' => ['mstperson.IDPerson', 'transaksi.IDPerson'],
-                                'param' => 'left'
-                            ]
+                                'param' => 'left',
+                            ],
                         ],
                         'where' => [
-                            'NoTrans' => $noTrans
-                        ]
+                            'NoTrans' => $noTrans,
+                        ],
                     ])['data'];
 
                     if ($transaction) {
                         $dataPiutang = $this->transaksi->getRow([
                             'where' => [
-                                'NoReferensi' => $noTrans
-                            ]
+                                'NoReferensi' => $noTrans,
+                            ],
                         ])['data'];
                         $transaction->NamaBank = $dataPiutang->NamaBank;
                         $transaction->NoRekBank = $dataPiutang->NoRekBank;
                         $transaction->AtasNamaBank = $dataPiutang->AtasNamaBank;
                         $transaction->JenisBayar = $dataPiutang->JenisBayar;
 
-                        ## Menambahkan data kop cetak ke transaction
+                        // # Menambahkan data kop cetak ke transaction
                         foreach ($kopCetak as $kop) {
                             $key = str_replace(' ', '_', strtoupper($kop['NamaSetting']));
                             $transaction->{$key} = $kop['Value2'] == 1 ? $kop['Value1'] : '-';
@@ -776,23 +783,23 @@ class PenjualanController extends Controller
                             'select' => [
                                 'itemtransaksi.*',
                                 'mstbarang.NamaBarang',
-                                'mstsatuan.NamaSatuan'
+                                'mstsatuan.NamaSatuan',
                             ],
                             'join' => [
                                 [
                                     'table' => 'mstbarang',
                                     'on' => ['mstbarang.IDBarang', 'itemtransaksi.IDBarang'],
-                                    'param' => 'left'
+                                    'param' => 'left',
                                 ],
                                 [
                                     'table' => 'mstsatuan',
                                     'on' => ['mstsatuan.IDSatuan', 'itemtransaksi.IDSatuan'],
-                                    'param' => 'left'
-                                ]
+                                    'param' => 'left',
+                                ],
                             ],
                             'where' => [
-                                ['itemtransaksi.NoTrans', '=', $noTrans]
-                            ]
+                                ['itemtransaksi.NoTrans', '=', $noTrans],
+                            ],
                         ])['data'];
 
                         $transaction['items'] = $items;
@@ -806,19 +813,20 @@ class PenjualanController extends Controller
             if (empty($transactions)) {
                 return response()->json([
                     'status' => false,
-                    'message' => 'Tidak ada data transaksi yang valid ditemukan.'
+                    'message' => 'Tidak ada data transaksi yang valid ditemukan.',
                 ], 404);
             }
             $pdf = Pdf::loadView('transaksi.penjualan.cetak-faktur', [
                 'transactions' => $transactions,
-                'title' => 'Cetak Faktur Penjualan'
+                'title' => 'Cetak Faktur Penjualan',
             ]);
             $pdf->setPaper('A5', 'portrait');
-            return $pdf->stream('faktur-penjualan-' . date('Y-m-d-H-i-s') . '.pdf');
+
+            return $pdf->stream('faktur-penjualan-'.date('Y-m-d-H-i-s').'.pdf');
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
-                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -831,7 +839,7 @@ class PenjualanController extends Controller
             if (empty($ids)) {
                 return response()->json([
                     'status' => false,
-                    'message' => 'Tidak ada data yang dipilih untuk dicetak.'
+                    'message' => 'Tidak ada data yang dipilih untuk dicetak.',
                 ], 400);
             }
 
@@ -850,22 +858,22 @@ class PenjualanController extends Controller
                             'mstperson.NoHP',
                             'mstperson.SIA',
                             'mstperson.NamaPIC',
-                            'mstperson.SIPA'
+                            'mstperson.SIPA',
                         ],
                         'join' => [
                             [
                                 'table' => 'mstperson',
                                 'on' => ['mstperson.IDPerson', 'transaksi.IDPerson'],
-                                'param' => 'left'
-                            ]
+                                'param' => 'left',
+                            ],
                         ],
                         'where' => [
-                            'NoTrans' => $noTrans
-                        ]
+                            'NoTrans' => $noTrans,
+                        ],
                     ])['data'];
 
                     if ($transaction) {
-                        ## Menambahkan data kop cetak ke transaction
+                        // # Menambahkan data kop cetak ke transaction
                         foreach ($kopCetak as $kop) {
                             $key = str_replace(' ', '_', strtoupper($kop['NamaSetting']));
                             $transaction[$key] = $kop['Value2'] == 1 ? $kop['Value1'] : '-';
@@ -874,23 +882,23 @@ class PenjualanController extends Controller
                             'select' => [
                                 'itemtransaksi.*',
                                 'mstbarang.NamaBarang',
-                                'mstsatuan.NamaSatuan'
+                                'mstsatuan.NamaSatuan',
                             ],
                             'join' => [
                                 [
                                     'table' => 'mstbarang',
                                     'on' => ['mstbarang.IDBarang', 'itemtransaksi.IDBarang'],
-                                    'param' => 'left'
+                                    'param' => 'left',
                                 ],
                                 [
                                     'table' => 'mstsatuan',
                                     'on' => ['mstsatuan.IDSatuan', 'itemtransaksi.IDSatuan'],
-                                    'param' => 'left'
-                                ]
+                                    'param' => 'left',
+                                ],
                             ],
                             'where' => [
-                                ['itemtransaksi.NoTrans', '=', $noTrans]
-                            ]
+                                ['itemtransaksi.NoTrans', '=', $noTrans],
+                            ],
                         ])['data'];
 
                         $transaction['items'] = $items;
@@ -904,19 +912,20 @@ class PenjualanController extends Controller
             if (empty($transactions)) {
                 return response()->json([
                     'status' => false,
-                    'message' => 'Tidak ada data transaksi yang valid ditemukan.'
+                    'message' => 'Tidak ada data transaksi yang valid ditemukan.',
                 ], 404);
             }
             $pdf = Pdf::loadView('transaksi.penjualan.cetak-surat-pesanan', [
                 'transactions' => $transactions,
-                'title' => 'Cetak Surat Pesanan'
+                'title' => 'Cetak Surat Pesanan',
             ]);
             $pdf->setPaper('A4', 'portrait');
-            return $pdf->stream('surat-pesanan-' . date('Y-m-d-H-i-s') . '.pdf');
+
+            return $pdf->stream('surat-pesanan-'.date('Y-m-d-H-i-s').'.pdf');
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
-                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
             ], 500);
         }
     }

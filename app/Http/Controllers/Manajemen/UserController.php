@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Manajemen;
 
-use App\Models\MstUser;
+use App\Http\Controllers\Controller;
 use App\Models\AksesLevel;
+use App\Models\MstUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\View;
 use Stevebauman\Purify\Facades\Purify;
@@ -14,14 +14,16 @@ use Stevebauman\Purify\Facades\Purify;
 class UserController extends Controller
 {
     private $menu = 'Manajemen User';
+
     private $user;
+
     private $akses;
 
     public function __construct()
     {
         View::share('menu', $this->menu);
         View::share('title', $this->menu);
-        $this->user = new MstUser();
+        $this->user = new MstUser;
         $this->akses = $this->getAkses();
     }
 
@@ -29,70 +31,70 @@ class UserController extends Controller
     {
         $columns = [
             [
-                "data" => "DT_RowIndex",
-                "orderable" => false,
-                "searchable" => false,
-                "name" => "No",
-                "class" => "text-center",
-                "cetak" => true,
-                "width" => "5%"
+                'data' => 'DT_RowIndex',
+                'orderable' => false,
+                'searchable' => false,
+                'name' => 'No',
+                'class' => 'text-center',
+                'cetak' => true,
+                'width' => '5%',
             ],
             [
-                "data" => "NamaLengkap",
-                "name" => "Nama User",
-                "cetak" => true
+                'data' => 'NamaLengkap',
+                'name' => 'Nama User',
+                'cetak' => true,
             ],
             [
-                "data" => "NamaLevel",
-                "name" => "Level",
-                "cetak" => true
+                'data' => 'NamaLevel',
+                'name' => 'Level',
+                'cetak' => true,
             ],
             [
-                "data" => "Email",
-                "name" => "Email",
-                "cetak" => true
+                'data' => 'Email',
+                'name' => 'Email',
+                'cetak' => true,
             ],
             [
-                "data" => "NoHP",
-                "name" => "No HP",
-                "cetak" => true
+                'data' => 'NoHP',
+                'name' => 'No HP',
+                'cetak' => true,
             ],
             [
-                "orderable" => false,
-                "class" => "text-center",
-                "data" => "action",
-                "name" => "#",
-                "cetak" => false,
-                "width" => "13%"
+                'orderable' => false,
+                'class' => 'text-center',
+                'data' => 'action',
+                'name' => '#',
+                'cetak' => false,
+                'width' => '13%',
             ],
         ];
 
         $buttons = [];
         if ($this->akses->AddData) {
             $buttons[] = [
-                "type" => "add",
-                "label" => "Tambah Data",
-                "url" => url('manajemen-user/create'),
+                'type' => 'add',
+                'label' => 'Tambah Data',
+                'url' => url('manajemen-user/create'),
             ];
         }
         if ($this->akses->DeleteData) {
             $buttons[] = [
-                "type" => "delete",
+                'type' => 'delete',
                 'param' => ['id'],
                 'url' => url('manajemen-user/delete'),
             ];
         }
 
         $config = [
-            "ajaxUrl" => url('manajemen-user/listdata'),
-            "columns" => $columns,
-            "buttons" => $buttons,
-            "title" => "Manajemen User"
+            'ajaxUrl' => url('manajemen-user/listdata'),
+            'columns' => $columns,
+            'buttons' => $buttons,
+            'title' => 'Manajemen User',
         ];
 
         return view('manajemen.user.index', [
             'config' => $config,
-            'title' => 'Manajemen User'
+            'title' => 'Manajemen User',
         ]);
     }
 
@@ -119,14 +121,15 @@ class UserController extends Controller
         $params['pre_datatable'] = function ($datatable) {
             return $datatable->addColumn('action', function ($row) {
                 $button = '';
-                $button .= '<a style="padding:5px;" class="text-primary" href="' . url('manajemen-user/create/' . my_encrypt($row->IDUser)) . '"><i class="bx bx-edit"></i> </a>';
+                $button .= '<a style="padding:5px;" class="text-primary" href="'.url('manajemen-user/create/'.my_encrypt($row->IDUser)).'"><i class="bx bx-edit"></i> </a>';
+
                 return $button;
             })
-                ## tambahkan atribut data sesuai param yang digunakan pada deleteButton
+                // # tambahkan atribut data sesuai param yang digunakan pada deleteButton
                 ->setRowData([
                     'data-id' => function ($row) {
                         return my_encrypt($row->IDUser);
-                    }
+                    },
                 ])
                 ->rawColumns(['action']);
         };
@@ -142,10 +145,11 @@ class UserController extends Controller
             $IDUser = Purify::clean(my_decrypt($kode));
             $x['data'] = $this->user->getRow([
                 'where' => [
-                    'IDUser' => $IDUser
-                ]
+                    'IDUser' => $IDUser,
+                ],
             ])['data'];
         }
+
         return view('manajemen.user.create', $x);
     }
 
@@ -153,6 +157,7 @@ class UserController extends Controller
     {
         $nip = Purify::clean($request->nip);
         $exists = MstUser::where('NIP', $nip)->where('IsAktif', 1)->count();
+
         return response()->json(['exists' => $exists]);
     }
 
@@ -174,7 +179,7 @@ class UserController extends Controller
                 }
             }
 
-            if (!$edit) {
+            if (! $edit) {
                 $pesan = 'menambah data';
                 $insertdata['IDUser'] = $IDUser;
                 $insertdata['IsAktif'] = 1;
@@ -195,12 +200,14 @@ class UserController extends Controller
 
             if ($result !== false) {
                 DB::commit();
+
                 return response()->json(['status' => true, 'message' => "Berhasil $pesan"], 200);
             } else {
                 return response()->json(['status' => false, 'message' => "Mohon maaf gagal $pesan"], 200);
             }
         } catch (\Exception $e) {
             DB::rollBack();
+
             return response()->json(['status' => false, 'message' => $e->getMessage()], 200);
         }
     }
@@ -211,34 +218,36 @@ class UserController extends Controller
         try {
             $deleteParams = Purify::clean($request->all());
 
-            ## tuliskan param yang ada pada deleteButton
+            // # tuliskan param yang ada pada deleteButton
             $IDUser = isset($deleteParams['id']) ? Purify::clean(my_decrypt($deleteParams['id'])) : null;
 
-            if (!$IDUser) {
+            if (! $IDUser) {
                 return response()->json([
                     'status' => false,
-                    'message' => 'Mohon maaf data tidak ditemukan.'
+                    'message' => 'Mohon maaf data tidak ditemukan.',
                 ]);
             }
 
             $result = $this->user->updateData(['IsAktif' => 0], ['IDUser' => $IDUser]);
             if ($result) {
                 DB::commit();
+
                 return response()->json([
                     'status' => true,
-                    'message' => 'Berhasil menghapus data.'
+                    'message' => 'Berhasil menghapus data.',
                 ]);
             } else {
                 return response()->json([
                     'status' => false,
-                    'message' => 'Mohon maaf gagal menghapus data.'
+                    'message' => 'Mohon maaf gagal menghapus data.',
                 ]);
             }
         } catch (\Exception $e) {
             DB::rollBack();
+
             return response()->json([
                 'status' => false,
-                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
             ]);
         }
     }

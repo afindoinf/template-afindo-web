@@ -1,301 +1,308 @@
 <?php
 
-if (!function_exists('formatRupiah')) {
+if (! function_exists('formatRupiah')) {
     function formatRupiah($str, $prefix = 'Rp. ')
     {
-        return $prefix . ' ' . number_format($str, 0, ',', '.');
+        return $prefix.' '.number_format($str, 0, ',', '.');
     }
 }
 
-if (!function_exists('date_indo')) {
+if (! function_exists('date_indo')) {
     function date_indo($tgl)
     {
         if ($tgl != null && $tgl != '') {
             $ubah = gmdate($tgl, time() + 60 * 60 * 8);
-            $pecah = explode("-", $ubah);
+            $pecah = explode('-', $ubah);
             $tanggal = $pecah[2];
             $bulan = bulan($pecah[1]);
             $tahun = $pecah[0];
-            return $tanggal . ' ' . $bulan . ' ' . $tahun;
+
+            return $tanggal.' '.$bulan.' '.$tahun;
         } else {
             return '-';
         }
     }
 }
 
-if (!function_exists('bln_indo')) {
+if (! function_exists('bln_indo')) {
     function bln_indo($bln)
     {
         if ($bln != null && $bln != '') {
             $ubah = gmdate($bln, time() + 60 * 60 * 8);
-            $pecah = explode("-", $ubah);
+            $pecah = explode('-', $ubah);
             $bulan = bulan($pecah[1]);
             $tahun = $pecah[0];
-            return $bulan . ' ' . $tahun;
+
+            return $bulan.' '.$tahun;
         } else {
             return '-';
         }
     }
 }
 
-if (!function_exists('bulan')) {
+if (! function_exists('bulan')) {
     function bulan($bln)
     {
         switch ($bln) {
             case 1:
-                return "Januari";
+                return 'Januari';
                 break;
             case 2:
-                return "Februari";
+                return 'Februari';
                 break;
             case 3:
-                return "Maret";
+                return 'Maret';
                 break;
             case 4:
-                return "April";
+                return 'April';
                 break;
             case 5:
-                return "Mei";
+                return 'Mei';
                 break;
             case 6:
-                return "Juni";
+                return 'Juni';
                 break;
             case 7:
-                return "Juli";
+                return 'Juli';
                 break;
             case 8:
-                return "Agustus";
+                return 'Agustus';
                 break;
             case 9:
-                return "September";
+                return 'September';
                 break;
             case 10:
-                return "Oktober";
+                return 'Oktober';
                 break;
             case 11:
-                return "November";
+                return 'November';
                 break;
             case 12:
-                return "Desember";
+                return 'Desember';
                 break;
         }
     }
 }
 
-if (!function_exists('shortdate_indo')) {
+if (! function_exists('shortdate_indo')) {
     function shortdate_indo($tgl)
     {
         $ubah = gmdate($tgl, time() + 60 * 60 * 8);
-        $pecah = explode("-", $ubah);
+        $pecah = explode('-', $ubah);
         $tanggal = $pecah[2];
         $bulan = short_bulan($pecah[1]);
         $tahun = $pecah[0];
-        return $tanggal . '/' . $bulan . '/' . $tahun;
+
+        return $tanggal.'/'.$bulan.'/'.$tahun;
     }
 }
 
-if (!function_exists('short_bulan')) {
+if (! function_exists('short_bulan')) {
     function short_bulan($bln)
     {
         switch ($bln) {
             case 1:
-                return "01";
+                return '01';
                 break;
             case 2:
-                return "02";
+                return '02';
                 break;
             case 3:
-                return "03";
+                return '03';
                 break;
             case 4:
-                return "04";
+                return '04';
                 break;
             case 5:
-                return "05";
+                return '05';
                 break;
             case 6:
-                return "06";
+                return '06';
                 break;
             case 7:
-                return "07";
+                return '07';
                 break;
             case 8:
-                return "08";
+                return '08';
                 break;
             case 9:
-                return "09";
+                return '09';
                 break;
             case 10:
-                return "10";
+                return '10';
                 break;
             case 11:
-                return "11";
+                return '11';
                 break;
             case 12:
-                return "12";
+                return '12';
                 break;
         }
     }
 }
 
-if (!function_exists('mediumdate_indo')) {
+if (! function_exists('mediumdate_indo')) {
     function mediumdate_indo($tgl)
     {
         $ubah = gmdate($tgl, time() + 60 * 60 * 8);
-        $pecah = explode("-", $ubah);
+        $pecah = explode('-', $ubah);
         $tanggal = $pecah[2];
         $bulan = medium_bulan($pecah[1]);
         $tahun = $pecah[0];
-        return $tanggal . '-' . $bulan . '-' . $tahun;
+
+        return $tanggal.'-'.$bulan.'-'.$tahun;
     }
 }
 
-if (!function_exists('medium_bulan')) {
+if (! function_exists('medium_bulan')) {
     function medium_bulan($bln)
     {
         switch ($bln) {
             case 1:
-                return "Jan";
+                return 'Jan';
                 break;
             case 2:
-                return "Feb";
+                return 'Feb';
                 break;
             case 3:
-                return "Mar";
+                return 'Mar';
                 break;
             case 4:
-                return "Apr";
+                return 'Apr';
                 break;
             case 5:
-                return "Mei";
+                return 'Mei';
                 break;
             case 6:
-                return "Jun";
+                return 'Jun';
                 break;
             case 7:
-                return "Jul";
+                return 'Jul';
                 break;
             case 8:
-                return "Ags";
+                return 'Ags';
                 break;
             case 9:
-                return "Sep";
+                return 'Sep';
                 break;
             case 10:
-                return "Okt";
+                return 'Okt';
                 break;
             case 11:
-                return "Nov";
+                return 'Nov';
                 break;
             case 12:
-                return "Des";
+                return 'Des';
                 break;
         }
     }
 }
 
-if (!function_exists('longdate_indo')) {
+if (! function_exists('longdate_indo')) {
     function longdate_indo($tanggal)
     {
         $ubah = gmdate($tanggal, time() + 60 * 60 * 8);
-        $pecah = explode("-", $ubah);
+        $pecah = explode('-', $ubah);
         $tgl = $pecah[2];
         $bln = $pecah[1];
         $thn = $pecah[0];
         $bulan = bulan($pecah[1]);
 
-        $nama = date("l", mktime(0, 0, 0, $bln, $tgl, $thn));
-        $nama_hari = "";
-        if ($nama == "Sunday") {
-            $nama_hari = "Minggu";
-        } else if ($nama == "Monday") {
-            $nama_hari = "Senin";
-        } else if ($nama == "Tuesday") {
-            $nama_hari = "Selasa";
-        } else if ($nama == "Wednesday") {
-            $nama_hari = "Rabu";
-        } else if ($nama == "Thursday") {
-            $nama_hari = "Kamis";
-        } else if ($nama == "Friday") {
-            $nama_hari = "Jumat";
-        } else if ($nama == "Saturday") {
-            $nama_hari = "Sabtu";
+        $nama = date('l', mktime(0, 0, 0, $bln, $tgl, $thn));
+        $nama_hari = '';
+        if ($nama == 'Sunday') {
+            $nama_hari = 'Minggu';
+        } elseif ($nama == 'Monday') {
+            $nama_hari = 'Senin';
+        } elseif ($nama == 'Tuesday') {
+            $nama_hari = 'Selasa';
+        } elseif ($nama == 'Wednesday') {
+            $nama_hari = 'Rabu';
+        } elseif ($nama == 'Thursday') {
+            $nama_hari = 'Kamis';
+        } elseif ($nama == 'Friday') {
+            $nama_hari = 'Jumat';
+        } elseif ($nama == 'Saturday') {
+            $nama_hari = 'Sabtu';
         }
-        return $nama_hari . ', ' . $tgl . ' ' . $bulan . ' ' . $thn;
+
+        return $nama_hari.', '.$tgl.' '.$bulan.' '.$thn;
     }
 }
 
-if (!function_exists('limit_words')) {
+if (! function_exists('limit_words')) {
     function limit_words($string, $word_limit)
     {
-        $words = explode(" ", $string);
-        return implode(" ", array_splice($words, 0, $word_limit));
+        $words = explode(' ', $string);
+
+        return implode(' ', array_splice($words, 0, $word_limit));
     }
 }
 
-if (!function_exists('getRomawi')) {
+if (! function_exists('getRomawi')) {
     function getRomawi($bln)
     {
         switch ($bln) {
             case 1:
-                return "I";
+                return 'I';
                 break;
             case 2:
-                return "II";
+                return 'II';
                 break;
             case 3:
-                return "III";
+                return 'III';
                 break;
             case 4:
-                return "IV";
+                return 'IV';
                 break;
             case 5:
-                return "V";
+                return 'V';
                 break;
             case 6:
-                return "VI";
+                return 'VI';
                 break;
             case 7:
-                return "VII";
+                return 'VII';
                 break;
             case 8:
-                return "VIII";
+                return 'VIII';
                 break;
             case 9:
-                return "IX";
+                return 'IX';
                 break;
             case 10:
-                return "X";
+                return 'X';
                 break;
             case 11:
-                return "XI";
+                return 'XI';
                 break;
             case 12:
-                return "XII";
+                return 'XII';
                 break;
         }
     }
 }
 
-if (!function_exists('uploadPath')) {
+if (! function_exists('uploadPath')) {
     function uploadPath($fileName = '')
     {
         if ($fileName) {
-            $fileName = '/' . $fileName;
+            $fileName = '/'.$fileName;
         }
-        $url = url('') . '/storage' . $fileName;
+        $url = url('').'/storage'.$fileName;
+
         return $url;
     }
 }
 
-if (!function_exists('getOrderStatusSteps')) {
+if (! function_exists('getOrderStatusSteps')) {
     function getOrderStatusSteps()
     {
         return config('constants.order_status_steps');
     }
 }
 
-if (!function_exists('isValidOrderStatus')) {
+if (! function_exists('isValidOrderStatus')) {
     function isValidOrderStatus($status)
     {
         return in_array($status, getOrderStatusSteps());
