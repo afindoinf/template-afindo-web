@@ -13,9 +13,15 @@ class MstUser extends MyModel
 
     protected $table = 'mstuser';
 
+    protected $primaryKey = 'IDUser';
+
+    public $incrementing = false;
+
+    protected $keyType = 'string';
+
     protected $fillable = [
         'IDUser',
-        'UserName',
+        'NamaLengkap',
         'Alamat',
         'NIP',
         'Username',
@@ -24,13 +30,14 @@ class MstUser extends MyModel
         'IsAktif',
         'KodeLevel',
         'Email',
+        'FotoProfile'
     ];
 
     public function getKode()
     {
         $tahun = date('Y');
         $data = self::select('IDUser AS kode')
-            ->where('IDUser', 'like', '%'.$tahun.'%')
+            ->where('IDUser', 'like', '%' . $tahun . '%')
             ->orderByRaw('RIGHT(IDUser, 6) DESC')
             ->first();
         if ($data) {
@@ -39,7 +46,7 @@ class MstUser extends MyModel
             $kode = 1;
         }
         $bikin_kode = str_pad($kode, 6, '0', STR_PAD_LEFT);
-        $kode_jadi = 'USR-'.$tahun.'-'.$bikin_kode;
+        $kode_jadi = 'USR-' . $tahun . '-' . $bikin_kode;
 
         return $kode_jadi;
     }
@@ -50,7 +57,8 @@ class MstUser extends MyModel
     }
 
     protected $hidden = [
-        'Password', 'remember_token',
+        'Password',
+        'remember_token',
     ];
 
     public function getAuthPassword()

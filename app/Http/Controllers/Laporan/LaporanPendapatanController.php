@@ -114,7 +114,6 @@ class LaporanPendapatanController extends Controller
         $params['groupBy'] = 'TanggalTrans';
         $params['orderBy'] = 'TanggalTrans asc';
 
-        // Menggunakan pre_datatable untuk formatting
         $params['pre_datatable'] = function ($datatable) {
             return $datatable
                 ->editColumn('TanggalTrans', function ($row) {
@@ -145,7 +144,6 @@ class LaporanPendapatanController extends Controller
             $tglakhir = date('Y-m-d');
         }
 
-        // Parameter untuk getDatatable
         $datatableParams = [
             'select' => 'DATE(TanggalTrans) as TanggalTrans, COUNT(*) as JumlahTransaksi, SUM(NominalDebet) as TotalPendapatan',
             'where' => [
@@ -159,7 +157,6 @@ class LaporanPendapatanController extends Controller
             'order_by' => 'TanggalTrans asc',
         ];
 
-        // Menggunakan getDatatable dengan result_array = true untuk mendapatkan data mentah
         $result = $this->transaksi->getRows($datatableParams, true);
         $data = $result['data'] ?? [];
 

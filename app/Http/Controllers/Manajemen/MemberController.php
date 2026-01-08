@@ -166,9 +166,9 @@ class MemberController extends Controller
                 ->addColumn('action', function ($row) {
                     $button = '';
                     if ($this->akses->EditData) {
-                        $button .= '<a style="padding:5px;" title="Verifikasi" class="text-warning" href="'.url('manajemen-member/detail/'.my_encrypt($row->IDPerson)).'"><i class="bx bx-check-shield"></i> </a>';
+                        $button .= '<a style="padding:5px;" title="Verifikasi" class="text-warning" href="' . url('manajemen-member/detail/' . my_encrypt($row->IDPerson)) . '"><i class="bx bx-check-shield"></i> </a>';
 
-                        $button .= '<a style="padding:5px;" title="Edit" class="text-primary" href="'.url('manajemen-member/create/'.my_encrypt($row->IDPerson)).'"><i class="bx bx-edit"></i> </a>';
+                        $button .= '<a style="padding:5px;" title="Edit" class="text-primary" href="' . url('manajemen-member/create/' . my_encrypt($row->IDPerson)) . '"><i class="bx bx-edit"></i> </a>';
                     }
 
                     return $button;
@@ -336,11 +336,11 @@ class MemberController extends Controller
 
             foreach ($fileFields as $field) {
                 if ($request->hasFile($field)) {
-                    $file = $request->file($field);
-                    $filename = time().'_'.$file->getClientOriginalName();
-                    $file->storeAs('filemember', $filename, 'public');
-                    $insertdata[$field] = $filename;
-                    $uploadedFiles[] = 'public/filemember/'.$filename;
+                    $result = uploadFilePublic($request->file($field), 'filemember');
+                    if ($result['success']) {
+                        $insertdata[$field] = $result['filename'];
+                        $uploadedFiles[] = 'public/filemember/' . $result['filename'];
+                    }
                 } else {
                     if ($edit) {
                         unset($insertdata[$field]);
@@ -435,7 +435,7 @@ class MemberController extends Controller
 
             return response()->json([
                 'status' => false,
-                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage(),
             ]);
         }
     }
@@ -541,19 +541,19 @@ class MemberController extends Controller
         $row = 2;
         $no = 1;
         foreach ($data as $item) {
-            $sheet->setCellValue('A'.$row, $no++);
-            $sheet->setCellValue('B'.$row, $item->IDPerson ?? '');
-            $sheet->setCellValue('C'.$row, $item->NamaUsaha ?? '');
-            $sheet->setCellValue('D'.$row, $item->NamaPIC ?? '');
-            $sheet->setCellValue('E'.$row, $item->NoHP ?? '');
-            $sheet->setCellValue('F'.$row, $item->Email ?? '');
-            $sheet->setCellValue('G'.$row, $item->Alamat ?? '');
-            $sheet->setCellValue('H'.$row, $item->NamaProv ?? '');
-            $sheet->setCellValue('I'.$row, $item->NamaKab ?? '');
-            $sheet->setCellValue('J'.$row, $item->NamaKec ?? '');
-            $sheet->setCellValue('K'.$row, $item->NamaDesa ?? '');
-            $sheet->setCellValue('L'.$row, $item->TglRegistrasi ? date('d/m/Y H:i', strtotime($item->TglRegistrasi)) : '');
-            $sheet->setCellValue('M'.$row, $item->IsVerified ? 'Terverifikasi' : 'Belum Verifikasi');
+            $sheet->setCellValue('A' . $row, $no++);
+            $sheet->setCellValue('B' . $row, $item->IDPerson ?? '');
+            $sheet->setCellValue('C' . $row, $item->NamaUsaha ?? '');
+            $sheet->setCellValue('D' . $row, $item->NamaPIC ?? '');
+            $sheet->setCellValue('E' . $row, $item->NoHP ?? '');
+            $sheet->setCellValue('F' . $row, $item->Email ?? '');
+            $sheet->setCellValue('G' . $row, $item->Alamat ?? '');
+            $sheet->setCellValue('H' . $row, $item->NamaProv ?? '');
+            $sheet->setCellValue('I' . $row, $item->NamaKab ?? '');
+            $sheet->setCellValue('J' . $row, $item->NamaKec ?? '');
+            $sheet->setCellValue('K' . $row, $item->NamaDesa ?? '');
+            $sheet->setCellValue('L' . $row, $item->TglRegistrasi ? date('d/m/Y H:i', strtotime($item->TglRegistrasi)) : '');
+            $sheet->setCellValue('M' . $row, $item->IsVerified ? 'Terverifikasi' : 'Belum Verifikasi');
             $row++;
         }
 
@@ -570,15 +570,15 @@ class MemberController extends Controller
             ],
         ];
 
-        $sheet->getStyle('A1:M'.($row - 1))->applyFromArray($styleArray);
+        $sheet->getStyle('A1:M' . ($row - 1))->applyFromArray($styleArray);
 
-        $filename = 'Data_Member_'.date('Y-m-d_H-i-s').'.xlsx';
+        $filename = 'Data_Member_' . date('Y-m-d_H-i-s') . '.xlsx';
 
         $writer = new Xlsx($spreadsheet);
 
         $headers = [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
             'Cache-Control' => 'max-age=0',
         ];
 
@@ -652,7 +652,7 @@ class MemberController extends Controller
                 ]);
             }
         } catch (\Exception $e) {
-            Log::error('Error verifikasi member: '.$e->getMessage());
+            Log::error('Error verifikasi member: ' . $e->getMessage());
 
             return response()->json([
                 'status' => false,

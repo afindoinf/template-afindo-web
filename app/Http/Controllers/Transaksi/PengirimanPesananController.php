@@ -231,7 +231,7 @@ class PengirimanPesananController extends Controller
                 ->addColumn('action', function ($row) {
                     $button = '';
                     if ($this->akses->ViewData) {
-                        $button .= '<a style="padding:3px;" class="text-info" href="'.url('pengiriman-pesanan/detail/'.my_encrypt($row->NoTrans)).'"><i class="bx bx-show"></i> </a>';
+                        $button .= '<a style="padding:3px;" class="text-info" href="' . url('pengiriman-pesanan/detail/' . my_encrypt($row->NoTrans)) . '"><i class="bx bx-show"></i> </a>';
                     }
 
                     return $button;
@@ -340,7 +340,7 @@ class PengirimanPesananController extends Controller
 
         return response()->json([
             'status' => true,
-            'message' => "Berhasil menugaskan {$successCount} pesanan ke kurir.".
+            'message' => "Berhasil menugaskan {$successCount} pesanan ke kurir." .
                 ($errorCount > 0 ? " {$errorCount} pesanan gagal diproses." : ''),
             'success_count' => $successCount,
             'error_count' => $errorCount,
@@ -371,10 +371,16 @@ class PengirimanPesananController extends Controller
 
             // Handle file upload for Faktur Pajak
             if ($request->hasFile('FileFakturPajak')) {
-                $file = $request->file('FileFakturPajak');
-                $fileName = time().'_'.$file->getClientOriginalName();
-                $file->storeAs('public/fakturpajak', $fileName);
-                $updateData['FileFakturPajak'] = $fileName;
+                $result = uploadFilePublic($request->file('FileFakturPajak'), 'fakturpajak');
+                if ($result['success']) {
+                    $fileName = $result['filename'];
+                    $updateData['FileFakturPajak'] = $fileName;
+                } else {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Gagal mengunggah file faktur pajak: ' . $result['message'],
+                    ]);
+                }
             }
 
             // Handle Nomor Faktur Pajak
@@ -405,7 +411,7 @@ class PengirimanPesananController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage(),
             ]);
         }
     }

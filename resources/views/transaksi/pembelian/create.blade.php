@@ -95,7 +95,7 @@
                                     <div class="form-group mb-3">
                                         <label class="form-label">Tanggal Transaksi</label>
                                         <input type="text" name="TanggalTrans" id="tanggal-transaksi"
-                                            class="form-control" value="{{ @$data['TanggalTrans'] ?? date('Y-m-d') }}"
+                                            class="form-control" value="{{ formatDate(@$data['TanggalTrans'] ?? date('Y-m-d'), 'd/m/Y') }}"
                                             placeholder="dd/mm/yyyy" required>
                                     </div>
                                 </div>
@@ -210,21 +210,16 @@
                                                                     min="1" value="1" required>
                                                             </td>
                                                             <td>
-                                                                <input type="text" name="HargaNormal[]-display"
-                                                                    value="{{ displayNominal($item['HargaNormal']) }}"
-                                                                    class="form-control harga-input harga-display"
-                                                                    readonly>
-                                                                <input type="hidden" name="HargaNormal[]"
-                                                                    value="{{ $item['HargaNormal'] }}"
-                                                                    class="harga-value">
+                                                                <input type="text" name="HargaNormal[]"
+                                                                    value="{{ formatRupiah($item['HargaNormal'], 2) }}"
+                                                                    class="form-control currency-input harga-input"
+                                                                    data-decimal="true" data-decimals="2" readonly>
                                                             </td>
                                                             <td>
-                                                                <input type="text" name="HargaJadi[]-display"
-                                                                    value="{{ displayNominal($item['HargaJadi'] ?? $item['QtyDebet'] * $item['HargaNormal']) }}"
-                                                                    class="form-control harga-jadi-display" readonly>
-                                                                <input type="hidden" name="HargaJadi[]"
-                                                                    value="{{ $item['HargaJadi'] ?? $item['QtyDebet'] * $item['HargaNormal'] }}"
-                                                                    class="hidden-harga-jadi">
+                                                                <input type="text" name="HargaJadi[]"
+                                                                    value="{{ formatRupiah($item['HargaJadi'] ?? $item['QtyDebet'] * $item['HargaNormal'], 2) }}"
+                                                                    class="form-control currency-input harga-jadi-input"
+                                                                    data-decimal="true" data-decimals="2" readonly>
                                                             </td>
                                                             <td>
                                                                 <input type="number" name="DiskonProsen[]"
@@ -233,19 +228,16 @@
                                                                     min="0" max="100" value="0">
                                                             </td>
                                                             <td>
-                                                                <input type="text" name="DiskonNominal[]-display"
-                                                                    value="{{ displayNominal($item['DiskonNominal']) }}"
-                                                                    class="form-control diskon-nominal diskon-nominal-display">
-                                                                <input type="hidden" name="DiskonNominal[]"
-                                                                    value="{{ $item['DiskonNominal'] }}"
-                                                                    class="diskon-nominal-value">
+                                                                <input type="text" name="DiskonNominal[]"
+                                                                    value="{{ formatRupiah($item['DiskonNominal'], 2) }}"
+                                                                    class="form-control currency-input diskon-nominal-input"
+                                                                    data-decimal="true" data-decimals="2">
                                                             </td>
                                                             <td>
-                                                                <input type="text" name="Total[]-display"
-                                                                    value="{{ displayNominal($item['Total']) }}"
-                                                                    class="form-control total-item total-display" readonly>
-                                                                <input type="hidden" name="Total[]"
-                                                                    value="{{ $item['Total'] }}" class="total-value">
+                                                                <input type="text" name="Total[]"
+                                                                    value="{{ formatRupiah($item['Total'], 2) }}"
+                                                                    class="form-control currency-input total-item"
+                                                                    data-decimal="true" data-decimals="2" readonly>
                                                             </td>
                                                             <td class="text-center">
                                                                 <a href="#" class="text-danger hapus-row"
@@ -292,16 +284,14 @@
                                                                 min="1" value="1" required>
                                                         </td>
                                                         <td>
-                                                            <input type="text" name="HargaNormal[]-display"
-                                                                class="form-control harga-input harga-display" readonly>
-                                                            <input type="hidden" name="HargaNormal[]"
-                                                                class="harga-value" value="0">
+                                                            <input type="text" name="HargaNormal[]"
+                                                                class="form-control currency-input harga-input" readonly
+                                                                data-decimal="true" data-decimals="2">
                                                         </td>
                                                         <td>
-                                                            <input type="text" name="HargaJadi[]-display"
-                                                                class="form-control harga-jadi-display" readonly>
-                                                            <input type="hidden" name="HargaJadi[]"
-                                                                class="hidden-harga-jadi" value="0">
+                                                            <input type="text" name="HargaJadi[]"
+                                                                class="form-control currency-input harga-jadi-input" readonly
+                                                                data-decimal="true" data-decimals="2">
                                                         </td>
                                                         <td>
                                                             <input type="number" name="DiskonProsen[]"
@@ -309,16 +299,14 @@
                                                                 min="0" max="100" value="0">
                                                         </td>
                                                         <td>
-                                                            <input type="text" name="DiskonNominal[]-display"
-                                                                class="form-control diskon-nominal diskon-nominal-display">
-                                                            <input type="hidden" name="DiskonNominal[]"
-                                                                class="diskon-nominal-value" value="0">
+                                                            <input type="text" name="DiskonNominal[]"
+                                                                class="form-control currency-input diskon-nominal-input"
+                                                                data-decimal="true" data-decimals="2">
                                                         </td>
                                                         <td>
-                                                            <input type="text" name="Total[]-display"
-                                                                class="form-control total-item total-display" readonly>
-                                                            <input type="hidden" name="Total[]" class="total-value"
-                                                                value="0">
+                                                            <input type="text" name="Total[]"
+                                                                class="form-control currency-input total-item" readonly
+                                                                data-decimal="true" data-decimals="2">
                                                         </td>
                                                         <td class="text-center">
                                                             <a href="#" class="text-danger hapus-row"
@@ -360,12 +348,9 @@
                                 <div class="col-md-6">
                                     <div class="form-group mb-3">
                                         <label class="form-label">Diskon Global Nominal</label>
-                                        <input type="text" name="DiskonGlobalNominal-display"
-                                            id="diskon-global-nominal" class="form-control"
-                                            value="{{ displayNominal(@$data['DiskonGlobalNominal'] ?? 0) }}"
-                                            placeholder="Masukkan nominal diskon">
-                                        <input type="hidden" name="DiskonGlobalNominal" id="diskon-global-nominal-value"
-                                            value="{{ @$data['DiskonGlobalNominal'] ?? 0 }}">
+                                        <input type="text" name="DiskonGlobalNominal" id="diskon-global-nominal" class="form-control currency-input"
+                                            value="{{ formatRupiah(@$data['DiskonGlobalNominal'] ?? 0, 2) }}" placeholder="Masukkan nominal diskon"
+                                            data-decimal="true" data-decimals="2">
                                     </div>
                                 </div>
                             </div>
@@ -388,11 +373,9 @@
                                 <div class="col-md-6">
                                     <div class="form-group mb-3">
                                         <label class="form-label">Total Belanja</label>
-                                        <input type="text" name="TotalTagihan-display" id="total-belanja"
-                                            class="form-control"
-                                            value="{{ displayNominal(@$data['TotalTagihan'] ?? 0) }}" readonly>
-                                        <input type="hidden" name="TotalTagihan" id="total-belanja-value"
-                                            value="{{ @$data['TotalTagihan'] ?? 0 }}">
+                                        <input type="text" name="TotalTagihan" id="total-belanja" class="form-control currency-input"
+                                            value="{{ formatRupiah(@$data['TotalTagihan'] ?? 0, 2) }}" readonly
+                                            data-decimal="true" data-decimals="2">
                                     </div>
                                 </div>
                             </div>
@@ -477,57 +460,16 @@
                 allowClear: true
             });
 
-            // Fungsi untuk format tampilan nominal
-            function updateNominalDisplay() {
-                $('.harga-display').each(function() {
-                    const hiddenInput = $(this).siblings('.harga-value');
-                    const value = parseFloat(hiddenInput.val()) || 0;
-                    $(this).val(formatNominal(value));
-                });
-
-                $('.diskon-nominal-display').each(function() {
-                    const hiddenInput = $(this).siblings('.diskon-nominal-value');
-                    const value = parseFloat(hiddenInput.val()) || 0;
-                    $(this).val(formatNominal(value));
-                });
-
-                $('.total-display').each(function() {
-                    const hiddenInput = $(this).siblings('.total-value');
-                    const value = parseFloat(hiddenInput.val()) || 0;
-                    $(this).val(formatNominal(value));
-                });
-
-                $('.harga-jadi-display').each(function() {
-                    const hiddenInput = $(this).siblings('.hidden-harga-jadi');
-                    const value = parseFloat(hiddenInput.val()) || 0;
-                    $(this).val(formatNominal(value));
-                });
-
-                const diskonGlobalValue = parseFloat($('#diskon-global-nominal-value').val()) || 0;
-                $('#diskon-global-nominal').val(formatNominal(diskonGlobalValue));
-
-                const totalBelanjaValue = parseFloat($('#total-belanja-value').val()) || 0;
-                $('#total-belanja').val(formatNominal(totalBelanjaValue));
-            }
-
-            function formatNominal(value) {
-                return new Intl.NumberFormat('id-ID', {
-                    minimumFractionDigits: 0,
-                    maximumFractionDigits: 2
-                }).format(value);
-            }
-
-            updateNominalDisplay();
+            initCurrencyInputs();
 
             function initializeDiscountMutualExclusivity() {
                 $('#tabel-item tbody tr').each(function() {
                     const row = $(this);
                     const diskonPersen = parseFloat(row.find('.diskon-persen').val()) || 0;
-                    const diskonNominal = parseFloat(row.find('.diskon-nominal-value').val()) || 0;
+                    const diskonNominal = unformatRupiah(row.find('.diskon-nominal-input').val()) || 0;
 
                     if (diskonPersen > 0 && diskonNominal > 0) {
-                        row.find('.diskon-nominal-value').val(0);
-                        row.find('.diskon-nominal-display').val(formatNominal(0));
+                        row.find('.diskon-nominal-input').val(formatRupiah(0, 2));
                     }
                 });
             }
@@ -536,7 +478,7 @@
 
             function initializeGlobalItemDiscountStatus() {
                 const globalPersen = parseFloat($('#diskon-global-persen').val()) || 0;
-                const globalNominal = parseFloat($('#diskon-global-nominal-value').val()) || 0;
+                const globalNominal = unformatRupiah($('#diskon-global-nominal').val()) || 0;
 
                 if (globalPersen > 0 || globalNominal > 0) {
                     disableItemDiscounts();
@@ -555,8 +497,7 @@
                 const idSatuan = selectedOption.data('satuan') || '';
                 const idBarang = selectedOption.val() || '';
 
-                row.find('.harga-value').val(hargaBeli);
-                row.find('.harga-display').val(formatNominal(hargaBeli));
+                row.find('.harga-input').val(formatRupiah(hargaBeli, 2));
                 row.find('.form-konversi').val(konversi);
                 row.find('.form-satuan').val(idSatuan);
 
@@ -570,6 +511,10 @@
             $('#form-input').on('submit', function(e) {
                 e.preventDefault();
                 $(this).find('input:disabled').prop('disabled', false);
+                $('.currency-input').each(function() {
+                    const raw = unformatRupiah($(this).val());
+                    $(this).val(raw);
+                });
                 const submitBtn = $(this).find('button[type="submit"]');
                 const originalText = submitBtn.text();
                 submitBtn.prop('disabled', true).html(
@@ -654,22 +599,20 @@
                         <td><input type="text" name="TglExp[]" class="form-control flatpickr-exp" placeholder="Exp"></td>
                         <td><input type="number" name="QtyDebet[]" class="form-control qty-input" step="1" min="1" value="1" required></td>
                         <td>
-                            <input type="text" name="HargaNormal[]-display" class="form-control harga-input harga-display" readonly>
-                            <input type="hidden" name="HargaNormal[]" class="harga-value" value="0">
+                            <input type="text" name="HargaNormal[]" class="form-control currency-input harga-input" readonly data-decimal="true" data-decimals="2">
                         </td>
                         <td>
-                            <input type="text" name="HargaJadi[]-display" class="form-control harga-jadi-display" readonly>
-                            <input type="hidden" name="HargaJadi[]" class="hidden-harga-jadi" value="0">
+                            <input type="text" name="HargaJadi[]" class="form-control currency-input harga-jadi-input" readonly data-decimal="true" data-decimals="2">
                         </td>
                         <td><input type="number" name="DiskonProsen[]" class="form-control diskon-persen" step="0.01" min="0" max="100" value="0"></td>
-                        <td>
-                            <input type="text" name="DiskonNominal[]-display" class="form-control diskon-nominal diskon-nominal-display" value="0">
-                            <input type="hidden" name="DiskonNominal[]" class="diskon-nominal-value" value="0">
-                        </td>
-                        <td>
-                            <input type="text" name="Total[]-display" class="form-control total-item total-display" readonly>
-                            <input type="hidden" name="Total[]" class="total-value" value="0">
-                        </td>
+                                                        <td>
+                                                            <input type="text" name="DiskonNominal[]" class="form-control currency-input diskon-nominal-input"
+                                                                data-decimal="true" data-decimals="2">
+                                                        </td>
+                                                        <td>
+                                                            <input type="text" name="Total[]" class="form-control currency-input total-item" readonly
+                                                                data-decimal="true" data-decimals="2">
+                                                        </td>
                         <td class="text-center">
                             <a href="#" class="text-danger hapus-row" style="font-size: 18px;">
                                 <i class="bx bx-trash"></i>
@@ -735,15 +678,13 @@
 
             function calculateRowTotal(row) {
                 const qty = parseFloat(row.find('.qty-input').val()) || 0;
-                const harga = parseFloat(row.find('.harga-value').val()) || 0;
+                const harga = unformatRupiah(row.find('.harga-input').val()) || 0;
                 const diskonPersen = Math.min(parseFloat(row.find('.diskon-persen').val()) || 0, 100);
-                const diskonNominal = parseFloat(row.find('.diskon-nominal-value').val()) || 0;
+                const diskonNominal = unformatRupiah(row.find('.diskon-nominal-input').val()) || 0;
 
                 if (qty < 0 || harga < 0) {
-                    row.find('.total-value').val('0');
-                    row.find('.total-display').val(formatNominal(0));
-                    row.find('.hidden-harga-jadi').val('0');
-                    row.find('.harga-jadi-display').val(formatNominal(0));
+                    row.find('.total-item').val(formatRupiah(0, 2));
+                    row.find('.harga-jadi-input').val(formatRupiah(0, 2));
                     return;
                 }
 
@@ -755,36 +696,26 @@
 
                 // Apply discount based on which type is being used
                 if (diskonPersen > 0) {
-                    // Total[] = HargaJadi[] - (HargaJadi[] * (DiskonProsen[]/100))
                     calculatedDiskonNominal = (hargaJadi * diskonPersen) / 100;
                     total = hargaJadi - calculatedDiskonNominal;
-
-                    // Update the nominal discount display to show calculated value
-                    row.find('.diskon-nominal-value').val(calculatedDiskonNominal.toFixed(2));
-                    row.find('.diskon-nominal-display').val(formatNominal(calculatedDiskonNominal));
+                    row.find('.diskon-nominal-input').val(formatRupiah(calculatedDiskonNominal, 2));
                 } else if (diskonNominal > 0) {
-                    // Total[] = HargaJadi[] - DiskonNominal[]
                     total = hargaJadi - diskonNominal;
                     calculatedDiskonNominal = diskonNominal;
                 }
 
-                // Update hidden values
-                row.find('.total-value').val(total.toFixed(2));
-                row.find('.hidden-harga-jadi').val(hargaJadi.toFixed(2));
-
-                // Update display values
-                row.find('.total-display').val(formatNominal(total));
-                row.find('.harga-jadi-display').val(formatNominal(hargaJadi));
+                row.find('.total-item').val(formatRupiah(total, 2));
+                row.find('.harga-jadi-input').val(formatRupiah(hargaJadi, 2));
             }
 
             function calculateGrandTotal() {
-                let totalHarga = 0; // SUM(HargaJadi[])
-                let totalItemDiskonNominal = 0; // SUM(DiskonNominal[]) from items
+                let totalHarga = 0;
+                let totalItemDiskonNominal = 0;
 
                 // Calculate totals from all items
                 $('#tabel-item tbody tr').each(function() {
-                    const hargaJadi = parseFloat($(this).find('.hidden-harga-jadi').val()) || 0;
-                    const diskonNominal = parseFloat($(this).find('.diskon-nominal-value').val()) || 0;
+                    const hargaJadi = unformatRupiah($(this).find('.harga-jadi-input').val()) || 0;
+                    const diskonNominal = unformatRupiah($(this).find('.diskon-nominal-input').val()) || 0;
 
                     totalHarga += hargaJadi;
                     totalItemDiskonNominal += diskonNominal;
@@ -803,7 +734,7 @@
                 } else {
                     // Apply global discounts only if no item-level discounts
                     const diskonGlobalPersen = parseFloat($('#diskon-global-persen').val()) || 0;
-                    const diskonGlobalNominal = parseFloat($('#diskon-global-nominal-value').val()) || 0;
+                    const diskonGlobalNominal = unformatRupiah($('#diskon-global-nominal').val()) || 0;
 
                     // Apply global percentage discount first
                     if (diskonGlobalPersen > 0) {
@@ -825,11 +756,9 @@
                 // TotalTagihan = TotalSetelahDiskon + PPNNominal
                 const totalTagihan = totalSetelahDiskon + ppnNominal;
 
-                // Update hidden fields and display
                 $('#total-harga').val(totalHarga.toFixed(2));
                 $('#total-setelah-diskon').val(totalSetelahDiskon.toFixed(2));
-                $('#total-belanja-value').val(totalTagihan.toFixed(2));
-                $('#total-belanja').val(formatNominal(totalTagihan));
+                $('#total-belanja').val(formatRupiah(totalTagihan, 2));
 
                 // Update breakdown display
                 updateBreakdownDisplay(totalHarga, totalSetelahDiskon, ppnRate, ppnNominal, totalTagihan);
@@ -841,20 +770,20 @@
                         $('#total-belanja').after(`
                             <div id="ppn-breakdown" class="mt-2">
                                 <small class="text-muted">
-                                    <div>Total Harga: Rp ${totalHarga.toLocaleString('id-ID', {minimumFractionDigits: 2})}</div>
-                                    <div>Total Setelah Diskon: Rp ${totalSetelahDiskon.toLocaleString('id-ID', {minimumFractionDigits: 2})}</div>
-                                    <div>PPN ${ppnRate}%: Rp ${ppnNominal.toLocaleString('id-ID', {minimumFractionDigits: 2})}</div>
-                                    <div class="font-weight-bold">Total Tagihan: Rp ${totalTagihan.toLocaleString('id-ID', {minimumFractionDigits: 2})}</div>
+                                    <div>Total Harga: ${formatRupiah(totalHarga, 2)}</div>
+                                    <div>Total Setelah Diskon: ${formatRupiah(totalSetelahDiskon, 2)}</div>
+                                    <div>PPN ${ppnRate}%: ${formatRupiah(ppnNominal, 2)}</div>
+                                    <div class="font-weight-bold">Total Tagihan: ${formatRupiah(totalTagihan, 2)}</div>
                                 </small>
                             </div>
                         `);
                     } else {
                         $('#ppn-breakdown').html(`
                             <small class="text-muted">
-                                <div>Total Harga: Rp ${totalHarga.toLocaleString('id-ID', {minimumFractionDigits: 2})}</div>
-                                <div>Total Setelah Diskon: Rp ${totalSetelahDiskon.toLocaleString('id-ID', {minimumFractionDigits: 2})}</div>
-                                <div>PPN ${ppnRate}%: Rp ${ppnNominal.toLocaleString('id-ID', {minimumFractionDigits: 2})}</div>
-                                <div class="font-weight-bold">Total Tagihan: Rp ${totalTagihan.toLocaleString('id-ID', {minimumFractionDigits: 2})}</div>
+                                <div>Total Harga: ${formatRupiah(totalHarga, 2)}</div>
+                                <div>Total Setelah Diskon: ${formatRupiah(totalSetelahDiskon, 2)}</div>
+                                <div>PPN ${ppnRate}%: ${formatRupiah(ppnNominal, 2)}</div>
+                                <div class="font-weight-bold">Total Tagihan: ${formatRupiah(totalTagihan, 2)}</div>
                             </small>
                         `);
                     }
@@ -871,13 +800,12 @@
 
                     // If percentage is entered, clear and disable nominal discount for this row
                     if (value > 0) {
-                        row.find('.diskon-nominal-value').val(0);
-                        row.find('.diskon-nominal-display').val(formatNominal(0)).prop('disabled', true);
+                        row.find('.diskon-nominal-input').val(formatRupiah(0, 2)).prop('disabled', true);
                         // Disable global discounts when any item discount is used
                         disableGlobalDiscounts();
                     } else {
                         // If percentage is cleared, enable nominal discount for this row
-                        row.find('.diskon-nominal-display').prop('disabled', false);
+                        row.find('.diskon-nominal-input').prop('disabled', false);
                         // Check if any other rows have discounts
                         checkAndEnableGlobalDiscounts();
                     }
@@ -887,9 +815,9 @@
                 });
 
                 // Item-level discount nominal input - focus event
-                $(document).on('focus', '.diskon-nominal-display', function() {
+                $(document).on('focus', '.diskon-nominal-input', function() {
                     const row = $(this).closest('tr');
-                    const currentValue = parseFloat(row.find('.diskon-nominal-value').val()) || 0;
+                    const currentValue = unformatRupiah(row.find('.diskon-nominal-input').val()) || 0;
 
                     // If focusing on nominal discount and it's empty, disable percentage discount
                     if (currentValue === 0) {
@@ -898,13 +826,9 @@
                 });
 
                 // Item-level discount nominal input - input event
-                $(document).on('input', '.diskon-nominal-display', function() {
+                $(document).on('input', '.diskon-nominal-input', function() {
                     const row = $(this).closest('tr');
-                    const displayValue = $(this).val().replace(/[^\d,.-]/g, '').replace(/,/g, '');
-                    const numericValue = parseFloat(displayValue) || 0;
-
-                    // Update hidden value
-                    row.find('.diskon-nominal-value').val(numericValue);
+                    const numericValue = unformatRupiah($(this).val()) || 0;
 
                     // If nominal is entered, clear and disable percentage discount
                     if (numericValue > 0) {
@@ -917,15 +841,15 @@
                     }
 
                     // Format display value
-                    $(this).val(formatNominal(numericValue));
+                    $(this).val(formatRupiah(numericValue, 2));
                     calculateRowTotal(row);
                     calculateGrandTotal();
                 });
 
                 // Item-level discount nominal input - blur event
-                $(document).on('blur', '.diskon-nominal-display', function() {
+                $(document).on('blur', '.diskon-nominal-input', function() {
                     const row = $(this).closest('tr');
-                    const numericValue = parseFloat(row.find('.diskon-nominal-value').val()) || 0;
+                    const numericValue = unformatRupiah(row.find('.diskon-nominal-input').val()) || 0;
 
                     // If nominal is empty after blur, re-enable percentage discount
                     if (numericValue === 0) {
@@ -936,20 +860,18 @@
                 // Global discount percentage input
                 $(document).on('input', '#diskon-global-persen', function() {
                     const value = parseFloat($(this).val()) || 0;
-                    const nominalValueInput = $('#diskon-global-nominal-value');
                     const nominalDisplayInput = $('#diskon-global-nominal');
 
                     // If global percentage is entered, clear and disable global nominal
                     if (value > 0) {
-                        nominalValueInput.val(0);
-                        nominalDisplayInput.val(formatNominal(0)).prop('disabled', true);
+                        nominalDisplayInput.val(formatRupiah(0, 2)).prop('disabled', true);
                         // Disable item-level discounts when global discount is used
                         disableItemDiscounts();
                     } else {
                         // If global percentage is cleared, enable global nominal
                         nominalDisplayInput.prop('disabled', false);
                         // Check if global nominal is also empty
-                        const globalNominal = parseFloat(nominalValueInput.val()) || 0;
+                        const globalNominal = unformatRupiah(nominalDisplayInput.val()) || 0;
                         if (globalNominal === 0) {
                             enableItemDiscounts();
                         }
@@ -960,7 +882,7 @@
 
                 // Global discount nominal input - focus event
                 $(document).on('focus', '#diskon-global-nominal', function() {
-                    const currentValue = parseFloat($('#diskon-global-nominal-value').val()) || 0;
+                    const currentValue = unformatRupiah($('#diskon-global-nominal').val()) || 0;
 
                     // If focusing on global nominal and it's empty, disable global percentage
                     if (currentValue === 0) {
@@ -970,13 +892,8 @@
 
                 // Global discount nominal input - input event
                 $(document).on('input', '#diskon-global-nominal', function() {
-                    const displayValue = $(this).val().replace(/[^\d,.-]/g, '').replace(/,/g, '');
-                    const numericValue = parseFloat(displayValue) || 0;
-                    const valueInput = $('#diskon-global-nominal-value');
+                    const numericValue = unformatRupiah($(this).val()) || 0;
                     const persenInput = $('#diskon-global-persen');
-
-                    // Update hidden value
-                    valueInput.val(numericValue);
 
                     // If nominal is entered, clear and disable percentage
                     if (numericValue > 0) {
@@ -994,13 +911,13 @@
                     }
 
                     // Format display value
-                    $(this).val(formatNominal(numericValue));
+                    $(this).val(formatRupiah(numericValue, 2));
                     calculateGrandTotal();
                 });
 
                 // Global discount nominal input - blur event
                 $(document).on('blur', '#diskon-global-nominal', function() {
-                    const numericValue = parseFloat($('#diskon-global-nominal-value').val()) || 0;
+                    const numericValue = unformatRupiah($('#diskon-global-nominal').val()) || 0;
 
                     // If nominal is empty after blur, re-enable percentage
                     if (numericValue === 0) {
@@ -1014,11 +931,11 @@
                 $('#tabel-item tbody tr').each(function() {
                     const row = $(this);
                     const diskonPersen = parseFloat(row.find('.diskon-persen').val()) || 0;
-                    const diskonNominal = parseFloat(row.find('.diskon-nominal-value').val()) || 0;
+                    const diskonNominal = unformatRupiah(row.find('.diskon-nominal-input').val()) || 0;
 
                     if (diskonPersen > 0) {
                         // If percentage has value, disable nominal
-                        row.find('.diskon-nominal-display').prop('disabled', true);
+                        row.find('.diskon-nominal-input').prop('disabled', true);
                     } else if (diskonNominal > 0) {
                         // If nominal has value, disable percentage
                         row.find('.diskon-persen').prop('disabled', true);
@@ -1028,7 +945,7 @@
 
                 // Initialize global discount states
                 const globalPersen = parseFloat($('#diskon-global-persen').val()) || 0;
-                const globalNominal = parseFloat($('#diskon-global-nominal-value').val()) || 0;
+                const globalNominal = unformatRupiah($('#diskon-global-nominal').val()) || 0;
 
                 if (globalPersen > 0) {
                     // If global percentage has value, disable global nominal
@@ -1041,8 +958,7 @@
 
             function disableGlobalDiscounts() {
                 $('#diskon-global-persen').prop('disabled', true).val(0);
-                $('#diskon-global-nominal').prop('disabled', true).val(formatNominal(0));
-                $('#diskon-global-nominal-value').val(0);
+                $('#diskon-global-nominal').prop('disabled', true).val(formatRupiah(0, 2));
             }
 
             // Enhanced function to disable item discounts when global discounts are used
@@ -1052,8 +968,7 @@
                     $(this).find('.diskon-persen').prop('disabled', true).val(0);
 
                     // Disable and clear nominal discount
-                    $(this).find('.diskon-nominal-display').prop('disabled', true).val(formatNominal(0));
-                    $(this).find('.diskon-nominal-value').val(0);
+                    $(this).find('.diskon-nominal-input').prop('disabled', true).val(formatRupiah(0, 2));
 
                     // Recalculate row total
                     calculateRowTotal($(this));
@@ -1067,14 +982,14 @@
 
                     // Enable both fields first
                     row.find('.diskon-persen').prop('disabled', false);
-                    row.find('.diskon-nominal-display').prop('disabled', false);
+                    row.find('.diskon-nominal-input').prop('disabled', false);
 
                     // Then check current values to maintain mutual exclusivity
                     const diskonPersen = parseFloat(row.find('.diskon-persen').val()) || 0;
-                    const diskonNominal = parseFloat(row.find('.diskon-nominal-value').val()) || 0;
+                    const diskonNominal = unformatRupiah(row.find('.diskon-nominal-input').val()) || 0;
 
                     if (diskonPersen > 0) {
-                        row.find('.diskon-nominal-display').prop('disabled', true);
+                        row.find('.diskon-nominal-input').prop('disabled', true);
                     } else if (diskonNominal > 0) {
                         row.find('.diskon-persen').prop('disabled', true);
                     }
@@ -1086,7 +1001,7 @@
 
                 $('#tabel-item tbody tr').each(function() {
                     const diskonPersen = parseFloat($(this).find('.diskon-persen').val()) || 0;
-                    const diskonNominal = parseFloat($(this).find('.diskon-nominal-value').val()) || 0;
+                    const diskonNominal = unformatRupiah($(this).find('.diskon-nominal-input').val()) || 0;
 
                     if (diskonPersen > 0 || diskonNominal > 0) {
                         hasItemDiscount = true;
@@ -1104,7 +1019,7 @@
                 let hasItemDiscount = false;
                 $('#tabel-item tbody tr').each(function() {
                     const diskonPersen = parseFloat($(this).find('.diskon-persen').val()) || 0;
-                    const diskonNominal = parseFloat($(this).find('.diskon-nominal-value').val()) || 0;
+                    const diskonNominal = unformatRupiah($(this).find('.diskon-nominal-input').val()) || 0;
                     if (diskonPersen > 0 || diskonNominal > 0) {
                         hasItemDiscount = true;
                         return false;

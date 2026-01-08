@@ -15,126 +15,15 @@ use Stevebauman\Purify\Facades\Purify;
 
 class LaporanPembelianExport implements FromCollection, WithColumnWidths, WithHeadings, WithMapping, WithStyles, WithTitle
 {
-    protected $params;
-
-    protected $tglawal;
-
-    protected $tglakhir;
-
-    protected $supplier;
-
-    protected $status;
-
-    public function __construct($params)
+    protected $data;
+    
+    public function __construct($data)
     {
-        $this->params = $params;
-
-        // Handle tanggal parameter dengan aman
-        $tgl = isset($params['tanggal']) ? Purify::clean($params['tanggal']) : '';
-        if ($tgl != '') {
-            $tgl = explode(' - ', $tgl);
-            $this->tglawal = date('Y-m-d', strtotime($tgl[0]));
-            $this->tglakhir = date('Y-m-d', strtotime($tgl[1]));
-        } else {
-            $this->tglawal = date('Y-m-d', strtotime('-1 month'));
-            $this->tglakhir = date('Y-m-d');
-        }
-
-        // Handle parameter lainnya
-        $this->supplier = isset($params['supplier']) ? Purify::clean($params['supplier']) : '';
-        $this->status = isset($params['status']) ? Purify::clean($params['status']) : '';
+        $this->data = $data;
     }
-
     public function collection()
     {
-        // Gunakan properti yang sudah diset di konstruktor
-        $where = [
-            [DB::raw('DATE(transaksi.TanggalTrans)'), '>=', $this->tglawal],
-            [DB::raw('DATE(transaksi.TanggalTrans)'), '<=', $this->tglakhir],
-            ['transaksi.JenisTrans', '=', 'PEMBELIAN'],
-            ['transaksi.StatusTrans', '=', 'SELESAI'],
-        ];
-
-        if ($this->supplier != '') {
-            $where[] = ['transaksi.IDPerson', '=', my_decrypt($this->supplier)];
-        }
-
-        if ($this->status != '') {
-            $where[] = ['transaksi.StatusFaktur', '=', $this->status];
-        }
-
-        $transaksi = new Transaksi;
-
-        return collect($transaksi->getRows([
-            'where' => $where,
-            'join' => [
-                [
-                    'table' => 'mstperson',
-                    'on' => ['mstperson.IDPerson', 'transaksi.IDPerson'],
-                    'param' => 'left',
-                ],
-                [
-                    'table' => 'transaksi AS t1',
-                    'on' => ['transaksi.NoTrans', 't1.NoReferensi'],
-                    'param' => 'left',
-                ],
-            ],
-            'select' => [
-                'transaksi.NoTrans',
-                'transaksi.KodeManual',
-                'transaksi.TanggalTrans',
-                'transaksi.IDPerson',
-                'transaksi.TotalHarga',
-                'transaksi.NominalDebet',
-                'transaksi.BuktiBayar',
-                'transaksi.IsVerified',
-                'transaksi.UserVerify',
-                'transaksi.TglVerify',
-                'transaksi.IsBayar',
-                'transaksi.IsDisiapkan',
-                'transaksi.UserDisiapkan',
-                'transaksi.TglDisiapkan',
-                'transaksi.IsDikirim',
-                'transaksi.UserKirim',
-                'transaksi.TglKirim',
-                'transaksi.UserKurirPengirim',
-                'transaksi.IsSerahCust',
-                'transaksi.TglSerahCust',
-                'transaksi.StatusTrans',
-                'IF(transaksi.MetodeBayar = "COD", transaksi.JenisBayar, t1.JenisBayar) AS JenisBayar',
-                'transaksi.Ongkir',
-                'transaksi.TotalTagihan',
-                'transaksi.TipeTrans',
-                'transaksi.TipeKirim',
-                'transaksi.JenisTrans',
-                'transaksi.NoReferensi',
-                'transaksi.NominalKredit',
-                'transaksi.KetVerify',
-                'transaksi.KetCust',
-                'transaksi.MetodeBayar',
-                'transaksi.NoFaktur',
-                'transaksi.StatusFaktur',
-                'transaksi.TglPenagihan',
-                'transaksi.NominalRetur',
-                'transaksi.TagihanSetelahRetur',
-                'transaksi.IsVerifRetur',
-                'transaksi.TglVerifRetur',
-                'transaksi.UserVerifRetur',
-                'transaksi.NoFakturPajak',
-                'transaksi.UmurTempo',
-                'transaksi.TglJatuhTempo',
-                'transaksi.DiskonProsen',
-                'transaksi.DiskonNominal',
-                'transaksi.DiskonCOD',
-                'transaksi.PPNProsen',
-                'transaksi.PPNNominal',
-                'transaksi.FileFakturPajak',
-                'transaksi.AlasanRetur',
-                'mstperson.NamaUsaha',
-                'IF(transaksi.MetodeBayar = "COD", transaksi.TanggalTrans, t1.TanggalTrans) AS TglBayar',
-            ],
-            'order_by' => 'transaksi.TanggalTrans',
-        ])['data']);
+        return collect($this->data);
     }
 
     public function headings(): array

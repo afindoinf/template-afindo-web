@@ -211,7 +211,7 @@ class PenyiapanBarangController extends Controller
                 ->addColumn('action', function ($row) {
                     $button = '';
                     if ($this->akses->ViewData) {
-                        $button .= '<a style="padding:3px;" class="text-info" href="'.url('penyiapan-barang/detail/'.my_encrypt($row->NoTrans)).'"><i class="bx bx-show"></i> </a>';
+                        $button .= '<a style="padding:3px;" class="text-info" href="' . url('penyiapan-barang/detail/' . my_encrypt($row->NoTrans)) . '"><i class="bx bx-show"></i> </a>';
                     }
 
                     return $button;
@@ -237,7 +237,8 @@ class PenyiapanBarangController extends Controller
         $data = $this->transaksi->getRow([
             'select' => [
                 'transaksi.*',
-                'mstperson.NamaUsaha', 'mstperson.NamaPIC',
+                'mstperson.NamaUsaha',
+                'mstperson.NamaPIC',
             ],
             'where' => [
                 'NoTrans' => $NoTrans,
@@ -319,10 +320,10 @@ class PenyiapanBarangController extends Controller
 
             // Handle file upload for Faktur Pajak
             if ($request->hasFile('FileFakturPajak')) {
-                $file = $request->file('FileFakturPajak');
-                $fileName = time().'_'.$file->getClientOriginalName();
-                $file->storeAs('public/fakturpajak', $fileName);
-                $updateData['FileFakturPajak'] = $fileName;
+                $result = uploadFilePublic($request->file('FileFakturPajak'), 'fakturpajak');
+                if ($result['success']) {
+                    $updateData['FileFakturPajak'] = $result['filename'];
+                }
             }
 
             // Handle Nomor Faktur Pajak
@@ -346,7 +347,7 @@ class PenyiapanBarangController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage(),
             ]);
         }
     }

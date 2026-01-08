@@ -40,6 +40,7 @@
             "app/Helpers/EncryptionHelper.php",
             "app/Helpers/CacheHelper.php",
             "app/Helpers/GlobalHelper.php",
+            "app/Helpers/FileUploadHelper.php",
             "app/helpers.php"
         ]
     },

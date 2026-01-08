@@ -188,7 +188,7 @@ class SettingController extends Controller
             return $datatable->addColumn('action', function ($row) {
                 $button = '';
                 if ($this->akses->EditData) {
-                    $button .= '<a style="padding:5px;" class="text-primary" href="#" onclick="editSetting(\''.my_encrypt($row->NoSetting).'\', \''.addslashes($row->NamaSetting).'\', \''.addslashes($row->Value1).'\', \''.addslashes($row->Value3).'\')" data-bs-toggle="modal" data-bs-target="#editModal"><i class="'.($row->Value3 == 'file' ? 'bx bx-file' : 'bx bx-edit').'"></i> Edit</a>';
+                    $button .= '<a style="padding:5px;" class="text-primary" href="#" onclick="editSetting(\'' . my_encrypt($row->NoSetting) . '\', \'' . addslashes($row->NamaSetting) . '\', \'' . addslashes($row->Value1) . '\', \'' . addslashes($row->Value3) . '\')" data-bs-toggle="modal" data-bs-target="#editModal"><i class="' . ($row->Value3 == 'file' ? 'bx bx-file' : 'bx bx-edit') . '"></i> Edit</a>';
                 }
 
                 return $button;
@@ -224,7 +224,7 @@ class SettingController extends Controller
             return $datatable->addColumn('action', function ($row) {
                 $button = '';
                 if ($this->akses->EditData) {
-                    $button .= '<a style="padding:5px;" class="text-primary" href="#" onclick="editBank(\''.my_encrypt($row->NoSetting).'\', \''.addslashes($row->NamaSetting).'\', \''.addslashes($row->Value2).'\', \''.addslashes($row->Value1).'\')" data-bs-toggle="modal" data-bs-target="#editBankModal"><i class="bx bx-edit"></i> Edit</a>';
+                    $button .= '<a style="padding:5px;" class="text-primary" href="#" onclick="editBank(\'' . my_encrypt($row->NoSetting) . '\', \'' . addslashes($row->NamaSetting) . '\', \'' . addslashes($row->Value2) . '\', \'' . addslashes($row->Value1) . '\')" data-bs-toggle="modal" data-bs-target="#editBankModal"><i class="bx bx-edit"></i> Edit</a>';
                 }
 
                 return $button;
@@ -259,7 +259,7 @@ class SettingController extends Controller
             return $datatable->addColumn('action', function ($row) {
                 $button = '';
                 if ($this->akses->EditData) {
-                    $button .= '<a style="padding:5px;" class="text-primary" href="#" onclick="editSetting(\''.my_encrypt($row->NoSetting).'\', \''.addslashes($row->NamaSetting).'\', \''.addslashes($row->Value1).'\', \''.addslashes($row->Value3).'\')" data-bs-toggle="modal" data-bs-target="#editModal"><i class="'.($row->Value3 == 'file' ? 'bx bx-file' : 'bx bx-edit').'"></i> Edit</a>';
+                    $button .= '<a style="padding:5px;" class="text-primary" href="#" onclick="editSetting(\'' . my_encrypt($row->NoSetting) . '\', \'' . addslashes($row->NamaSetting) . '\', \'' . addslashes($row->Value1) . '\', \'' . addslashes($row->Value3) . '\')" data-bs-toggle="modal" data-bs-target="#editModal"><i class="' . ($row->Value3 == 'file' ? 'bx bx-file' : 'bx bx-edit') . '"></i> Edit</a>';
                 }
 
                 return $button;
@@ -267,7 +267,7 @@ class SettingController extends Controller
                 $button = '';
                 if ($this->akses->EditData) {
                     $button .= '<label class="switch switch-primary">
-                                    <input type="checkbox" class="switch-input" '.($row->Value2 == 1 ? 'checked' : '').' />
+                                    <input type="checkbox" class="switch-input" ' . ($row->Value2 == 1 ? 'checked' : '') . ' />
                                     <span class="switch-toggle-slider">
                                         <span class="switch-on">
                                             <i class="bx bx-check"></i>
@@ -303,10 +303,10 @@ class SettingController extends Controller
 
             // Handle file upload if Value3 is 'file'
             if ($request->hasFile('Value1')) {
-                $file = $request->file('Value1');
-                $fileName = time().'_'.$file->getClientOriginalName();
-                $file->storeAs('settings', $fileName);
-                $Value1 = $fileName;
+                $result = uploadFilePublic($request->file('Value1'), 'settings');
+                if ($result['success']) {
+                    $Value1 = $result['filename'];
+                }
             }
 
             $updateData = ['Value1' => $Value1];

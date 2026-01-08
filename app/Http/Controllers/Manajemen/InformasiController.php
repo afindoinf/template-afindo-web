@@ -107,13 +107,13 @@ class InformasiController extends Controller
             return $datatable->addColumn('action', function ($row) {
                 $button = '';
                 if ($this->akses->EditData) {
-                    $button .= '<a style="padding:5px;" class="text-primary" href="'.url('manajemen-informasi/create/'.my_encrypt($row->IDInfo)).'"><i class="bx bx-edit"></i> </a>';
+                    $button .= '<a style="padding:5px;" class="text-primary" href="' . url('manajemen-informasi/create/' . my_encrypt($row->IDInfo)) . '"><i class="bx bx-edit"></i> </a>';
                 }
 
                 return $button;
             })->editColumn('Gambar', function ($row) {
                 if ($row->Gambar) {
-                    return '<img src="'.asset('storage/informasi/'.$row->Gambar).'" alt="Gambar" style="max-width: 100px; max-height: 60px; object-fit: cover;" class="img-thumbnail">';
+                    return '<img src="' . asset('storage/informasi/' . $row->Gambar) . '" alt="Gambar" style="max-width: 100px; max-height: 60px; object-fit: cover;" class="img-thumbnail">';
                 }
 
                 return '<span class="text-muted">Tidak ada gambar</span>';
@@ -154,12 +154,12 @@ class InformasiController extends Controller
                 $IDInfo = $this->informasi->getKode();
             }
 
-            // Handle file upload dengan logika yang sama seperti BarangController
+            // Handle file upload dengan helper
             if ($request->hasFile('Gambar')) {
-                $file = $request->file('Gambar');
-                $filename = time().'_'.$file->getClientOriginalName();
-                $path = $file->storeAs('informasi', $filename, 'public');
-                $insertdata['Gambar'] = $filename;
+                $result = uploadFilePublic($request->file('Gambar'), 'informasi');
+                if ($result['success']) {
+                    $insertdata['Gambar'] = $result['filename'];
+                }
             } else {
                 // Jika tidak ada file baru dan ini adalah edit
                 if ($edit) {
@@ -237,7 +237,7 @@ class InformasiController extends Controller
 
             return response()->json([
                 'status' => false,
-                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage(),
             ]);
         }
     }

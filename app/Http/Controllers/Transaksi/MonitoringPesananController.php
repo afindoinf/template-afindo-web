@@ -201,7 +201,7 @@ class MonitoringPesananController extends Controller
                             $badgeClass = 'bg-label-secondary';
                     }
 
-                    return '<span class="badge rounded-pill '.$badgeClass.'">'.$status.'</span>';
+                    return '<span class="badge rounded-pill ' . $badgeClass . '">' . $status . '</span>';
                 })
                 ->editColumn('TglBayar', function ($row) {
                     return $row->TglBayar ? date('d-m-Y', strtotime($row->TglBayar)) : '';
@@ -224,7 +224,7 @@ class MonitoringPesananController extends Controller
                 ->addColumn('action', function ($row) {
                     $button = '';
                     if ($this->akses->ViewData) {
-                        $button .= '<a style="padding:3px;" class="text-info" href="'.url('monitoring-pesanan/detail/'.my_encrypt($row->NoTrans)).'"><i class="bx bx-show"></i> </a>';
+                        $button .= '<a style="padding:3px;" class="text-info" href="' . url('monitoring-pesanan/detail/' . my_encrypt($row->NoTrans)) . '"><i class="bx bx-show"></i> </a>';
                     }
 
                     return $button;
@@ -301,7 +301,7 @@ class MonitoringPesananController extends Controller
                 return $harga['QtyOrder'] > 0 && $harga['QtyKredit'] <= 0;
             })
             ->map(function ($harga) {
-                return "'".$harga['IDBarang'].'-'.$harga['IDSatuan']."'";
+                return "'" . $harga['IDBarang'] . '-' . $harga['IDSatuan'] . "'";
             })
             ->toArray();
 
@@ -326,7 +326,7 @@ class MonitoringPesananController extends Controller
                 'where' => [
                     ['mstbarang.IsAktif', '=', 1],
                     ['itemtransaksi.KodeBatch', '!=', null],
-                    'CONCAT(itemtransaksi.IDBarang, "-", itemtransaksi.IDSatuan) IN ('.implode(',', $barangSatuan).')',
+                    'CONCAT(itemtransaksi.IDBarang, "-", itemtransaksi.IDSatuan) IN (' . implode(',', $barangSatuan) . ')',
                 ],
             ])['data'];
 
@@ -494,13 +494,12 @@ class MonitoringPesananController extends Controller
                     'message' => 'Gagal memverifikasi pesanan',
                 ]);
             }
-
         } catch (\Exception $e) {
             DB::rollback();
 
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage(),
             ]);
         }
     }
@@ -539,22 +538,17 @@ class MonitoringPesananController extends Controller
      */
     private function handleFakturPajakFile($file, $transaksi)
     {
-        if (! $file->isValid()) {
+        $result = uploadFilePublic($file, 'fakturpajak');
+        if (!$result['success']) {
             return null;
         }
 
-        $fileName = time().'_'.$file->getClientOriginalName();
-        $filePath = $file->storeAs('fakturpajak', $fileName, 'public');
-
-        // # Hapus file lama jika ada
+        // Hapus file lama jika ada
         if ($transaksi->FileFakturPajak) {
-            $oldFilePath = storage_path('app/public/fakturpajak/'.$transaksi->FileFakturPajak);
-            if (file_exists($oldFilePath)) {
-                unlink($oldFilePath);
-            }
+            deleteFilePublic($transaksi->FileFakturPajak, 'fakturpajak');
         }
 
-        return $fileName;
+        return $result['filename'];
     }
 
     /**

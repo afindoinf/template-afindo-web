@@ -209,7 +209,7 @@ class PelunasanHutangController extends Controller
                 ->addColumn('action', function ($row) {
                     $button = '';
                     if ($this->akses->EditData) {
-                        $button .= '<a style="padding:3px;" class="text-primary" href="'.url('pelunasan-hutang/detail/'.my_encrypt($row->NoTrans)).'" title="Detail"><i class="bx bx-show"></i> </a>';
+                        $button .= '<a style="padding:3px;" class="text-primary" href="' . url('pelunasan-hutang/detail/' . my_encrypt($row->NoTrans)) . '" title="Detail"><i class="bx bx-show"></i> </a>';
                     }
 
                     return $button;
@@ -361,26 +361,15 @@ class PelunasanHutangController extends Controller
             $oldBuktiBayar = $isUpdate ? $existingTrans['BuktiBayar'] : null;
 
             if ($request->hasFile('BuktiBayar')) {
-                $file = $request->file('BuktiBayar');
-
-                $allowedExtensions = ['pdf', 'jpg', 'jpeg', 'png'];
-                $extension = strtolower($file->getClientOriginalExtension());
-
-                if (! in_array($extension, $allowedExtensions)) {
-                    throw new \Exception('Format file tidak diizinkan. Gunakan: PDF, JPG, JPEG, PNG.');
+                $result = uploadFilePublic($request->file('BuktiBayar'), 'buktibayar');
+                if ($result['success']) {
+                    $buktiBayarFileName = $result['filename'];
+                } else {
+                    throw new \Exception($result['message']);
                 }
-
-                if ($file->getSize() > 2048000) {
-                    throw new \Exception('Ukuran file terlalu besar. Maksimal 2MB.');
-                }
-                $buktiBayarFileName = time().'_'.uniqid().'.'.$extension;
-                $file->storeAs('public/buktibayar', $buktiBayarFileName);
 
                 if ($isUpdate && $oldBuktiBayar) {
-                    $oldFilePath = storage_path('app/public/buktibayar/'.$oldBuktiBayar);
-                    if (file_exists($oldFilePath)) {
-                        unlink($oldFilePath);
-                    }
+                    deleteFilePublic($oldBuktiBayar, 'buktibayar');
                 }
             } else {
                 if ($data['JenisBayar'] == 'TRANSFER' && (! $isUpdate || ! $oldBuktiBayar)) {
@@ -435,7 +424,7 @@ class PelunasanHutangController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             if (isset($buktiBayarFileName) && $buktiBayarFileName && ! $isUpdate) {
-                $filePath = storage_path('app/public/buktibayar/'.$buktiBayarFileName);
+                $filePath = storage_path('app/public/buktibayar/' . $buktiBayarFileName);
                 if (file_exists($filePath)) {
                     unlink($filePath);
                 }
@@ -443,7 +432,7 @@ class PelunasanHutangController extends Controller
 
             return response()->json([
                 'status' => false,
-                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage(),
             ], 200);
         }
     }
@@ -460,7 +449,7 @@ class PelunasanHutangController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
-                'message' => 'Gagal generate kode: '.$e->getMessage(),
+                'message' => 'Gagal generate kode: ' . $e->getMessage(),
             ], 500);
         }
     }

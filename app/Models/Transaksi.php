@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\MyModel;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Transaksi extends MyModel
@@ -33,6 +35,9 @@ class Transaksi extends MyModel
         'TglJatuhTempo' => 'datetime',
     ];
 
+    /**
+     * Relationships
+     */
     public function mstPerson()
     {
         return $this->belongsTo(MstPerson::class, 'IDPerson', 'IDPerson');
@@ -43,6 +48,119 @@ class Transaksi extends MyModel
         return $this->hasMany(ItemTransaksi::class, 'NoTrans', 'NoTrans');
     }
 
+    /**
+     * Query Scopes
+     */
+    #[Scope]
+    public function scopeOfJenis(Builder $query, string $jenisTrans): void
+    {
+        $query->where('transaksi.JenisTrans', $jenisTrans);
+    }
+
+    #[Scope]
+    public function scopePembelian(Builder $query): void
+    {
+        $query->where('transaksi.JenisTrans', 'PEMBELIAN');
+    }
+
+    #[Scope]
+    public function scopePenjualan(Builder $query): void
+    {
+        $query->where('transaksi.JenisTrans', 'PENJUALAN');
+    }
+
+    #[Scope]
+    public function scopeBayarHutang(Builder $query): void
+    {
+        $query->where('transaksi.JenisTrans', 'BAYAR HUTANG');
+    }
+
+    #[Scope]
+    public function scopeTerimaPiutang(Builder $query): void
+    {
+        $query->where('transaksi.JenisTrans', 'TERIMA PIUTANG');
+    }
+
+    #[Scope]
+    public function scopeReturJual(Builder $query): void
+    {
+        $query->where('transaksi.JenisTrans', 'RETUR JUAL');
+    }
+
+    #[Scope]
+    public function scopeOfPerson(Builder $query, string $idPerson): void
+    {
+        $query->where('transaksi.IDPerson', $idPerson);
+    }
+
+    #[Scope]
+    public function scopeOfStatus(Builder $query, string $status): void
+    {
+        $query->where('transaksi.StatusFaktur', $status);
+    }
+
+    #[Scope]
+    public function scopeLunas(Builder $query): void
+    {
+        $query->where('transaksi.StatusFaktur', 'LUNAS');
+    }
+
+    #[Scope]
+    public function scopeBelumLunas(Builder $query): void
+    {
+        $query->where('transaksi.StatusFaktur', 'BELUM LUNAS');
+    }
+
+    #[Scope]
+    public function scopeDateRange(Builder $query, string $from, string $to): void
+    {
+        $query->whereDate('transaksi.TanggalTrans', '>=', $from)
+              ->whereDate('transaksi.TanggalTrans', '<=', $to);
+    }
+
+    #[Scope]
+    public function scopeThisMonth(Builder $query): void
+    {
+        $query->whereMonth('transaksi.TanggalTrans', date('m'))
+              ->whereYear('transaksi.TanggalTrans', date('Y'));
+    }
+
+    #[Scope]
+    public function scopeLastMonth(Builder $query): void
+    {
+        $lastMonth = date('m', strtotime('-1 month'));
+        $year = date('Y', strtotime('-1 month'));
+        $query->whereMonth('transaksi.TanggalTrans', $lastMonth)
+              ->whereYear('transaksi.TanggalTrans', $year);
+    }
+
+    #[Scope]
+    public function scopeVerified(Builder $query): void
+    {
+        $query->where('transaksi.IsVerified', 1);
+    }
+
+    #[Scope]
+    public function scopeBelumVerified(Builder $query): void
+    {
+        $query->where('transaksi.IsVerified', 0);
+    }
+
+    #[Scope]
+    public function scopeSudahBayar(Builder $query): void
+    {
+        $query->where('transaksi.IsBayar', 1);
+    }
+
+    #[Scope]
+    public function scopeBelumBayar(Builder $query): void
+    {
+        $query->where('transaksi.IsBayar', 0);
+    }
+
+    /**
+     * Generate Kode Methods
+     */
     public function getKodePembelian()
     {
         $monthYear = date('my');
@@ -50,6 +168,7 @@ class Transaksi extends MyModel
             ->where('KodeManual', 'like', '%/BL/S/'.$monthYear)
             ->orderBy('KodeManual', 'desc')
             ->first();
+
         $nextNumber = 1;
         if ($latestTrans) {
             $parts = explode('/', $latestTrans->KodeManual);
@@ -70,6 +189,7 @@ class Transaksi extends MyModel
             ->where('KodeManual', 'like', '%/JL/S/'.$monthYear)
             ->orderBy('KodeManual', 'desc')
             ->first();
+
         $nextNumber = 1;
         if ($latestTrans) {
             $parts = explode('/', $latestTrans->KodeManual);
@@ -90,6 +210,7 @@ class Transaksi extends MyModel
             ->where('KodeManual', 'like', '%/BH/S/'.$monthYear)
             ->orderBy('KodeManual', 'desc')
             ->first();
+
         $nextNumber = 1;
         if ($latestTrans) {
             $parts = explode('/', $latestTrans->KodeManual);
@@ -110,6 +231,7 @@ class Transaksi extends MyModel
             ->where('KodeManual', 'like', '%/TP/S/'.$monthYear)
             ->orderBy('KodeManual', 'desc')
             ->first();
+
         $nextNumber = 1;
         if ($latestTrans) {
             $parts = explode('/', $latestTrans->KodeManual);
@@ -130,6 +252,7 @@ class Transaksi extends MyModel
             ->where('KodeManual', 'like', '%/RJ/S/'.$monthYear)
             ->orderBy('KodeManual', 'desc')
             ->first();
+
         $nextNumber = 1;
         if ($latestTrans) {
             $parts = explode('/', $latestTrans->KodeManual);

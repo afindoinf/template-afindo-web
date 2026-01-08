@@ -5,30 +5,28 @@ namespace App\Http\Controllers\Laporan;
 use App\Exports\LaporanPembelianExport;
 use App\Http\Controllers\Controller;
 use App\Models\MstPerson;
-use App\Models\Transaksi;
+use App\Services\LaporanPembelianService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use Maatwebsite\Excel\Facades\Excel;
-use Stevebauman\Purify\Facades\Purify;
 
 class LaporanPembelianController extends Controller
 {
     private $menu = 'Laporan Pembelian';
 
-    private $transaksi;
+    private $laporanService;
 
     private $person;
 
     private $akses;
 
-    public function __construct()
+    public function __construct(LaporanPembelianService $laporanService, MstPerson $person)
     {
         View::share('menu', $this->menu);
         View::share('title', $this->menu);
-        $this->transaksi = new Transaksi;
-        $this->person = new MstPerson;
+        $this->laporanService = $laporanService;
+        $this->person = $person;
         $this->akses = $this->getAkses();
     }
 
@@ -116,13 +114,8 @@ class LaporanPembelianController extends Controller
         ];
 
         $personList = $this->person->getRows([
-            'select' => [
-                'IDPerson',
-                'NamaUsaha',
-            ],
-            'where' => [
-                ['IsSupplier', '=', 1],
-            ],
+            'select' => ['IDPerson', 'NamaUsaha'],
+            'where' => [['IsSupplier', '=', 1]],
         ])['data'];
 
         return view('laporan.pembelian.index', [
@@ -132,248 +125,28 @@ class LaporanPembelianController extends Controller
         ]);
     }
 
-    public function xgetListdata(Request $request)
-    {
-        $params = $request->all();
-
-        $tgl = Purify::clean($params['tanggal']) ?? '';
-        unset($params['tanggal']);
-        if ($tgl != '') {
-            $tgl = explode(' - ', $tgl);
-            $tglawal = date('Y-m-d', strtotime($tgl[0]));
-            $tglakhir = date('Y-m-d', strtotime($tgl[1]));
-        } else {
-            $tglawal = date('Y-m-d', strtotime('-1 month'));
-            $tglakhir = date('Y-m-d');
-        }
-
-        $params['where'] = [
-            [DB::raw('DATE(transaksi.TanggalTrans)'), '>=', $tglawal],
-            [DB::raw('DATE(transaksi.TanggalTrans)'), '<=', $tglakhir],
-            ['transaksi.JenisTrans', '=', 'PEMBELIAN'],
-            ['transaksi.StatusTrans', '=', 'SELESAI'],
-        ];
-
-        $supplier = Purify::clean($params['supplier']) ?? '';
-        unset($params['supplier']);
-        if ($supplier != '') {
-            $params['where'][] = ['transaksi.IDPerson', '=', my_decrypt($supplier)];
-        }
-
-        $status = Purify::clean($params['status']) ?? '';
-        unset($params['status']);
-        if ($status != '') {
-            $params['where'][] = ['transaksi.StatusFaktur', '=', $status];
-        }
-
-        $params['join'] = [
-            [
-                'table' => 'mstperson',
-                'on' => ['mstperson.IDPerson', 'transaksi.IDPerson'],
-                'param' => 'left',
-            ],
-            [
-                'table' => 'transaksi AS t1',
-                'on' => ['transaksi.NoTrans', 't1.NoReferensi'],
-                'param' => 'left',
-            ],
-        ];
-
-        $params['select'] = [
-            'transaksi.NoTrans',
-            'transaksi.KodeManual',
-            'transaksi.TanggalTrans',
-            'transaksi.IDPerson',
-            'transaksi.TotalHarga',
-            'transaksi.NominalDebet',
-            'transaksi.BuktiBayar',
-            'transaksi.IsVerified',
-            'transaksi.UserVerify',
-            'transaksi.TglVerify',
-            'transaksi.IsBayar',
-            'transaksi.IsDisiapkan',
-            'transaksi.UserDisiapkan',
-            'transaksi.TglDisiapkan',
-            'transaksi.IsDikirim',
-            'transaksi.UserKirim',
-            'transaksi.TglKirim',
-            'transaksi.UserKurirPengirim',
-            'transaksi.IsSerahCust',
-            'transaksi.TglSerahCust',
-            'transaksi.StatusTrans',
-            'IF(transaksi.MetodeBayar = "COD", transaksi.JenisBayar, t1.JenisBayar) AS JenisBayar',
-            'transaksi.Ongkir',
-            'transaksi.TotalTagihan',
-            'transaksi.TipeTrans',
-            'transaksi.TipeKirim',
-            'transaksi.JenisTrans',
-            'transaksi.NoReferensi',
-            'transaksi.NominalKredit',
-            'transaksi.KetVerify',
-            'transaksi.KetCust',
-            'transaksi.MetodeBayar',
-            'transaksi.NoFaktur',
-            'transaksi.StatusFaktur',
-            'transaksi.TglPenagihan',
-            'transaksi.NominalRetur',
-            'transaksi.TagihanSetelahRetur',
-            'transaksi.IsVerifRetur',
-            'transaksi.TglVerifRetur',
-            'transaksi.UserVerifRetur',
-            'transaksi.NoFakturPajak',
-            'transaksi.UmurTempo',
-            'transaksi.TglJatuhTempo',
-            'transaksi.DiskonProsen',
-            'transaksi.DiskonNominal',
-            'transaksi.DiskonCOD',
-            'transaksi.PPNProsen',
-            'transaksi.PPNNominal',
-            'transaksi.FileFakturPajak',
-            'transaksi.AlasanRetur',
-            'mstperson.NamaUsaha',
-            'IF(transaksi.MetodeBayar = "COD", transaksi.TanggalTrans, t1.TanggalTrans) AS TglBayar',
-        ];
-
-        $params['pre_datatable'] = function ($datatable) {
-            return $datatable
-                ->editColumn('StatusFaktur', function ($row) {
-                    return (@$row->StatusFaktur ?? '') == 'LUNAS' ? '<span class="badge rounded-pill bg-label-success">LUNAS</span>' : '<span class="badge rounded-pill bg-label-warning">BELUM LUNAS</span>';
-                })
-                ->editColumn('TglBayar', function ($row) {
-                    return $row->TglBayar ? date('d-m-Y', strtotime($row->TglBayar)) : '';
-                })
-                ->editColumn('TglJatuhTempo', function ($row) {
-                    return date('d-m-Y', strtotime($row->TglJatuhTempo));
-                })
-                ->editColumn('TotalTagihan', function ($row) {
-                    return displayNominal($row->TotalTagihan, '');
-                })
-                ->editColumn('TanggalTrans', function ($row) {
-                    return date('d-m-Y', strtotime($row->TanggalTrans));
-                })
-                ->rawColumns(['StatusFaktur']);
-        };
-
-        return $this->transaksi->getRows($params);
-    }
 
     public function getCetakPdf(Request $request)
     {
-        $params = $request->all();
-
-        $tgl = isset($params['tanggal']) ? Purify::clean($params['tanggal']) : '';
-        if ($tgl != '') {
-            $tgl = explode(' - ', $tgl);
-            $tglawal = date('Y-m-d', strtotime($tgl[0]));
-            $tglakhir = date('Y-m-d', strtotime($tgl[1]));
-        } else {
-            $tglawal = date('Y-m-d', strtotime('-1 month'));
-            $tglakhir = date('Y-m-d');
-        }
-
-        $where = [
-            [DB::raw('DATE(transaksi.TanggalTrans)'), '>=', $tglawal],
-            [DB::raw('DATE(transaksi.TanggalTrans)'), '<=', $tglakhir],
-            ['transaksi.JenisTrans', '=', 'PEMBELIAN'],
-            ['transaksi.StatusTrans', '=', 'SELESAI'],
-        ];
-
-        $supplier = isset($params['supplier']) ? Purify::clean($params['supplier']) : '';
-        if ($supplier != '') {
-            $where[] = ['transaksi.IDPerson', '=', my_decrypt($supplier)];
-        }
-
-        $status = isset($params['status']) ? Purify::clean($params['status']) : '';
-        if ($status != '') {
-            $where[] = ['transaksi.StatusFaktur', '=', $status];
-        }
-
-        $data = $this->transaksi->getRows([
-            'where' => $where,
-            'join' => [
-                [
-                    'table' => 'mstperson',
-                    'on' => ['mstperson.IDPerson', 'transaksi.IDPerson'],
-                    'param' => 'left',
-                ],
-
-                [
-                    'table' => 'transaksi AS t1',
-                    'on' => ['transaksi.NoTrans', 't1.NoReferensi'],
-                    'param' => 'left',
-                ],
-            ],
-            'select' => [
-                'transaksi.NoTrans',
-                'transaksi.KodeManual',
-                'transaksi.TanggalTrans',
-                'transaksi.IDPerson',
-                'transaksi.TotalHarga',
-                'transaksi.NominalDebet',
-                'transaksi.BuktiBayar',
-                'transaksi.IsVerified',
-                'transaksi.UserVerify',
-                'transaksi.TglVerify',
-                'transaksi.IsBayar',
-                'transaksi.IsDisiapkan',
-                'transaksi.UserDisiapkan',
-                'transaksi.TglDisiapkan',
-                'transaksi.IsDikirim',
-                'transaksi.UserKirim',
-                'transaksi.TglKirim',
-                'transaksi.UserKurirPengirim',
-                'transaksi.IsSerahCust',
-                'transaksi.TglSerahCust',
-                'transaksi.StatusTrans',
-                'IF(transaksi.MetodeBayar = "COD", transaksi.JenisBayar, t1.JenisBayar) AS JenisBayar',
-                'transaksi.Ongkir',
-                'transaksi.TotalTagihan',
-                'transaksi.TipeTrans',
-                'transaksi.TipeKirim',
-                'transaksi.JenisTrans',
-                'transaksi.NoReferensi',
-                'transaksi.NominalKredit',
-                'transaksi.KetVerify',
-                'transaksi.KetCust',
-                'transaksi.MetodeBayar',
-                'transaksi.NoFaktur',
-                'transaksi.StatusFaktur',
-                'transaksi.TglPenagihan',
-                'transaksi.NominalRetur',
-                'transaksi.TagihanSetelahRetur',
-                'transaksi.IsVerifRetur',
-                'transaksi.TglVerifRetur',
-                'transaksi.UserVerifRetur',
-                'transaksi.NoFakturPajak',
-                'transaksi.UmurTempo',
-                'transaksi.TglJatuhTempo',
-                'transaksi.DiskonProsen',
-                'transaksi.DiskonNominal',
-                'transaksi.DiskonCOD',
-                'transaksi.PPNProsen',
-                'transaksi.PPNNominal',
-                'transaksi.FileFakturPajak',
-                'transaksi.AlasanRetur',
-                'mstperson.NamaUsaha',
-                'IF(transaksi.MetodeBayar = "COD", transaksi.TanggalTrans, t1.TanggalTrans) AS TglBayar',
-            ],
-            'order_by' => 'transaksi.TanggalTrans',
-        ])['data'];
+        $reportData = $this->laporanService->getReportData($request->all());
 
         $pdf = Pdf::loadView('laporan.pembelian.cetak-pdf', [
-            'data' => $data,
-            'periode' => date('d-m-Y', strtotime($tglawal)).' s/d '.date('d-m-Y', strtotime($tglakhir)),
+            'data' => $reportData['items'],
+            'periode' => $reportData['periode'],
         ]);
 
         $pdf->setPaper('A4', 'landscape');
 
-        return $pdf->stream('laporan-pembelian-'.date('Y-m-d').'.pdf');
+        return $pdf->stream('laporan-pembelian-' . date('Y-m-d') . '.pdf');
     }
 
     public function getExportExcel(Request $request)
     {
-        $params = $request->all();
+        $reportData = $this->laporanService->getReportData($request->all());
 
-        return Excel::download(new LaporanPembelianExport($params), 'laporan-pembelian-'.date('Y-m-d').'.xlsx');
+        return Excel::download(
+            new LaporanPembelianExport($reportData['items']),
+            'laporan-pembelian-' . date('Y-m-d') . '.xlsx'
+        );
     }
 }

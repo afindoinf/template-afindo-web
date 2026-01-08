@@ -3,11 +3,8 @@
 namespace App\Http\Controllers\Manajemen;
 
 use App\Http\Controllers\Controller;
-use App\Models\AksesLevel;
-use App\Models\MstUser;
+use App\Services\UserService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\View;
 use Stevebauman\Purify\Facades\Purify;
 
@@ -15,15 +12,15 @@ class UserController extends Controller
 {
     private $menu = 'Manajemen User';
 
-    private $user;
+    private $userService;
 
     private $akses;
 
-    public function __construct()
+    public function __construct(UserService $userService)
     {
         View::share('menu', $this->menu);
         View::share('title', $this->menu);
-        $this->user = new MstUser;
+        $this->userService = $userService;
         $this->akses = $this->getAkses();
     }
 
@@ -101,154 +98,61 @@ class UserController extends Controller
     public function xgetListdata(Request $request)
     {
         $params = $request->all();
-
-        $cari = Purify::clean($params['cari']) ?? '';
-        unset($params['cari']);
-        if ($cari != '') {
-            $params['orLike'] = [
-                ['NoHP', $cari],
-                ['NamaLengkap', $cari],
-                ['Email', $cari],
-            ];
-        }
-
-        $params['join'] = [
-            ['table' => 'akseslevel', 'on' => ['akseslevel.KodeLevel', 'mstuser.KodeLevel'], 'param' => 'inner'],
-        ];
-
-        $params['where'][] = ['mstuser.IsAktif', '=', 1];
-
-        $params['pre_datatable'] = function ($datatable) {
-            return $datatable->addColumn('action', function ($row) {
-                $button = '';
-                $button .= '<a style="padding:5px;" class="text-primary" href="'.url('manajemen-user/create/'.my_encrypt($row->IDUser)).'"><i class="bx bx-edit"></i> </a>';
-
-                return $button;
-            })
-                // # tambahkan atribut data sesuai param yang digunakan pada deleteButton
-                ->setRowData([
-                    'data-id' => function ($row) {
-                        return my_encrypt($row->IDUser);
-                    },
-                ])
-                ->rawColumns(['action']);
-        };
-
-        return $this->user->getRows($params);
+        return $this->userService->getDatatableList($params);
     }
 
     public function getCreate(Request $request, ?string $kode = null)
     {
-        $x = [];
-        $x['level'] = AksesLevel::get()->pluck('NamaLevel', 'KodeLevel')->toArray();
+        $IDUser = null;
         if (isset($kode)) {
             $IDUser = Purify::clean(my_decrypt($kode));
-            $x['data'] = $this->user->getRow([
-                'where' => [
-                    'IDUser' => $IDUser,
-                ],
-            ])['data'];
         }
 
-        return view('manajemen.user.create', $x);
+        $formData = $this->userService->getFormData($IDUser);
+
+        return view('manajemen.user.create', [
+            'level' => $formData['levels'],
+            'data' => $formData['user'],
+        ]);
     }
 
     public function postCheckNip(Request $request)
     {
         $nip = Purify::clean($request->nip);
-        $exists = MstUser::where('NIP', $nip)->where('IsAktif', 1)->count();
+        $excludeId = $request->exclude_id ? Purify::clean(my_decrypt($request->exclude_id)) : null;
+
+        $exists = $this->userService->checkNipExists($nip, $excludeId);
 
         return response()->json(['exists' => $exists]);
     }
 
     public function postStore(Request $request)
     {
-        $insertdata = request()->except(['_token']);
-        DB::beginTransaction();
-        try {
-            $IDUser = my_decrypt(Purify::clean($request->IDUser));
-            $edit = true;
-            if ($IDUser == '') {
-                $edit = false;
-                $IDUser = $this->user->getKode();
+        $result = $this->userService->saveWithPhoto($request);
 
-                // Validasi NIP unik untuk add data
-                $nipExists = MstUser::where('NIP', $insertdata['NIP'])->where('IsAktif', 1)->count();
-                if ($nipExists > 0) {
-                    return response()->json(['status' => false, 'message' => 'NIP sudah digunakan, silakan gunakan NIP lain'], 200);
-                }
-            }
-
-            if (! $edit) {
-                $pesan = 'menambah data';
-                $insertdata['IDUser'] = $IDUser;
-                $insertdata['IsAktif'] = 1;
-                $insertdata['Username'] = $insertdata['NIP'];
-                $insertdata['Password'] = Hash::make($insertdata['Password']);
-                $result = $this->user->insertData($insertdata);
-            } else {
-                $pesan = 'mengubah data';
-                unset($insertdata['IDUser']);
-                // Hapus password dari data update jika kosong atau tidak diubah
-                if (empty($insertdata['Password'])) {
-                    unset($insertdata['Password']);
-                } else {
-                    $insertdata['Password'] = Hash::make($insertdata['Password']);
-                }
-                $result = $this->user->updateData($insertdata, ['IDUser' => $IDUser]);
-            }
-
-            if ($result !== false) {
-                DB::commit();
-
-                return response()->json(['status' => true, 'message' => "Berhasil $pesan"], 200);
-            } else {
-                return response()->json(['status' => false, 'message' => "Mohon maaf gagal $pesan"], 200);
-            }
-        } catch (\Exception $e) {
-            DB::rollBack();
-
-            return response()->json(['status' => false, 'message' => $e->getMessage()], 200);
-        }
+        return response()->json([
+            'status' => $result['status'],
+            'message' => $result['message']
+        ], 200);
     }
 
     public function postDelete(Request $request)
     {
-        DB::beginTransaction();
-        try {
-            $deleteParams = Purify::clean($request->all());
+        $deleteParams = Purify::clean($request->all());
+        $IDUser = isset($deleteParams['id']) ? Purify::clean(my_decrypt($deleteParams['id'])) : null;
 
-            // # tuliskan param yang ada pada deleteButton
-            $IDUser = isset($deleteParams['id']) ? Purify::clean(my_decrypt($deleteParams['id'])) : null;
-
-            if (! $IDUser) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Mohon maaf data tidak ditemukan.',
-                ]);
-            }
-
-            $result = $this->user->updateData(['IsAktif' => 0], ['IDUser' => $IDUser]);
-            if ($result) {
-                DB::commit();
-
-                return response()->json([
-                    'status' => true,
-                    'message' => 'Berhasil menghapus data.',
-                ]);
-            } else {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Mohon maaf gagal menghapus data.',
-                ]);
-            }
-        } catch (\Exception $e) {
-            DB::rollBack();
-
+        if (!$IDUser) {
             return response()->json([
                 'status' => false,
-                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
+                'message' => 'Mohon maaf data tidak ditemukan.',
             ]);
         }
+
+        $result = $this->userService->delete($IDUser);
+
+        return response()->json([
+            'status' => $result['status'],
+            'message' => $result['message']
+        ], 200);
     }
 }

@@ -20,6 +20,21 @@ Route::middleware(['web'])->group(function () {
         Route::get('profile', 'App\Http\Controllers\ProfileController@index')->name('profile.edit');
         Route::post('profile/update', 'App\Http\Controllers\ProfileController@update')->name('profile.update');
 
+        // Private file access routes
+        Route::prefix('private-file')->name('private.file.')->group(function () {
+            // User profile photos
+            Route::get('user-photo/{filename}', 'App\Http\Controllers\PrivateFileController@userPhoto')
+                ->name('user.photo');
+            Route::get('user-photo-url/{filename}', 'App\Http\Controllers\PrivateFileController@userPhotoUrl')
+                ->name('user.photo.url');
+
+            // Generic private file access
+            Route::get('download/{type}/{filename}', 'App\Http\Controllers\PrivateFileController@download')
+                ->name('download');
+            Route::get('view/{type}/{filename}', 'App\Http\Controllers\PrivateFileController@view')
+                ->name('view');
+        });
+
         Route::middleware('cek.akses.user')->group(function () {
             $routes = CacheHelper::getAksesCache();
             if ($routes) {

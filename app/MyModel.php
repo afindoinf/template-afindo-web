@@ -19,103 +19,64 @@ class MyModel extends Model
         if (is_array(request()->file($fileName))) {
             return $this->uploadFileMulti($fileName, $uploadPath, $allowedFile, $maxFileSize, $oldFile);
         }
-        // validation
-        $maxSize = $maxFileSize;
+
+        if (!request()->hasFile($fileName)) {
+            return ['status' => false, 'message' => 'File tidak ditemukan.'];
+        }
+
         $file = request()->file($fileName);
-        if ($file->getSize() > $maxSize * 1024) {
-            return [
-                'status' => false,
-                'message' => 'Ukuran file tidak boleh melebihi '.$maxSize.' KB',
-            ];
+
+        // Validate file using helper
+        $validation = validateFileUpload($file, $allowedFile, $maxFileSize);
+        if (!$validation['valid']) {
+            return ['status' => false, 'message' => $validation['message']];
         }
 
-        $uploadPath = 'public/'.$uploadPath;
-        // Pengecekan apakah path folder tersedia
-        if (! Storage::exists($uploadPath)) {
-            // Jika tidak tersedia, maka membuat direktori
-            Storage::makeDirectory($uploadPath);
-
-            if (! Storage::exists($uploadPath)) {
-                return ['status' => false, 'message' => 'folder untuk upload tidak tersedia.'];
-            }
+        // Delete old file if exists
+        if ($oldFile !== '') {
+            deleteFilePublic($oldFile, $uploadPath);
         }
 
-        // Pengecekan apakah folder writable
-        if (! is_writable(Storage::path($uploadPath))) {
-            return ['status' => false, 'message' => 'folder untuk upload tidak dapat dimodifikasi.'];
-        }
-        if (request()->hasFile($fileName) && request()->file($fileName)->isValid()) {
-            $file = request()->file($fileName);
+        // Upload using helper
+        $result = uploadFilePublic($file, $uploadPath);
 
-            // Periksa apakah tipe file diizinkan
-            if (! empty($allowedFile) && ! in_array($file->extension(), $allowedFile)) {
-                return ['status' => false, 'message' => 'extensi file tidak didukung.'];
-            }
-
-            // Generate nama unik untuk file
-            $uniqueFileName = uniqid().'_'.time().'.'.$file->extension();
-
-            // hapus file lama
-            if ($oldFile !== '' && Storage::exists($uploadPath.'/'.$oldFile)) {
-                Storage::delete($uploadPath.'/'.$oldFile);
-            }
-            // Simpan file ke direktori yang ditentukan
-            if ($file->storeAs($uploadPath, $uniqueFileName)) {
-                return ['status' => true, 'message' => 'berhasil mengupload file.', 'data' => $uniqueFileName];
-            }
+        if ($result['success']) {
+            return ['status' => true, 'message' => 'berhasil mengupload file.', 'data' => $result['filename']];
         }
 
-        return ['status' => false, 'message' => 'gagal mengupload file.'];
+        return ['status' => false, 'message' => $result['message']];
     }
 
     public function uploadFileMulti($fileName, $uploadPath, $allowedFile = ['jpg', 'png'], $maxFileSize = 2048, $oldFile = '')
     {
-        $maxSize = $maxFileSize;
         $files = request()->file($fileName) ?? [];
         $uploadedFiles = [];
         $errors = [];
-        $uploadPath = 'public/'.$uploadPath;
+
+        // Delete old file if exists
+        if ($oldFile !== '') {
+            deleteFilePublic($oldFile, $uploadPath);
+        }
 
         foreach ($files as $file) {
-            if ($file->getSize() > $maxSize * 1024) {
-                $errors[] = 'Ukuran file '.$file->getClientOriginalName().' tidak boleh melebihi '.$maxSize.' KB';
-
+            // Validate file using helper
+            $validation = validateFileUpload($file, $allowedFile, $maxFileSize);
+            if (!$validation['valid']) {
+                $errors[] = $file->getClientOriginalName() . ': ' . $validation['message'];
                 continue;
             }
 
-            if (! Storage::exists($uploadPath)) {
-                Storage::makeDirectory($uploadPath);
-            }
+            // Upload using helper
+            $result = uploadFilePublic($file, $uploadPath);
 
-            if (! is_writable(Storage::path($uploadPath))) {
-                return ['status' => false, 'message' => 'Folder tidak dapat dimodifikasi.'];
-            }
-
-            if ($file->isValid()) {
-                if (! in_array($file->extension(), $allowedFile)) {
-                    $errors[] = 'Ekstensi file '.$file->getClientOriginalName().' tidak didukung.';
-
-                    continue; // Skip invalid file
-                }
-
-                $uniqueFileName = uniqid().'_'.$file->getClientOriginalName();
-
-                if ($oldFile !== '' && Storage::exists($uploadPath.'/'.$oldFile)) {
-                    Storage::delete($uploadPath.'/'.$oldFile);
-                }
-
-                $res = $file->storeAs($uploadPath, $uniqueFileName);
-                if ($res) {
-                    $uploadedFiles[] = $uniqueFileName;
-                } else {
-                    $errors[] = 'Gagal mengupload file '.$file->getClientOriginalName();
-                }
+            if ($result['success']) {
+                $uploadedFiles[] = $result['filename'];
             } else {
-                $errors[] = 'Gagal mengupload file '.$file->getClientOriginalName();
+                $errors[] = 'Gagal mengupload file ' . $file->getClientOriginalName() . ': ' . $result['message'];
             }
         }
 
-        if (! empty($uploadedFiles)) {
+        if (!empty($uploadedFiles)) {
             return ['status' => true, 'message' => 'Berhasil mengupload file.', 'data' => $uploadedFiles];
         }
 
@@ -272,7 +233,7 @@ class MyModel extends Model
         $next = ((int) $exp[2]) + 1;
         $digit = str_pad($next, $len, 0, STR_PAD_LEFT);
 
-        return $prefix.'-'.date('Ymd').'-'.$digit;
+        return $prefix . '-' . date('Ymd') . '-' . $digit;
     }
 
     public function createId_($prefix = null)
@@ -282,7 +243,7 @@ class MyModel extends Model
         }
         $uniq = explode(' ', microtime())[1];
 
-        return $prefix.'-'.substr($uniq, 4, 3).'-'.substr($uniq, 0, 4).'-'.substr($uniq, 7, 3);
+        return $prefix . '-' . substr($uniq, 4, 3) . '-' . substr($uniq, 0, 4) . '-' . substr($uniq, 7, 3);
     }
 
     // CRUD QUERY SECTION
@@ -377,7 +338,7 @@ class MyModel extends Model
             '\+|\-|\*|\/|\%', // Mathematical operators
         ];
 
-        $pattern = '/('.implode('|', $sqlFunctions).')/i';
+        $pattern = '/(' . implode('|', $sqlFunctions) . ')/i';
 
         return preg_match($pattern, $string);
     }
@@ -658,7 +619,7 @@ class MyModel extends Model
                         $val = trim($val);
                         if (strpos($val, '(SELECT') === false && strpos($val, '( SELECT') === false) {
                             if (strpos($val, '.') === false) {
-                                $val = $nowTable.'.'.$val;
+                                $val = $nowTable . '.' . $val;
                             }
                             $val = explode(' as ', $val)[0];
                             $val = explode(' AS ', $val)[0];
@@ -682,10 +643,10 @@ class MyModel extends Model
                                 $table = $table['table'];
                                 $table = explode(' ', $table)[0];
                                 // jika penamaan tabel sama dengan model
-                                if (class_exists('app/Models/'.$table)) {
-                                    $modelFillable = app('app/Models/'.$table)->fillable;
+                                if (class_exists('app/Models/' . $table)) {
+                                    $modelFillable = app('app/Models/' . $table)->fillable;
                                     foreach ($modelFillable as $col) {
-                                        $search[] = $table.'.'.$col;
+                                        $search[] = $table . '.' . $col;
                                     }
                                 }
                             }
@@ -695,11 +656,11 @@ class MyModel extends Model
 
                 $concat = 'CONCAT_WS(';
                 foreach ($search as $col) {
-                    $concat .= 'COALESCE('.$col.', \'\')'.', '.'\' \', ';
+                    $concat .= 'COALESCE(' . $col . ', \'\')' . ', ' . '\' \', ';
                 }
                 $concat = rtrim($concat, ', \'');
                 $concat .= ')';
-                $query->havingRaw($concat.' LIKE ?', ["%{$value}%"]);
+                $query->havingRaw($concat . ' LIKE ?', ["%{$value}%"]);
             }
 
             // order
@@ -979,7 +940,7 @@ class MyModel extends Model
                         $val = trim($val);
                         if (strpos($val, '(SELECT') === false && strpos($val, '( SELECT') === false) {
                             if (strpos($val, '.') === false) {
-                                $val = $nowTable.'.'.$val;
+                                $val = $nowTable . '.' . $val;
                             }
                             $val = explode(' as ', $val)[0];
                             $val = explode(' AS ', $val)[0];
@@ -1003,10 +964,10 @@ class MyModel extends Model
                                 $table = $table['table'];
                                 $table = explode(' ', $table)[0];
                                 // jika penamaan tabel sama dengan model
-                                if (class_exists('app/Models/'.$table)) {
-                                    $modelFillable = app('app/Models/'.$table)->fillable;
+                                if (class_exists('app/Models/' . $table)) {
+                                    $modelFillable = app('app/Models/' . $table)->fillable;
                                     foreach ($modelFillable as $col) {
-                                        $search[] = $table.'.'.$col;
+                                        $search[] = $table . '.' . $col;
                                     }
                                 }
                             }
@@ -1016,11 +977,11 @@ class MyModel extends Model
 
                 $concat = 'CONCAT_WS(';
                 foreach ($search as $col) {
-                    $concat .= 'COALESCE('.$col.', \'\')'.', '.'\' \', ';
+                    $concat .= 'COALESCE(' . $col . ', \'\')' . ', ' . '\' \', ';
                 }
                 $concat = rtrim($concat, ', \'');
                 $concat .= ')';
-                $query->havingRaw($concat.' LIKE ?', ["%{$value}%"]);
+                $query->havingRaw($concat . ' LIKE ?', ["%{$value}%"]);
             }
 
             // order
@@ -1318,7 +1279,7 @@ class MyModel extends Model
                         $val = trim($val);
                         if (strpos($val, '(SELECT') === false && strpos($val, '( SELECT') === false) {
                             if (strpos($val, '.') === false) {
-                                $val = $nowTable.'.'.$val;
+                                $val = $nowTable . '.' . $val;
                             }
                             $val = explode(' as ', $val)[0];
                             $val = explode(' AS ', $val)[0];
@@ -1342,10 +1303,10 @@ class MyModel extends Model
                                 $table = $table['table'];
                                 $table = explode(' ', $table)[0];
                                 // jika penamaan tabel sama dengan model
-                                if (class_exists('app/Models/'.$table)) {
-                                    $modelFillable = app('app/Models/'.$table)->fillable;
+                                if (class_exists('app/Models/' . $table)) {
+                                    $modelFillable = app('app/Models/' . $table)->fillable;
                                     foreach ($modelFillable as $col) {
-                                        $search[] = $table.'.'.$col;
+                                        $search[] = $table . '.' . $col;
                                     }
                                 }
                             }
@@ -1355,11 +1316,11 @@ class MyModel extends Model
 
                 $concat = 'CONCAT_WS(';
                 foreach ($search as $col) {
-                    $concat .= 'COALESCE('.$col.', \'\')'.', '.'\' \', ';
+                    $concat .= 'COALESCE(' . $col . ', \'\')' . ', ' . '\' \', ';
                 }
                 $concat = rtrim($concat, ', \'');
                 $concat .= ')';
-                $query->havingRaw($concat.' LIKE ?', ["%{$value}%"]);
+                $query->havingRaw($concat . ' LIKE ?', ["%{$value}%"]);
             }
 
             // group
@@ -1458,12 +1419,12 @@ class MyModel extends Model
             $table = $this->table;
         }
         $kode = 1;
-        $data = DB::table($table)->select($primaryKey.' AS kode')->orderByRaw('RIGHT('.$primaryKey.', 7) DESC')->first();
+        $data = DB::table($table)->select($primaryKey . ' AS kode')->orderByRaw('RIGHT(' . $primaryKey . ', 7) DESC')->first();
         if ($data) {
             $kode = substr($data->kode, -7) + 1;
         }
         $bikin_kode = str_pad($kode, 7, '0', STR_PAD_LEFT);
-        $kode_jadi = $prefix.'-'.$bikin_kode;
+        $kode_jadi = $prefix . '-' . $bikin_kode;
 
         return $kode_jadi;
     }
@@ -1474,7 +1435,7 @@ class MyModel extends Model
             $table = $this->table;
         }
         $kode = 0;
-        $data = DB::table($table)->selectRaw('CAST('.$primaryKey.' AS UNSIGNED) AS kode')->orderByRaw('kode DESC')->first();
+        $data = DB::table($table)->selectRaw('CAST(' . $primaryKey . ' AS UNSIGNED) AS kode')->orderByRaw('kode DESC')->first();
         if ($data) {
             $kode = $data->kode;
         }
