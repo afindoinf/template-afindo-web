@@ -36,9 +36,13 @@ class MstUser extends MyModel
     public function getKode()
     {
         $tahun = date('Y');
+        
+        $driver = $this->getConnection()->getDriverName();
+        $orderBy = $driver === 'sqlite' ? 'substr(IDUser, -6) DESC' : 'RIGHT(IDUser, 6) DESC';
+
         $data = self::select('IDUser AS kode')
             ->where('IDUser', 'like', '%' . $tahun . '%')
-            ->orderByRaw('RIGHT(IDUser, 6) DESC')
+            ->orderByRaw($orderBy)
             ->first();
         if ($data) {
             $kode = substr($data->kode, -6) + 1;

@@ -30,7 +30,8 @@ class User extends Authenticatable
     protected $fillable = [
         'IDUser',
         'NamaLengkap',
-        'AlamatUser',
+        'Alamat',
+        'AlamatUser', // Keeping it just in case, but Alamat is the correct one per migration
         'NIP',
         'Username',
         'NoHP',

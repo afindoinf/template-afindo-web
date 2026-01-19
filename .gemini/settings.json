@@ -1,0 +1,3 @@
+{
+    "userRules": "Ikuti panduan di file .gemini/rules/afindo.md untuk standar penulisan kode Laravel Afindo. Pastikan selalu menerapkan: Clean Architecture (Controller-Service-Model), ID Encryption, Multi-tenancy tenant scope, FormRequest validation, dan Error Handling yang proper."
+}

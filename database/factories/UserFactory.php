@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Models\AksesLevel;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -23,12 +25,35 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
+        $firstName = $this->faker->firstName();
+        $lastName = $this->faker->lastName();
+        $fullName = $firstName.' '.$lastName;
+        $username = strtolower($firstName.'.'.$lastName) . rand(1, 100);
+
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
+            'IDUser' => function () {
+                // We use MstUser to get the code logic as User model might not have it or it's the same table
+                // Actually User model has same table 'mstuser'.
+                // But User model in this project does NOT have getKode() method shown in previous reads?
+                // Wait, I read User.php and it didn't have getKode(). MstUser.php has it.
+                // Since they share the table, I can use MstUser to generate ID or copy logic.
+                // I'll instantiate MstUser just for the ID generation if needed, or better, implement it here.
+
+                $tahun = date('Y');
+                // Use MstUser logic for ID generation to avoid duplication or use MstUser directly
+                $model = new \App\Models\MstUser;
+                return $model->getKode();
+            },
+            'NamaLengkap' => $fullName,
+            'UserName' => $username,
+            'Password' => static::$password ??= Hash::make('password'),
+            'Email' => $this->faker->unique()->safeEmail(),
+            'NoHP' => $this->faker->phoneNumber(),
+            'Alamat' => $this->faker->address(),
+            'IsAktif' => 1,
+            'KodeLevel' => function () {
+                return AksesLevel::inRandomOrder()->first()?->KodeLevel ?? 3;
+            },
         ];
     }
 

@@ -1419,7 +1419,13 @@ class MyModel extends Model
             $table = $this->table;
         }
         $kode = 1;
-        $data = DB::table($table)->select($primaryKey . ' AS kode')->orderByRaw('RIGHT(' . $primaryKey . ', 7) DESC')->first();
+
+        $driver = DB::connection()->getDriverName();
+        $orderBy = $driver === 'sqlite' 
+            ? 'substr(' . $primaryKey . ', -7) DESC' 
+            : 'RIGHT(' . $primaryKey . ', 7) DESC';
+
+        $data = DB::table($table)->select($primaryKey . ' AS kode')->orderByRaw($orderBy)->first();
         if ($data) {
             $kode = substr($data->kode, -7) + 1;
         }

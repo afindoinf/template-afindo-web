@@ -1,10 +1,10 @@
-@extends('layouts.app')
+@extends("layouts.app")
 
-@section('title')
+@section("title")
     {{ $title }}
 @endsection
 
-@push('styles')
+@push("styles")
     <style>
         .custom-filter-half {
             margin-bottom: 20px;
@@ -42,11 +42,7 @@
         .filter-button-container-half {
             display: flex;
             align-items: flex-end;
-<<<<<<< HEAD
-            /* min-width: 150px; */
-=======
             min-width: 75px;
->>>>>>> c310eff8b6ae1b29d4af95c0cc3a1cb9ea07b134
         }
 
         /* Mobile Responsive */
@@ -78,21 +74,23 @@
     </style>
 @endpush
 
-@section('content')
+@section("content")
     <section id="configuration">
         <div class="row">
             <div class="col-12">
                 <div class="card">
                     <div class="card-content ">
                         <div class="card-body card-dashboard">
-                            <div class="custom-filter-half">
+                            <!-- Alpine Component for Filter -->
+                            <div class="custom-filter-half" x-data="hakAksesFilter">
                                 <div class="filter-container-half">
                                     <div class="filter-row-half">
                                         <div class="filter-item-half">
                                             <div class="filter-label-half">Pencarian</div>
                                             <div class="input-group input-group-merge">
-                                                <input type="text" class="form-control message-input" id="filter-search"
-                                                    placeholder="Cari nama level...">
+                                                <input type="text" class="form-control message-input"
+                                                    placeholder="Cari nama level..." x-model="search"
+                                                    @keydown.enter="applyFilter">
                                                 <span class="message-actions input-group-text">
                                                     <i class='bx bx-search'></i>
                                                 </span>
@@ -100,14 +98,13 @@
                                         </div>
 
                                         <div class="filter-button-container-half">
-                                            <button type="button" class="btn btn-primary btn-filter" id="btn-apply-filter">
+                                            <button type="button" class="btn btn-primary btn-filter" @click="applyFilter">
                                                 <i class="feather icon-search"></i> Cari
                                             </button>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-
 
                             <!-- DataTable Component -->
                             <x-data-table :config="$config" table-id="hak-akses-datatable" />
@@ -119,35 +116,32 @@
     </section>
 @endsection
 
-@section('scripts')
+@section("scripts")
     <script>
-        $(document).ready(function() {
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('hakAksesFilter', () => ({
+                search: '',
 
-            // Initialize global filter object dengan nilai awal
-            window.customFilters = {
-                'hak-akses-datatable': {
-                    cari: ''
+                init() {
+                    // Initialize global filter
+                    window.customFilters = window.customFilters || {};
+                    window.customFilters['hak-akses-datatable'] = {
+                        cari: ''
+                    };
+                },
+
+                applyFilter() {
+                    // Update global filter object expected by DataTable Component
+                    window.customFilters['hak-akses-datatable'] = {
+                        cari: this.search
+                    };
+
+                    // Trigger DataTable Refresh
+                    if (window.refreshDataTableHakaksesdatatable) {
+                        window.refreshDataTableHakaksesdatatable();
+                    }
                 }
-            };
-
-            $('#btn-apply-filter').on('click', function() {
-                var filterData = {
-                    cari: $('#filter-search').val()
-                };
-
-                // Update global filter
-                window.customFilters['hak-akses-datatable'] = filterData;
-
-                // Refresh datatable
-                if (window.refreshDataTableHakaksesdatatable) {
-                    window.refreshDataTableHakaksesdatatable();
-                }
-            });
-
-            // Auto load data pertama kali
-            setTimeout(function() {
-                $('#btn-apply-filter').click();
-            }, 500);
+            }));
         });
     </script>
 @endsection

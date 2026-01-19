@@ -71,6 +71,13 @@ class LoginController extends Controller
             ]);
         }
 
+        if ($user->IsAktif == 0) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akun yang kamu gunakan sudah Tidak Aktif !',
+            ]);
+        }
+
         $allAksesLevel = $this->akses->get_server_fitur();
         $akseslevel = $this->akses->get_fitur($user->KodeLevel);
         session()->put('user', $user);

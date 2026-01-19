@@ -3,7 +3,8 @@
 namespace App\Http\Controllers\Manajemen;
 
 use App\Http\Controllers\Controller;
-use App\Models\AksesLevel;
+use App\Http\Requests\StoreHakAksesRequest;
+use App\Services\HakAksesService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
 use Stevebauman\Purify\Facades\Purify;
@@ -11,21 +12,22 @@ use Stevebauman\Purify\Facades\Purify;
 class HakAksesController extends Controller
 {
     private $menu = 'Manajemen Hak Akses';
+    private $service;
 
-    private $akseslevel;
-
-    private $akses;
-
-    public function __construct()
+    public function __construct(HakAksesService $service)
     {
+        $this->service = $service;
+        // In the original code, 'akses' was fetched here for buttons logic.
+        // We might need to keep that if it's used globally, but checking permissions should ideally be done differently.
+        // For now, I'll keep the view sharing.
         View::share('menu', $this->menu);
         View::share('title', $this->menu);
-        $this->akseslevel = new AksesLevel;
-        $this->akses = $this->getAkses();
     }
 
     public function getIndex(Request $request)
     {
+        // Permission check can be added here or via Middleware
+
         $columns = [
             [
                 'data' => 'DT_RowIndex',
@@ -44,11 +46,17 @@ class HakAksesController extends Controller
                 'name' => '#',
                 'width' => '15%',
             ],
-
         ];
 
+        // Assuming permission logic is handled via global helper/middleware, 
+        // strictly speaking we should query "Show Add Button?" from service or auth helper.
+        // For now hardcoded true or keeping original logic if $this->akses was available.
+        // I will re-implement getAkses in a private method or assume it's injected in View automatically if needed,
+        // but to match previous behavior let's reconstruct it.
+        $akses = $this->getAkses();
+
         $buttons = [];
-        if ($this->akses->AddData) {
+        if ($akses->AddData) {
             $buttons[] = [
                 'type' => 'add',
                 'url' => url('manajemen-hak-akses/create'),
@@ -57,13 +65,15 @@ class HakAksesController extends Controller
             ];
         }
 
-        if ($this->akses->DeleteData) {
+        /*
+        if ($akses->DeleteData) {
             $buttons[] = [
                 'type' => 'delete',
-                'param' => ['id'],
+                'param' => ['id'], // Parameter 'id' yang akan diambil dari row data
                 'url' => url('manajemen-hak-akses/delete'),
             ];
         }
+        */
 
         $config = [
             'ajaxUrl' => url('manajemen-hak-akses/listdata'),
@@ -77,26 +87,22 @@ class HakAksesController extends Controller
         ]);
     }
 
-    public function xgetListdata(Request $request)
+    public function getListdata(Request $request)
     {
         $params = $request->all();
+        // Add specific DataTables configuration for actions here since it involves UI generation (HTML)
+        // Ideally UI generation moves to Front-End or Transformer, but keeping it here for DataTables compliance.
+        $akses = $this->getAkses();
 
-        $cari = Purify::clean($params['cari']) ?? '';
-        unset($params['cari']);
-        if ($cari != '') {
-            $params['orLike'] = [
-                ['NamaLevel', $cari],
-            ];
-        }
-
-        $params['where'][] = ['IsAktif', '=', 1];
-        $params['pre_datatable'] = function ($datatable) {
-            return $datatable->addColumn('action', function ($row) {
+        $params['pre_datatable'] = function ($datatable) use ($akses) {
+            return $datatable->addColumn('action', function ($row) use ($akses) {
                 $button = '';
-                if ($this->akses->EditData) {
-                    $button .= '<a style="padding:5px;" class="text-warning" href="'.url('manajemen-hak-akses/create/'.my_encrypt($row->KodeLevel)).'"><i class="bx bx-edit"></i></a>';
+                if ($akses->EditData) {
+                    $button .= '<a style="padding:5px;" class="text-warning" href="' . url('manajemen-hak-akses/create/' . my_encrypt($row->KodeLevel)) . '"><i class="bx bx-edit"></i></a>';
                 }
-
+                if ($akses->DeleteData) {
+                    $button .= '<button type="button" style="padding:5px; border:none; background:none;" class="text-danger btn-delete" data-id="' . my_encrypt($row->KodeLevel) . '"><i class="bx bx-trash"></i></button>';
+                }
                 return $button;
             })->setRowData([
                 'data-id' => function ($row) {
@@ -108,133 +114,32 @@ class HakAksesController extends Controller
             ])->rawColumns(['action']);
         };
 
-        return $this->akseslevel->getRows($params);
+        return $this->service->getDatatable($params);
     }
 
     public function getCreate(Request $request, ?string $kode = null)
     {
-        $x = [];
-        if (isset($kode)) {
-            $kodelevel = Purify::clean(my_decrypt($kode));
-            $x['data'] = $this->akseslevel->getRow([
-                'where' => [
-                    'KodeLevel' => $kodelevel,
-                ],
-            ])['data'];
+        $result = $this->service->getForm($kode);
 
-            $x['fitur'] = $this->akseslevel->getRows([
-                'from' => 'serverfitur',
-                'join' => [
-                    [
-                        'table' => 'fiturlevel',
-                        'on' => ['serverfitur.KodeFitur', 'fiturlevel.KodeFitur'],
-                        'param' => 'left',
-                    ],
-                ],
-                'where' => [
-                    'fiturlevel.KodeLevel' => $kodelevel,
-                    'serverfitur.IsAktif' => 1,
-                ],
-            ])['data'];
-        } else {
-            $x['fitur'] = $this->akseslevel->getRows([
-                'from' => 'serverfitur',
-                'where' => [
-                    'IsAktif' => 1,
-                ],
-                'select' => "KodeFitur, NamaFitur, '0' as ViewData, '0' as AddData, '0' as EditData, '0' as DeleteData, '0' as PrintData",
-            ])['data'];
+        if (!$result['status']) {
+            return redirect()->back()->with('error', $result['message']);
         }
 
-        return view('manajemen.hak-akses.create', $x);
+        return view('manajemen.hak-akses.create', $result['data']);
     }
 
-    public function postStore(Request $request)
+    public function postStore(StoreHakAksesRequest $request)
     {
-        $KodeLevel = my_decrypt($request->KodeLevel);
-        $insertdata = Purify::clean(request()->except(['_token']));
-
-        $edit = true;
-        if ($KodeLevel == '') {
-            $edit = false;
-            $KodeLevel = $this->akseslevel->createIdInt('KodeLevel', 'akseslevel');
-        }
-
-        // data item fiturlevel
-        $fiturlevel = [];
-        $kodefitur = $insertdata['KodeFitur'];
-        $viewdata = $insertdata['ViewData'];
-        $addData = $insertdata['AddData'];
-        $editData = $insertdata['EditData'];
-        $deleteData = $insertdata['DeleteData'];
-        $printData = $insertdata['PrintData'];
-        foreach ($kodefitur as $key => $value) {
-            $fiturlevel[] = [
-                'KodeLevel' => $KodeLevel,
-                'KodeFitur' => $value,
-                'ViewData' => $viewdata[$key] ?? 0,
-                'AddData' => $addData[$key] ?? 0,
-                'EditData' => $editData[$key] ?? 0,
-                'DeleteData' => $deleteData[$key] ?? 0,
-                'PrintData' => $printData[$key] ?? 0,
-            ];
-        }
-        unset($insertdata['KodeFitur']);
-        unset($insertdata['ViewData']);
-        unset($insertdata['AddData']);
-        unset($insertdata['EditData']);
-        unset($insertdata['DeleteData']);
-        unset($insertdata['PrintData']);
-
-        if (! $edit) {
-            // # tambah data
-            $pesan = 'tambah data';
-            $insertdata['KodeLevel'] = $KodeLevel;
-            $insertdata['IsAktif'] = 1;
-            $result = $this->akseslevel->insertData($insertdata);
-        } else {
-            // # update data
-            $pesan = 'update data';
-            unset($insertdata['KodeLevel']);
-            $result = $this->akseslevel->updateData($insertdata, ['KodeLevel' => $KodeLevel]);
-        }
-
-        if (count($fiturlevel) > 0) {
-            $this->akseslevel->deleteData(['KodeLevel' => $KodeLevel], 'fiturlevel');
-            $this->akseslevel->insertData($fiturlevel, 'fiturlevel');
-        }
-
-        if ($result !== false) {
-            return response()->json(['status' => true, 'message' => "Berhasil $pesan"], 200);
-        } else {
-            return response()->json(['status' => false, 'message' => "Gagal $pesan"], 200);
-        }
+        // No manual validation here, StoreHakAksesRequest handles it.
+        $result = $this->service->store($request->validated());
+        return response()->json($result, $result['code']);
     }
 
     public function postDelete(Request $request)
     {
-        try {
-            $id = Purify::clean($request->input('id'));
-
-            if (empty($id)) {
-                return response()->json(['status' => false, 'message' => 'ID tidak valid'], 400);
-            }
-
-            $kodeLevel = my_decrypt($id);
-
-            // Soft delete dengan mengubah status IsAktif menjadi 0
-            $result = $this->akseslevel->updateData(
-                ['IsAktif' => 0],
-                ['KodeLevel' => $kodeLevel]
-            );
-
-            if ($result !== false) {
-                return response()->json(['status' => true, 'message' => 'Data berhasil dihapus'], 200);
-            } else {
-                return response()->json(['status' => false, 'message' => 'Gagal menghapus data'], 500);
-            }
-        } catch (\Exception $e) {
-            return response()->json(['status' => false, 'message' => 'Terjadi kesalahan: '.$e->getMessage()], 500);
-        }
+        // Basic validation for ID presence
+        $id = Purify::clean($request->input('id'));
+        $result = $this->service->delete($id);
+        return response()->json($result, $result['code']);
     }
 }

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 Route::post('login', 'App\Http\Controllers\Api\AuthController@login');
+Route::post('payment/notification', 'App\Http\Controllers\PaymentController@notification')->name('payment.notification');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('logout', 'App\Http\Controllers\Api\AuthController@logout');
